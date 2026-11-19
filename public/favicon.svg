@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mushtaq Ahmad Lab Notebook Icon">
-  <rect x="6" y="4" width="52" height="56" rx="4" fill="#FFFFFF" stroke="#111111" stroke-width="3"/>
-  <line x1="16" y1="4" x2="16" y2="60" stroke="#6C757D" stroke-width="2.5"/>
-  <line x1="22" y1="18" x2="48" y2="18" stroke="#DEE2E6" stroke-width="2"/>
-  <line x1="22" y1="28" x2="48" y2="28" stroke="#DEE2E6" stroke-width="2"/>
-  <line x1="22" y1="38" x2="48" y2="38" stroke="#DEE2E6" stroke-width="2"/>
-  <text x="23" y="46" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#111111">M.</text>
-  <circle cx="48" cy="43" r="4" fill="#111111"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mushtaq Ahmad Engineering Monogram">
+  <rect width="64" height="64" rx="10" fill="#09090B"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" fill="none" stroke="#27272A" stroke-width="1.5"/>
+  <path d="M16 46V18h5.5l10.5 16.5L42.5 18H48v28h-5.5V27.5L33.5 41h-3L21.5 27.5V46H16z" fill="#F4F4F0"/>
+  <rect x="48" y="40" width="6" height="6" fill="#FF4D1C"/>
 </svg>

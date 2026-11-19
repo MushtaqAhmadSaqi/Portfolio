@@ -1,0 +1,19 @@
+{
+  "name": "mushtaq-portfolio-showreel",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts DeveloperShowreel ../public/showreel.mp4 --codec h264 --crf 17 --overwrite && remotion still src/index.ts DeveloperShowreel ../public/showreel-poster.jpg --frame 24 --overwrite"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.280",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.280"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.2"
+  }
+}

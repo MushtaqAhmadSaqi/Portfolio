@@ -1,178 +1,251 @@
-/**
- * ============================================================================
- * DESIGN TOKENS: "Dark DevSync / Bento Impact" (src/styles/tokens.css)
- * ============================================================================
- * High-impact modern developer palette:
- * - Primary Background: Deep Space Black (#0A0A0F)
- * - Accent: Electric Emerald (#00E86C)
- * - Secondary Accent: Warm Amber (#FFB547)
- * - Typography: Space Grotesk (Headings), Inter (Body), JetBrains Mono (Code/Stats)
- */
+/* ============================================================================
+ * DESIGN TOKENS — Editorial Engineering System (3-Mode Theme Engine)
+ * Modes: Crafted Dark (default) | Editorial Light | Blueprint / X-Ray Wireframe
+ * Strict 2-Font Pairing: Space Grotesk (Display & Body) + JetBrains Mono (Code/Telemetry)
+ * ============================================================================ */
 
 :root,
 [data-theme="dark"] {
-  /* --------------------------------------------------------------------------
-   * 1. CORE DARK PALETTE (Default)
-   * -------------------------------------------------------------------------- */
-  --bg: #0A0A0F;
-  --surface: #12131A;
-  --surface-elevated: #171822;
-  --surface-inset: #0D0E14;
-  --surface-glass: rgba(18, 19, 26, 0.72);
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-elevated: #18181d;
+  --surface-inset: #0d0d10;
+  --header-scrolled: rgba(9, 9, 11, 0.88);
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-accent: rgba(0, 232, 108, 0.35);
+  --border: rgba(244, 244, 240, 0.11);
+  --border-subtle: rgba(244, 244, 240, 0.06);
+  --border-strong: rgba(244, 244, 240, 0.24);
 
-  --text: #F0F2F7;
-  --text-secondary: #9FA4B2;
-  --muted: #656A7A;
+  --ink: #f4f4f0;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #767682;
 
-  /* Primary Accent: Electric Emerald */
-  --accent: #00E86C;
-  --accent-hover: #15FF7F;
-  --accent-soft: rgba(0, 232, 108, 0.12);
-  --accent-glow: rgba(0, 232, 108, 0.28);
-  --accent-contrast-text: #050608;
+  /* Single High-Conviction Accent: Signal Vermilion */
+  --accent: #ff4d1c;
+  --accent-hover: #ff6438;
+  --accent-soft: rgba(255, 77, 28, 0.13);
+  --accent-ink: #09090b;
 
-  /* Secondary Accent: Warm Amber / Gold */
-  --accent-2: #FFB547;
-  --accent-2-hover: #FFC56E;
-  --accent-2-soft: rgba(255, 181, 71, 0.12);
+  /* Semantic Telemetry Green (reserved strictly for live status/telemetry) */
+  --status-ok: #22c55e;
+  --status-warn: #f59e0b;
 
-  /* Cyan & Gradient highlights */
-  --accent-cyan: #00D4FF;
-  --gradient-emerald-cyan: linear-gradient(135deg, #00E86C 0%, #00D4FF 100%);
-  --gradient-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+  /* Focus Ring (>= 3:1 contrast) */
+  --focus-ring: #ff6438;
 
-  /* Semantic Aliases */
-  --bg-paper: var(--bg);
-  --bg-paper-elevated: var(--surface);
-  --bg-paper-inset: var(--surface-inset);
-  --bg-glass-header: rgba(10, 10, 15, 0.82);
-
-  --ink-primary: var(--text);
-  --ink-secondary: var(--text-secondary);
-  --ink-muted: var(--muted);
-
-  --rule-line: var(--border);
-  --rule-line-strong: var(--border-strong);
-  --grid-dot: rgba(255, 255, 255, 0.045);
-
-  --accent-ink: var(--accent);
-  --accent-ink-hover: var(--accent-hover);
-  --stamp-ink: var(--accent-2);
-  --stamp-soft: var(--accent-2-soft);
-  --success-ink: var(--accent);
-
-  /* Modern Glass & Glow Shadows */
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 12px 36px rgba(0, 232, 108, 0.16), 0 4px 20px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 24px var(--accent-glow);
-  --shadow-subtle: 0 2px 10px rgba(0, 0, 0, 0.3);
-
-  /* Selection Highlight */
-  --selection-bg: var(--accent);
-  --selection-text: #050608;
+  /* Grid Overlay (hidden outside X-Ray) */
+  --xray-grid: transparent;
+  --xray-outline: transparent;
 }
 
 [data-theme="light"] {
-  /* --------------------------------------------------------------------------
-   * 2. CLEAN STUDIO LIGHT PALETTE
-   * -------------------------------------------------------------------------- */
-  --bg: #F8F9FA;
-  --surface: #FFFFFF;
-  --surface-elevated: #F1F3F5;
-  --surface-inset: #E9ECEF;
-  --surface-glass: rgba(255, 255, 255, 0.85);
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface-elevated: #eceae3;
+  --surface-inset: #e5e3db;
+  --header-scrolled: rgba(245, 244, 240, 0.92);
 
-  --border: rgba(0, 0, 0, 0.08);
-  --border-subtle: rgba(0, 0, 0, 0.04);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --border-accent: rgba(0, 158, 73, 0.35);
+  --border: rgba(12, 12, 14, 0.12);
+  --border-subtle: rgba(12, 12, 14, 0.06);
+  --border-strong: rgba(12, 12, 14, 0.28);
 
-  --text: #0E1015;
-  --text-secondary: #3B4252;
-  --muted: #64748B;
+  --ink: #0c0c0e;
+  --ink-secondary: #3f3f46;
+  --ink-muted: #5c5c66;
 
-  --accent: #009E49;
-  --accent-hover: #00803B;
-  --accent-soft: rgba(0, 158, 73, 0.1);
-  --accent-glow: rgba(0, 158, 73, 0.2);
-  --accent-contrast-text: #FFFFFF;
+  /* WCAG AA >= 4.9:1 on #FFFFFF and #F5F4F0 */
+  --accent: #c9320a;
+  --accent-hover: #a82807;
+  --accent-soft: rgba(201, 50, 10, 0.1);
+  --accent-ink: #ffffff;
 
-  --accent-2: #D97706;
-  --accent-2-hover: #B45309;
-  --accent-2-soft: rgba(217, 119, 6, 0.1);
+  --status-ok: #15803d;
+  --status-warn: #b45309;
 
-  --accent-cyan: #0284C7;
-  --gradient-emerald-cyan: linear-gradient(135deg, #009E49 0%, #0284C7 100%);
-  --gradient-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 100%);
-
-  --bg-paper: var(--bg);
-  --bg-paper-elevated: var(--surface);
-  --bg-paper-inset: var(--surface-inset);
-  --bg-glass-header: rgba(248, 249, 250, 0.88);
-
-  --ink-primary: var(--text);
-  --ink-secondary: var(--text-secondary);
-  --ink-muted: var(--muted);
-
-  --rule-line: var(--border);
-  --rule-line-strong: var(--border-strong);
-  --grid-dot: rgba(0, 0, 0, 0.045);
-
-  --accent-ink: var(--accent);
-  --accent-ink-hover: var(--accent-hover);
-  --stamp-ink: var(--accent-2);
-  --stamp-soft: var(--accent-2-soft);
-  --success-ink: var(--accent);
-
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
-  --shadow-card-hover: 0 10px 28px rgba(0, 158, 73, 0.15), 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-glow: 0 0 20px var(--accent-glow);
-  --shadow-subtle: 0 1px 4px rgba(0, 0, 0, 0.04);
-
-  --selection-bg: var(--accent);
-  --selection-text: #FFFFFF;
+  --focus-ring: #c9320a;
+  --xray-grid: transparent;
+  --xray-outline: transparent;
 }
 
-/* ----------------------------------------------------------------------------
- * 3. TYPOGRAPHY & LAYOUT SCALE
- * ---------------------------------------------------------------------------- */
+/* Hidden Blueprint / X-Ray Wireframe Mode for Inspecting Developers */
+[data-theme="xray"] {
+  --bg: #06142e;
+  --surface: #0a1d42;
+  --surface-elevated: #0f2757;
+  --surface-inset: #040e21;
+  --header-scrolled: rgba(6, 20, 46, 0.92);
+
+  --border: rgba(56, 189, 248, 0.35);
+  --border-subtle: rgba(56, 189, 248, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.72);
+
+  --ink: #e0f2fe;
+  --ink-secondary: #93c5fd;
+  --ink-muted: #60a5fa;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --accent-ink: #040e21;
+
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+
+  --focus-ring: #7dd3fc;
+  --xray-grid: rgba(56, 189, 248, 0.11);
+  --xray-outline: rgba(56, 189, 248, 0.55);
+}
+
 :root {
-  /* Space Grotesk (Headings), Inter (Body), JetBrains Mono (Code/Stats) */
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Strict 2-Font Architecture */
+  --font-sans: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Fluid Type Scale */
-  --text-xs: 0.75rem;       /* 12px */
-  --text-sm: 0.875rem;      /* 14px */
-  --text-base: 1rem;        /* 16px */
-  --text-lg: 1.125rem;      /* 18px */
-  --text-xl: 1.35rem;       /* 21.6px */
-  --text-2xl: clamp(1.6rem, 2.8vw, 2.25rem);
-  --text-3xl: clamp(2rem, 4vw, 3rem);
-  --text-hero: clamp(2.2rem, 5.8vw, 4.4rem);
+  /* Hero & Brand (exempt from 3-size body discipline) */
+  --text-hero: clamp(2.85rem, 6.8vw, 6.1rem);
+  --text-brand: 1.125rem;
 
-  /* Containers & Radii */
-  --container-max: 1220px;
-  --reading-max: 68ch;
-  --margin-col-width: 190px;
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-full: 9999px;
+  /* Strict 3-Size Body Discipline */
+  --text-heading: clamp(1.5rem, 2.4vw, 2rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
 
-  /* Motion & Easing */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --transition-fast: 150ms ease;
-  --transition-normal: 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Radii — Sharp Architectural Precision */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Layout */
+  --container-max: 1280px;
+  --reading-max: 64ch;
+
+  /* Calibrated Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark light;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* High-Contrast Accessible Focus Rings (3:1+ WCAG) */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Skip Link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 1000;
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Blueprint / X-Ray Live Grid & Token Inspection Overlay */
+[data-theme="xray"] body {
+  background-image:
+    linear-gradient(to right, var(--xray-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--xray-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-theme="xray"] section,
+[data-theme="xray"] .project-card,
+[data-theme="xray"] .project-grid {
+  outline: 1px dashed var(--xray-outline);
+  outline-offset: -1px;
+  position: relative;
+}
+
+[data-theme="xray"] section::after {
+  content: attr(data-xray-label);
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  padding: 2px 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+[data-theme="xray"] .project-card::after {
+  content: "@container project-card · subgrid";
+  position: absolute;
+  bottom: 6px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
