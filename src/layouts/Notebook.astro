@@ -3,12 +3,15 @@ import { getCollection } from 'astro:content';
 import Analytics from '@vercel/analytics/astro';
 import { profile } from '../data/profile';
 import CommandPalette from '../components/CommandPalette.astro';
+import { springStyles } from '../lib/spring-css';
 import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import italicUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import bodyUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import monoUrl from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/notebook.css';
+import '../styles/materials.css';
+import '../styles/motion.css';
 
 interface Props {
   title: string;
@@ -79,6 +82,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     {path === '/' && <link rel="preload" as="font" type="font/woff2" href={italicUrl} crossorigin="anonymous" />}
     <link rel="preload" as="font" type="font/woff2" href={bodyUrl} crossorigin="anonymous" />
     <link rel="preload" as="font" type="font/woff2" href={monoUrl} crossorigin="anonymous" />
+    <style is:inline set:html={`@supports (transition-timing-function: linear(0,1)){:root{${springStyles}}}`} />
     <script is:inline>
       document.documentElement.dataset.enhanced = '';
       try {
@@ -94,6 +98,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     {import.meta.env.PUBLIC_ENABLE_ANALYTICS === 'true' && <Analytics />}
   </head>
   <body>
+    <span class="scroll-sentinel" aria-hidden="true"></span>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="shell header-inner">
@@ -102,9 +107,9 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
           <span class="brand-name">Mushtaq Ahmad</span>
         </a>
         <nav class="primary-nav" aria-label="Primary">
-          <a href="/#work" aria-current={project ? 'location' : undefined}>Work</a>
-          <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
-          <a href="/#contact">Contact</a>
+          <a class="ink-link" href="/#work" aria-current={project ? 'location' : undefined}>Work</a>
+          <a class="ink-link" href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
+          <a class="ink-link" href="/#contact">Contact</a>
         </nav>
         <div class="header-tools">
           <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch color theme">
@@ -122,13 +127,21 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       <div class="shell footer-inner">
         <p class="mono">Mushtaq Ahmad <span aria-hidden="true">/</span> The Lab Notebook</p>
         <nav aria-label="Footer">
-          <a href="/colophon" aria-current={path === '/colophon' ? 'page' : undefined}>Colophon</a>
-          <a href={profile.github}>GitHub</a>
-          <a href={profile.linkedin}>LinkedIn</a>
+          <a class="ink-link" href="/colophon" aria-current={path === '/colophon' ? 'page' : undefined}>Colophon</a>
+          <a class="ink-link" href={profile.github} data-magnetic><span class="magnetic-face">GitHub</span></a>
+          <a class="ink-link" href={profile.linkedin} data-magnetic><span class="magnetic-face">LinkedIn</span></a>
         </nav>
       </div>
     </footer>
-    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="toast" class="toast surface-glass" role="status" aria-live="polite" aria-atomic="true"></div>
     <CommandPalette projects={projects} />
   </body>
 </html>
+<script>
+  import { initNotebookMotion } from '../scripts/notebook-motion';
+  import { initProjectContinuity } from '../scripts/continuity';
+  import { initDisclosureMotion } from '../scripts/layout-motion';
+  initNotebookMotion();
+  initProjectContinuity();
+  initDisclosureMotion();
+</script>

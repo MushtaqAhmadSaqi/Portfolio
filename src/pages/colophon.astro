@@ -1,6 +1,8 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
 import rawTokens from '../styles/tokens.css?raw';
+import surfaceTokens from '../styles/materials.css?raw';
+import { durations, springs } from '../scripts/motion-tokens';
 
 const tones = [
   ['Background', 'paper', 'ink'],
@@ -26,6 +28,24 @@ const pairs = [
   ['Body and headings', 'text', 4.5], ['Secondary and metadata', 'muted', 4.5],
   ['Links and active text', 'accent', 4.5], ['Focus ring', 'accent', 3], ['Control outline', 'control', 3],
 ] as const;
+const rgb = (hex: string) => Array.from(hex.matchAll(/[a-f\d]{2}/gi), ([value]) => parseInt(value, 16));
+const glass = (theme: 'paper' | 'ink', background: number) => {
+  const tokenBlock = theme === 'paper' ? surfaceTokens.split(':root[data-theme')[0] : surfaceTokens.split(':root[data-theme')[1];
+  const tint = tokenBlock?.match(/--glass-tint:\s*(#[a-f\d]{6});/i)?.[1] ?? '';
+  const alpha = Number(tokenBlock?.match(/--glass-strength:\s*(\d+)%;/)?.[1] ?? 100) / 100;
+  return '#' + rgb(tint).map(channel => Math.round(alpha * channel + (1 - alpha) * background).toString(16).padStart(2, '0')).join('');
+};
+const glassRatio = (theme: 'paper' | 'ink', role: 'text' | 'muted' | 'accent' | 'control') => {
+  const tokenBlock = theme === 'paper' ? surfaceTokens.split(':root[data-theme')[0] : surfaceTokens.split(':root[data-theme')[1];
+  const hex = role === 'muted' || role === 'control'
+    ? tokenBlock?.match(new RegExp(`--glass-${role}:\\s*(#[a-f\\d]{6});`, 'i'))?.[1] ?? ''
+    : token(`${theme}-${role}`);
+  const a = luminance(hex);
+  return Math.min(...[0, 255].map(channel => {
+    const b = luminance(glass(theme, channel));
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  })).toFixed(2);
+};
 ---
 <Notebook title="Colophon" description="The typography, color, spacing, motion and engineering behind Mushtaq Ahmad’s Lab Notebook." path="/colophon" card="colophon">
   <article class="shell page-body">
@@ -66,8 +86,24 @@ const pairs = [
           <tr><th scope="row">Hover button label / fill</th><td>{ratio('paper', 'paper-text')}</td><td>{ratio('ink', 'ink-text')}</td><td>4.5:1</td></tr>
         </tbody>
       </table>
+      <h2>Materials</h2>
+      <p>Matte stock carries the text. Inset surfaces group diagrams and controls. The Lab and case-study notes use a paper tint. The scrolled header, command palette and copy toast use 16 px frost with 140% saturation. The palette adds an edge highlight. Keycaps get shallow contact shadows. Reduced transparency uses solid fills.</p>
+      <table class="token-table">
+        <caption>Minimum contrast on frosted surfaces, calculated over black and white backdrops</caption>
+        <thead><tr><th scope="col">Pair</th><th scope="col">Paper</th><th scope="col">Ink</th><th scope="col">Target</th></tr></thead>
+        <tbody>
+          {([['text', 'Primary text', '4.5'], ['muted', 'Secondary text', '4.5'], ['accent', 'Accent text and links', '4.5'], ['control', 'Control outline', '3']] as const).map(([role, label, target]) =>
+            <tr><th scope="row">{label}</th><td>{glassRatio('paper', role)}:1</td><td>{glassRatio('ink', role)}:1</td><td>{target}:1</td></tr>
+          )}
+        </tbody>
+      </table>
       <h2>Motion</h2>
-      <p>Micro feedback uses 120 ms, interface changes use 200 ms, and page transitions and the attention figure use 480 ms. The easing curve is <code>cubic-bezier(.2, 0, 0, 1)</code>. Reduced motion keeps the figure still and disables page transitions.</p>
+      <dl class="token-list">
+        <div><dt>Durations</dt><dd>{Object.entries(durations).map(([name, ms]) => `${name} ${ms} ms`).join(' · ')}. Headline lines are staggered by 60 ms.</dd></div>
+        <div><dt>Easing</dt><dd><code>cubic-bezier(.2,0,0,1)</code> for entrances, <code>cubic-bezier(.65,0,.35,1)</code> for drift, and <code>cubic-bezier(.3,0,1,1.15)</code> for emphasis.</dd></div>
+        <div><dt>Springs</dt><dd>{Object.entries(springs).map(([name, p]) => `${name} ${p.stiffness}/${p.damping}/${p.mass}`).join(' · ')}. Values are stiffness, damping and mass.</dd></div>
+        <div><dt>Reduced motion</dt><dd>Pointer attraction, parallax, shape changes and page transitions turn off. The figure, feedback and reading progress retain their final states.</dd></div>
+      </dl>
       <h2>Build</h2>
       <p>Astro generates the HTML from MDX and typed collections. Small TypeScript modules handle the command palette, theme, attention figure and reading position. Native links take care of navigation and enable same-origin View Transitions where the browser supports them.</p>
       <p>The project sheets use screenshots from the actual interfaces. Case-study share cards are generated at build time. The showreel was made in Remotion and plays on demand.</p>

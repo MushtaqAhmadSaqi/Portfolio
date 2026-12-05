@@ -18,7 +18,7 @@ const options = [
   { label: 'Open terminal', hint: '>_', action: 'terminal' },
 ];
 ---
-<dialog id="command-palette" class="command" aria-labelledby="command-title" data-email={profile.email} data-name={profile.name} data-role={profile.role}>
+<dialog id="command-palette" class="command surface-glass" aria-labelledby="command-title" data-spotlight="glass" data-email={profile.email} data-name={profile.name} data-role={profile.role}>
   <div class="command-pane">
     <header class="command-header">
       <h2 id="command-title">Command palette</h2>
@@ -47,6 +47,7 @@ const options = [
     </div>
   </div>
 </dialog>
+<div class="palette-aurora" aria-hidden="true"></div>
 <script>
   import { initCommands } from '../scripts/commands';
   initCommands();

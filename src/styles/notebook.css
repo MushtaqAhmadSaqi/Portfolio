@@ -156,33 +156,17 @@ strong { font-weight: 650; }
 .attention-curve {
   fill: none; stroke: var(--accent); stroke-width: 1.45;
   opacity: calc(var(--weight) * .74 + .1);
-  transition: opacity var(--ui) var(--ease), stroke-width var(--ui) var(--ease);
+  transition: opacity var(--ui) var(--ease);
 }
 .plot-token { color: var(--text); }
 .plot-token circle, .plot-token text { fill: currentColor; }
 .plot-token text { font: 12px var(--font-mono); }
 .plot-target { color: var(--accent); }
-.attention:is(:focus-within, [data-highlighted]) .attention-curve { opacity: calc(var(--weight) + .15); stroke-width: 1.9; }
+.attention:is(:focus-within, [data-highlighted]) .attention-curve { opacity: calc(var(--weight) + .15); }
 @media (hover: hover) {
   .attention:hover .attention-curve,
   .hero-grid:has([data-attention-token]:hover) .attention-curve {
     opacity: calc(var(--weight) + .15);
-    stroke-width: 1.9;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes draw-attention { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  .attention:is(:focus-within, [data-highlighted]) .attention-curve {
-    stroke-dasharray: 1; animation: draw-attention var(--section) var(--ease) both;
-  }
-  @media (hover: hover) {
-    .attention:hover .attention-curve, .hero-grid:has([data-attention-token]:hover) .attention-curve {
-      stroke-dasharray: 1; animation: draw-attention var(--section) var(--ease) both;
-    }
-  }
-  @media (hover: none) {
-    @keyframes settle-attention { from { opacity: .82; } to { opacity: 1; } }
-    .attention-plot { animation: settle-attention var(--section) var(--ease) both; }
   }
 }
 .availability { display: grid; gap: var(--space-4); margin-block-start: var(--space-16); color: var(--muted); }

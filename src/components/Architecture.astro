@@ -21,15 +21,17 @@ const points = new Map(diagram.nodes.map((node, index) => [node.id, 125 + index 
       ))}
     </ol>
   </div>
-  <ol class="architecture-details">
+  <ol class="architecture-details" data-disclosure-group>
     {diagram.nodes.map((node, index) => (
       <li id={node.id}>
         <details open={index === 0}>
           <summary>{node.label}</summary>
-          <p>{node.detail}</p>
-          {diagram.edges.filter(edge => edge.from === node.id).map(edge => (
-            <p class="edge-note mono">Sends {edge.label} to {diagram.nodes.find(candidate => candidate.id === edge.to)?.label}.</p>
-          ))}
+          <div data-disclosure-content>
+            <p>{node.detail}</p>
+            {diagram.edges.filter(edge => edge.from === node.id).map(edge => (
+              <p class="edge-note mono">Sends {edge.label} to {diagram.nodes.find(candidate => candidate.id === edge.to)?.label}.</p>
+            ))}
+          </div>
         </details>
       </li>
     ))}

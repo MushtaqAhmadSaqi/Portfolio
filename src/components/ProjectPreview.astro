@@ -1,8 +1,12 @@
 ---
-interface Props { name: string; alt: string; eager?: boolean }
-const { name, alt, eager = false } = Astro.props;
+interface Props { name: string; alt: string; eager?: boolean; slug: string }
+const { name, alt, eager = false, slug } = Astro.props;
+const sizes = eager ? '(max-width: 767px) 90vw, 850px' : '(max-width: 767px) 82vw, 600px';
 ---
-<picture class="project-preview">
-  <source srcset={`/media/${name}.avif`} type="image/avif" width="1080" height="680" />
-  <img src={`/media/${name}.webp`} width="1080" height="680" alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-</picture>
+<figure class="project-preview" data-shared-preview={slug} data-case-preview={eager ? '' : undefined} data-spotlight={eager ? undefined : 'preview'}>
+  <picture>
+    <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
+    <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
+  {!eager && <span class="preview-edge" aria-hidden="true"><span class="edge-light"></span></span>}
+</figure>

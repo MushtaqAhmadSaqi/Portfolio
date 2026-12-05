@@ -26,10 +26,14 @@ const tokens = [
         <path
           class="attention-curve"
           style={`--weight:${weight}`}
-          pathLength="1"
           d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`}
         />
       ))}
+      <g class="attention-highlight" aria-hidden="true">
+        {links.map(({ start, arch, weight }) => (
+          <path style={`--weight:${weight}`} d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`} />
+        ))}
+      </g>
       {tokens.map(([token, x]) => (
         <g class:list={['plot-token', token === 'learn' && 'plot-target']}>
           <circle cx={x} cy="98" r={token === 'learn' ? '4' : '2.5'} />

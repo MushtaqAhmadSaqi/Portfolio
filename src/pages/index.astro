@@ -4,6 +4,7 @@ import Notebook from '../layouts/Notebook.astro';
 import Attention from '../components/Attention.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import Contact from '../components/Contact.astro';
+import EvidenceCount from '../components/EvidenceCount.astro';
 import { approach, lab, profile, timeline } from '../data/profile';
 
 const projects = (await getCollection('projects', ({ data }) => data.home)).sort((a, b) => a.data.no.localeCompare(b.data.no));
@@ -12,10 +13,10 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
   <section class="shell hero-grid" id="top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow hero-role">AI undergraduate <span aria-hidden="true">/</span> Frontend developer</p>
-      <h1 class="hero-heading" id="hero-title">I build tools{' '}<span class="hero-line">for how we <em data-attention-token>learn.</em></span></h1>
+      <h1 class="hero-heading" id="hero-title" data-hero-title><span class="hero-mask"><span>I build tools</span></span>{' '}<span class="hero-mask hero-line"><span>for how we <em data-attention-token>learn.</em></span></span></h1>
       <p class="hero-description">I’m Mushtaq Ahmad. I study AI at COMSATS Islamabad and co-founded OpenPrep to make exam practice free.</p>
       <div class="hero-actions">
-        <a class="button button-solid" href="#work">Selected work <span aria-hidden="true">↓</span></a>
+        <a class="button button-solid" href="#work" data-magnetic><span class="magnetic-face">Selected work <span aria-hidden="true">↓</span></span></a>
         <a class="button button-quiet" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -35,17 +36,17 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
     </header>
     <ol class="work-index">
       {projects.map(({ id, data }) => (
-        <li class="work-entry work-row">
+        <li class="work-entry work-row" data-motion-row>
             <span class="entry-no mono">{data.no}</span>
             <div class="entry-copy">
               <p class="mono entry-domain">{data.domain} <span aria-hidden="true">/</span> {data.year}</p>
               <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
-              <p>{data.outcome}</p>
+              <p>{id === 'openprep' ? <EvidenceCount text={data.outcome} metric="12,100" /> : data.outcome}</p>
               <p class="mono entry-role">{data.role}</p>
               <p class="mono entry-stack">{data.stack.join(' / ')}</p>
               <span class="entry-action" aria-hidden="true">Read case study ↗</span>
             </div>
-            {data.preview && <ProjectPreview {...data.preview} />}
+            {data.preview && <ProjectPreview {...data.preview} slug={id} />}
         </li>
       ))}
     </ol>
@@ -57,7 +58,7 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
     </header>
     <div class="approach-grid">
       {approach.map(item => (
-        <article><h3>{item.title}</h3><p>{item.text}</p><a class="text-link" href={item.project}>{item.link} <span aria-hidden="true">↗</span></a></article>
+        <article><h3>{item.title}</h3><p>{item.text}</p><a class="text-link ink-link" href={item.project}>{item.link} <span aria-hidden="true">↗</span></a></article>
       ))}
     </div>
   </section>
@@ -73,7 +74,7 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
           <h3>{item.title}</h3>
           <p><strong>Hypothesis.</strong> {item.hypothesis}</p>
           <p><strong>Result.</strong> {item.result}</p>
-          {item.href && <a class="text-link" href={item.href}>See the case study <span aria-hidden="true">↗</span><span class="sr-only"> for {item.title}</span></a>}
+          {item.href && <a class="text-link ink-link" href={item.href}>See the case study <span aria-hidden="true">↗</span><span class="sr-only"> for {item.title}</span></a>}
         </article>
       ))}
     </div>
@@ -82,7 +83,7 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
   <section class="shell ruled-section" id="experience" aria-labelledby="experience-title">
     <header class="section-heading">
       <h2 id="experience-title">Experience &amp; education</h2>
-      <a class="text-link" href="/about">More about me <span aria-hidden="true">↗</span></a>
+      <a class="text-link ink-link" href="/about">More about me <span aria-hidden="true">↗</span></a>
     </header>
     <ol class="timeline">
       {timeline.map(item => (

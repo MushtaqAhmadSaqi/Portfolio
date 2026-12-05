@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile';
+import MorphIcon from './MorphIcon.astro';
 
 const id = import.meta.env.PUBLIC_FORMSPREE_ID?.trim();
 const endpoint = id && /^[a-z0-9]+$/i.test(id) ? `https://formspree.io/f/${id}` : undefined;
@@ -10,14 +11,14 @@ const emailLink = `mailto:${profile.email}`;
     <h2 id="contact-title">Let’s talk.</h2>
     <p>I’m looking for frontend, full-stack and applied AI internships. Tell me what you’re building.</p>
     <div class="email-line">
-      <a href={emailLink} class="email-link">{profile.email}</a>
+      <a href={emailLink} class="email-link ink-link">{profile.email}</a>
       <button type="button" class="icon-button" data-copy-email hidden aria-label="Copy email address">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.5"/></svg>
+        <MorphIcon />
       </button>
     </div>
     <div class="inline-links">
-      <a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a>
-      <a href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+      <a class="ink-link" href={profile.github} data-magnetic><span class="magnetic-face">GitHub <span aria-hidden="true">↗</span></span></a>
+      <a class="ink-link" href={profile.linkedin} data-magnetic><span class="magnetic-face">LinkedIn <span aria-hidden="true">↗</span></span></a>
       <a href={profile.resume.href}>{profile.resume.label} <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -28,7 +29,7 @@ const emailLink = `mailto:${profile.email}`;
     </div>
     <label>Message <textarea name="message" rows="4" maxlength="5000" required></textarea></label>
     <div class="form-actions">
-      <button class="button button-solid" type="submit">{endpoint ? 'Send message' : 'Open email draft'} <span aria-hidden="true">↗</span></button>
+      <button class="button button-solid" type="submit" data-magnetic><span class="magnetic-face">{endpoint ? 'Send message' : 'Open email draft'} <span aria-hidden="true">↗</span></span></button>
       {endpoint && <a class="text-link" href={emailLink}>Use email instead</a>}
     </div>
     <p data-form-status class="form-status" role="status" hidden></p>

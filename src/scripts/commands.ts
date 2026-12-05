@@ -1,7 +1,13 @@
+import { inkSpread } from './continuity';
+import { flipRows } from './layout-motion';
+import { durations, useReducedMotion } from './motion-tokens';
+
 const root = document.documentElement;
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 const currentTheme = () => root.dataset.theme ?? (systemTheme.matches ? 'ink' : 'paper');
+let pendingTheme: string | undefined;
+let themeRevision = 0;
 
 function updateThemeControl() {
   const ink = currentTheme() === 'ink';
@@ -17,13 +23,19 @@ function updateThemeControl() {
 }
 
 function toggleTheme() {
-  const theme = currentTheme() === 'ink' ? 'paper' : 'ink';
-  root.dataset.theme = theme;
-  try { localStorage.setItem('notebook-theme', theme); } catch { /* Session preference still applies. */ }
-  updateThemeControl();
+  const theme = (pendingTheme ?? currentTheme()) === 'ink' ? 'paper' : 'ink';
+  const revision = ++themeRevision;
+  pendingTheme = theme;
+  inkSpread(themeButton, () => {
+    if (revision !== themeRevision) return;
+    pendingTheme = undefined;
+    root.dataset.theme = theme;
+    try { localStorage.setItem('notebook-theme', theme); } catch { /* Session preference still applies. */ }
+    updateThemeControl();
+  });
 }
-
 let toastTimer: number | undefined;
+let copyTimer: number | undefined;
 function notify(message: string) {
   const toast = document.querySelector<HTMLElement>('#toast');
   if (!toast) return;
@@ -36,9 +48,14 @@ function notify(message: string) {
   }, 4200);
 }
 
-async function copyEmail(email: string) {
+async function copyEmail(email: string, control?: HTMLButtonElement) {
   try {
     await navigator.clipboard.writeText(email);
+    if (control) {
+      window.clearTimeout(copyTimer);
+      control.setAttribute('data-copied', '');
+      copyTimer = window.setTimeout(() => control.removeAttribute('data-copied'), 1700);
+    }
     notify('Email address copied.');
   } catch {
     notify(`Copy this address: ${email}`);
@@ -58,7 +75,7 @@ export function initCommands() {
   const email = dialog.dataset.email ?? '';
   if (copyButton) {
     copyButton.hidden = false;
-    copyButton.addEventListener('click', () => void copyEmail(email));
+    copyButton.addEventListener('click', () => void copyEmail(email, copyButton));
   }
 
   const input = dialog.querySelector<HTMLInputElement>('#command-query');
@@ -71,9 +88,16 @@ export function initCommands() {
   const options = Array.from(dialog.querySelectorAll<HTMLElement>('[data-command-option]'));
   if (!trigger || !input || !search || !empty || !terminal || !terminalInput || !output) return;
   const projectOptions = options.filter(option => option.dataset.href?.startsWith('/projects/'));
+  const list = dialog.querySelector<HTMLElement>('.command-list');
+  const searchable = options.map(option => ({
+    option,
+    text: [option.textContent, option.dataset.href, option.dataset.action].join(' ').toLowerCase(),
+  }));
   let visible = options;
   let active = 0;
+  let marked = options[0];
   let previousFocus: HTMLElement | null = null;
+  let glassTimer = 0;
 
   // Maintain links from the previous single-page portfolio.
   const handleLegacyHash = () => {
@@ -95,7 +119,11 @@ export function initCommands() {
   const mark = (index: number, scroll = false) => {
     active = index;
     const selected = visible[index];
-    for (const option of options) option.setAttribute('aria-selected', String(option === selected));
+    if (marked !== selected) {
+      marked?.setAttribute('aria-selected', 'false');
+      selected?.setAttribute('aria-selected', 'true');
+      marked = selected;
+    }
     if (selected) {
       input.setAttribute('aria-activedescendant', selected.id);
       if (scroll) selected.scrollIntoView({ block: 'nearest' });
@@ -106,16 +134,21 @@ export function initCommands() {
 
   const filter = () => {
     const query = input.value.trim().toLowerCase();
-    visible = options.filter(option => {
-      const haystack = [option.textContent, option.dataset.href, option.dataset.action].join(' ').toLowerCase();
-      const match = haystack.includes(query);
-      option.hidden = !match;
-      return match;
-    });
-    empty.hidden = visible.length > 0;
-    input.setAttribute('aria-expanded', String(dialog.open && visible.length > 0));
-    mark(visible.length ? 0 : -1);
-    dialog.querySelector('.command-list')?.scrollTo(0, 0);
+    const next = searchable.filter(item => item.text.includes(query)).map(item => item.option);
+    if (next.length === visible.length && next.every((option, index) => option === visible[index])) return;
+    const sync = () => {
+      for (const option of options) {
+        const hidden = !next.includes(option);
+        if (option.hidden !== hidden) option.hidden = hidden;
+      }
+      visible = next;
+      empty.hidden = visible.length > 0;
+      input.setAttribute('aria-expanded', String(dialog.open && visible.length > 0));
+      mark(visible.length ? 0 : -1);
+      if (list) list.scrollTop = 0;
+    };
+    if (dialog.open && list) flipRows(options, list, sync);
+    else sync();
   };
 
   const showSearch = () => {
@@ -129,8 +162,11 @@ export function initCommands() {
   const open = () => {
     previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
       ? document.activeElement : trigger;
-    input.setAttribute('aria-expanded', 'true');
+    input.setAttribute('aria-expanded', String(visible.length > 0));
     dialog.showModal();
+    glassTimer = window.setTimeout(() => {
+      if (dialog.open) dialog.setAttribute('data-glass-ready', '');
+    }, useReducedMotion().matches ? 0 : durations.slow);
   };
 
   const navigate = (href: string) => {
@@ -168,15 +204,16 @@ export function initCommands() {
   dialog.querySelector('[data-command-close]')?.addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-terminal-back]')?.addEventListener('click', showSearch);
   dialog.addEventListener('close', () => {
+    window.clearTimeout(glassTimer);
+    dialog.removeAttribute('data-glass-ready');
     if (input.value || !terminal.hidden) {
       input.value = '';
       terminal.hidden = true;
       search.hidden = false;
       filter();
-    } else {
-      mark(0);
-      input.setAttribute('aria-expanded', 'false');
     }
+    mark(0);
+    input.setAttribute('aria-expanded', 'false');
     previousFocus?.focus();
     previousFocus = null;
   });
