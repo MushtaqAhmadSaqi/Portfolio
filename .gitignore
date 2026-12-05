@@ -33,3 +33,7 @@ build/
 *.njsproj
 *.sln
 *.sw?
+
+.astro/
+.env.*.local
+*.tsbuildinfo

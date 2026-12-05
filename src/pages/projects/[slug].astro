@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Notebook from '../../layouts/Notebook.astro';
+import ProjectPreview from '../../components/ProjectPreview.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.no.localeCompare(b.data.no));
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content, headings } = await render(project);
+const sections = headings.filter(heading => heading.depth === 2);
+---
+<Notebook title={data.title} description={data.outcome} path={`/projects/${project.id}`} card={project.id} project>
+  <article class="shell case-study">
+    <header class="case-header">
+      <a class="text-link back-link" href="/#work"><span aria-hidden="true">←</span> Selected work</a>
+      <p class="eyebrow"><span class="index">{data.no}</span> {data.domain}</p>
+      <h1>{data.title}</h1>
+      <p class="case-outcome">{data.outcome}</p>
+    </header>
+    <div class="case-overview">
+      <dl class="case-meta">
+        <div><dt>Role</dt><dd>{data.role}</dd></div>
+        <div><dt>Timeline</dt><dd>{data.term}</dd></div>
+        {data.team && <div><dt>Team</dt><dd>{data.team}</dd></div>}
+        <div><dt>Stack</dt><dd>{data.stack.join(', ')}</dd></div>
+        <div><dt>Links</dt><dd>{[...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])].map(link => <a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}</dd></div>
+      </dl>
+      {data.preview ? <ProjectPreview {...data.preview} eager /> : <p class="case-proof">{data.proof}</p>}
+    </div>
+    <div class="case-body">
+      <aside class="case-rail">
+        <nav class="case-nav" aria-labelledby="contents-title">
+          <p id="contents-title" class="eyebrow">On this page</p>
+          <progress max="100" value="0" aria-label="Case study reading progress" data-read-progress hidden></progress>
+          <ol>{sections.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+        </nav>
+      </aside>
+      <div class="prose case-prose" data-story>
+        <Content project={data} />
+      </div>
+    </div>
+    {next && <a class="next-case" href={`/projects/${next.id}`}>
+      <span class="eyebrow">Next case study</span>
+      <span class="next-title">{next.data.title} <span aria-hidden="true">↗</span></span>
+    </a>}
+  </article>
+</Notebook>
+<script>
+  const article = document.querySelector<HTMLElement>('[data-story]');
+  const progress = document.querySelector<HTMLProgressElement>('[data-read-progress]');
+  const headings = Array.from(article?.querySelectorAll('h2[id]') ?? []);
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.case-nav li a'));
+  if (article && progress && headings.length) {
+    let frame = 0;
+    let currentSection: string | undefined;
+    function update() {
+      frame = 0;
+      if (!article || !progress) return;
+      const bounds = article.getBoundingClientRect();
+      const topLine = Math.min(window.innerHeight * .3, 180);
+      const distance = Math.max(1, bounds.height - window.innerHeight + topLine);
+      progress.value = 100 * Math.min(1, Math.max(0, (topLine - bounds.top) / distance));
+      let current = headings[0]?.id;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= topLine) current = heading.id;
+      }
+      if (currentSection !== current) {
+        currentSection = current;
+        for (const link of links) {
+          if (link.hash === `#${current}`) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      progress.hidden = false;
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      schedule();
+    }, { rootMargin: '240px 0px' });
+    observer.observe(article);
+  }
+</script>

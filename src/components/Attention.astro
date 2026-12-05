@@ -1,0 +1,56 @@
+---
+const links = [
+  { start: 28, arch: 36, weight: 0.19 },
+  { start: 71, arch: 12, weight: 0.64 },
+  { start: 125, arch: 2, weight: 0.82 },
+  { start: 173, arch: 52, weight: 0.27 },
+  { start: 214, arch: 27, weight: 0.49 },
+  { start: 253, arch: 61, weight: 0.14 },
+];
+const tokens = [
+  ['I', 28], ['build', 71], ['tools', 125], ['for', 173], ['how', 214], ['we', 253], ['learn', 303],
+] as const;
+---
+<figure class="attention" data-attention>
+  <div class="attention-heading mono">
+    <span>Attention map</span>
+    <span>Illustrative weights</span>
+  </div>
+  <div class="attention-grid">
+    <button type="button" class="attention-toggle icon-button" aria-label="Highlight attention paths" aria-pressed="false" data-attention-toggle>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20m-17-7 14 14M5 19 19 5" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <svg class="attention-plot" viewBox="0 0 330 147" width="330" height="147" role="img" aria-label="Illustrative attention map linking tokens in the headline. Darker lines show stronger example associations with learn.">
+      <path class="plot-baseline" d="M12 98H320" />
+      {links.map(({ start, arch, weight }) => (
+        <path
+          class="attention-curve"
+          style={`--weight:${weight}`}
+          pathLength="1"
+          d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`}
+        />
+      ))}
+      {tokens.map(([token, x]) => (
+        <g class:list={['plot-token', token === 'learn' && 'plot-target']}>
+          <circle cx={x} cy="98" r={token === 'learn' ? '4' : '2.5'} />
+          <text x={x} y="123" text-anchor="middle">{token}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <figcaption class="attention-caption mono">
+    <span><span aria-hidden="true">↳</span> tools → learn</span>
+    <span>0.82</span>
+  </figcaption>
+</figure>
+<script>
+  const figure = document.querySelector<HTMLElement>('[data-attention]');
+  const button = figure?.querySelector<HTMLButtonElement>('[data-attention-toggle]');
+  if (figure && button) {
+    button.addEventListener('click', () => {
+      const pressed = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(!pressed));
+      figure.toggleAttribute('data-highlighted', !pressed);
+    });
+  }
+</script>

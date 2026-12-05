@@ -1,0 +1,87 @@
+---
+title: "COMSATSPrepHub"
+no: "02"
+domain: "Education · Applied AI"
+role: "Creator · Lead developer"
+year: "2026"
+term: "2026"
+outcome: "I gave COMSATS students one place to find past papers, calculate grades and generate practice quizzes."
+proof: "Course papers · GPA tools · AI quizzes"
+stack:
+  - "JavaScript"
+  - "Google Gemini API"
+  - "Supabase Auth"
+  - "Tailwind CSS"
+  - "Vercel"
+home: true
+links:
+  - label: "Visit COMSATSPrepHub"
+    url: "https://comsatsprephub.vercel.app"
+preview:
+  name: "comsatsprephub"
+  alt: "COMSATSPrepHub study interface with navigation for past papers, AI quizzes and GPA tools."
+diagram:
+  nodes:
+    - id: "cp-ui"
+      label: "Course Selector"
+      sublabel: "Topic & Difficulty"
+      layer: "client"
+      detail: "Unifies COMSATS past papers, exact COMSATS GPA/CGPA calculators, and custom quiz configuration."
+    - id: "cp-auth"
+      label: "Supabase Auth"
+      sublabel: "Per-User Quota"
+      layer: "edge"
+      detail: "Enforces authenticated per-user usage limits so no single student or bot can exhaust Gemini API credits."
+    - id: "cp-ai"
+      label: "Google Gemini API"
+      sublabel: "Structured Prompt"
+      layer: "ai"
+      detail: "Generates syllabus-aligned multiple-choice questions with per-option explanations under strict schema constraints."
+    - id: "cp-val"
+      label: "Schema Validator"
+      sublabel: "Sanitize + Retry"
+      layer: "client"
+      detail: "Strips stray markdown fences, validates required fields, and triggers fallback retries before rendering."
+  edges:
+    - from: "cp-ui"
+      to: "cp-auth"
+      label: "JWT"
+    - from: "cp-auth"
+      to: "cp-ai"
+      label: "Prompt"
+    - from: "cp-ai"
+      to: "cp-val"
+      label: "JSON"
+---
+
+import Architecture from '../../components/Architecture.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+
+## Problem
+
+My classmates searched separate group chats for sessional and final papers. The papers gave them examples, but they still needed a way to practice a particular lecture topic and see explanations.
+
+## Constraints
+
+The quiz had to handle malformed model responses and protect a shared API quota. I also needed the grade calculator to follow the COMSATS scale.
+
+## Approach
+
+I built an archive of course papers, semester and cumulative GPA calculators, and a Gemini quiz generator. Students choose a subject, topic, difficulty and question count. The generator asks for per-option explanations alongside the answers.
+
+<Architecture title={props.project.title} diagram={props.project.diagram} />
+
+## Key decisions
+
+- **Validate model output before rendering.** I strip markdown fences and check fields such as options and explanations. A retry handles an invalid reply before it can break the quiz screen.
+- **Tie generation to an account.** I use Supabase Auth and per-user quotas to control access. Public study tools can stay accessible while quiz generation uses the protected path.
+
+## Results
+
+I shipped the archive, GPA tools and quiz generator together. COMSATS peers used the hub during exams. The renderer now gets validated question data and handles invalid replies through the recovery path.
+
+<ProjectEvidence project={props.project} />
+
+## What I’d do next
+
+I would save quiz history and use spaced repetition to bring missed questions back after a few days.

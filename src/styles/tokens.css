@@ -1,251 +1,119 @@
-/* ============================================================================
- * DESIGN TOKENS — Editorial Engineering System (3-Mode Theme Engine)
- * Modes: Crafted Dark (default) | Editorial Light | Blueprint / X-Ray Wireframe
- * Strict 2-Font Pairing: Space Grotesk (Display & Body) + JetBrains Mono (Code/Telemetry)
- * ============================================================================ */
-
-:root,
-[data-theme="dark"] {
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-elevated: #18181d;
-  --surface-inset: #0d0d10;
-  --header-scrolled: rgba(9, 9, 11, 0.88);
-
-  --border: rgba(244, 244, 240, 0.11);
-  --border-subtle: rgba(244, 244, 240, 0.06);
-  --border-strong: rgba(244, 244, 240, 0.24);
-
-  --ink: #f4f4f0;
-  --ink-secondary: #a1a1aa;
-  --ink-muted: #767682;
-
-  /* Single High-Conviction Accent: Signal Vermilion */
-  --accent: #ff4d1c;
-  --accent-hover: #ff6438;
-  --accent-soft: rgba(255, 77, 28, 0.13);
-  --accent-ink: #09090b;
-
-  /* Semantic Telemetry Green (reserved strictly for live status/telemetry) */
-  --status-ok: #22c55e;
-  --status-warn: #f59e0b;
-
-  /* Focus Ring (>= 3:1 contrast) */
-  --focus-ring: #ff6438;
-
-  /* Grid Overlay (hidden outside X-Ray) */
-  --xray-grid: transparent;
-  --xray-outline: transparent;
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
 }
-
-[data-theme="light"] {
-  --bg: #f5f4f0;
-  --surface: #ffffff;
-  --surface-elevated: #eceae3;
-  --surface-inset: #e5e3db;
-  --header-scrolled: rgba(245, 244, 240, 0.92);
-
-  --border: rgba(12, 12, 14, 0.12);
-  --border-subtle: rgba(12, 12, 14, 0.06);
-  --border-strong: rgba(12, 12, 14, 0.28);
-
-  --ink: #0c0c0e;
-  --ink-secondary: #3f3f46;
-  --ink-muted: #5c5c66;
-
-  /* WCAG AA >= 4.9:1 on #FFFFFF and #F5F4F0 */
-  --accent: #c9320a;
-  --accent-hover: #a82807;
-  --accent-soft: rgba(201, 50, 10, 0.1);
-  --accent-ink: #ffffff;
-
-  --status-ok: #15803d;
-  --status-warn: #b45309;
-
-  --focus-ring: #c9320a;
-  --xray-grid: transparent;
-  --xray-outline: transparent;
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
 }
-
-/* Hidden Blueprint / X-Ray Wireframe Mode for Inspecting Developers */
-[data-theme="xray"] {
-  --bg: #06142e;
-  --surface: #0a1d42;
-  --surface-elevated: #0f2757;
-  --surface-inset: #040e21;
-  --header-scrolled: rgba(6, 20, 46, 0.92);
-
-  --border: rgba(56, 189, 248, 0.35);
-  --border-subtle: rgba(56, 189, 248, 0.18);
-  --border-strong: rgba(56, 189, 248, 0.72);
-
-  --ink: #e0f2fe;
-  --ink-secondary: #93c5fd;
-  --ink-muted: #60a5fa;
-
-  --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --accent-ink: #040e21;
-
-  --status-ok: #4ade80;
-  --status-warn: #fbbf24;
-
-  --focus-ring: #7dd3fc;
-  --xray-grid: rgba(56, 189, 248, 0.11);
-  --xray-outline: rgba(56, 189, 248, 0.55);
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
 }
 
 :root {
-  /* Strict 2-Font Architecture */
-  --font-sans: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Hero & Brand (exempt from 3-size body discipline) */
-  --text-hero: clamp(2.85rem, 6.8vw, 6.1rem);
-  --text-brand: 1.125rem;
-
-  /* Strict 3-Size Body Discipline */
-  --text-heading: clamp(1.5rem, 2.4vw, 2rem);
-  --text-body: 1rem;
-  --text-sm: 0.875rem;
-
-  /* Spacing Scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-24: 6rem;
-
-  /* Radii — Sharp Architectural Precision */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-
-  /* Layout */
-  --container-max: 1280px;
-  --reading-max: 64ch;
-
-  /* Calibrated Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-base: 220ms;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --type-label: .8125rem;
+  --type-small: .9375rem;
+  --type-body: clamp(1.0625rem, 1.025rem + .17vw, 1.125rem);
+  --type-lead: clamp(1.25rem, 1.135rem + .55vw, 1.5rem);
+  --type-subhead: clamp(1.625rem, 1.35rem + 1.18vw, 2rem);
+  --type-title: clamp(2.125rem, 1.55rem + 2.25vw, 2.875rem);
+  --type-section: clamp(2.75rem, 1.85rem + 3vw, 4rem);
+  --type-page: clamp(3.5rem, 2.3rem + 5vw, 5.375rem);
+  --type-hero: clamp(3.65rem, 2.2rem + 6vw, 7.25rem);
+  --line-display: 1.02;
+  --line-body: 1.6;
+  --tracking-display: -.02em;
+  --tracking-label: .075em;
+  --space-4: .25rem;
+  --space-8: .5rem;
+  --space-12: .75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+  --space-160: 10rem;
+  --page-width: 75rem;
+  --text-width: 68ch;
+  --gutter: clamp(var(--space-16), 4vw, var(--space-64));
+  --header-height: 4.25rem;
+  --target: 2.75rem;
+  --rule-width: 1px;
+  --focus-width: 2px;
+  --radius: .25rem;
+  --micro: 120ms;
+  --ui: 200ms;
+  --section: 480ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --vermilion: #e5482d;
+  --paper: #f4f1ea;
+  --paper-surface: #ece8df;
+  --paper-text: #161513;
+  --paper-muted: #6b675f;
+  --paper-rule: #d9d4c8;
+  --paper-control: #827c70;
+  --paper-accent: #a83121;
+  --ink: #0f0f0d;
+  --ink-surface: #171714;
+  --ink-text: #ece9e1;
+  --ink-muted: #8e8a80;
+  --ink-rule: #2a2925;
+  --ink-control: #777269;
+  --ink-accent: #ff765f;
 }
 
-/* Base Reset */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root,
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --bg: var(--paper);
+  --surface: var(--paper-surface);
+  --text: var(--paper-text);
+  --muted: var(--paper-muted);
+  --rule: var(--paper-rule);
+  --control-line: var(--paper-control);
+  --accent: var(--paper-accent);
+  --on-accent: var(--paper);
 }
-
-html {
-  scroll-behavior: smooth;
-  color-scheme: dark light;
-  background-color: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background-color: var(--bg);
-  color: var(--ink);
-  overflow-x: clip;
-  font-variant-numeric: tabular-nums;
-}
-
-::selection {
-  background-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-/* High-Contrast Accessible Focus Rings (3:1+ WCAG) */
-:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-
-/* Skip Link */
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: var(--space-4);
-  z-index: 1000;
-  padding: var(--space-3) var(--space-4);
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: var(--radius-xs);
-  transition: top var(--dur-fast) var(--ease-out);
-}
-
-.skip-link:focus {
-  top: var(--space-4);
-}
-
-/* Blueprint / X-Ray Live Grid & Token Inspection Overlay */
-[data-theme="xray"] body {
-  background-image:
-    linear-gradient(to right, var(--xray-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--xray-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-[data-theme="xray"] section,
-[data-theme="xray"] .project-card,
-[data-theme="xray"] .project-grid {
-  outline: 1px dashed var(--xray-outline);
-  outline-offset: -1px;
-  position: relative;
-}
-
-[data-theme="xray"] section::after {
-  content: attr(data-xray-label);
-  position: absolute;
-  top: 6px;
-  right: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent);
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  padding: 2px 6px;
-  pointer-events: none;
-  z-index: 5;
-}
-
-[data-theme="xray"] .project-card::after {
-  content: "@container project-card · subgrid";
-  position: absolute;
-  bottom: 6px;
-  right: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent);
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: var(--ink);
+    --surface: var(--ink-surface);
+    --text: var(--ink-text);
+    --muted: var(--ink-muted);
+    --rule: var(--ink-rule);
+    --control-line: var(--ink-control);
+    --accent: var(--ink-accent);
+    --on-accent: var(--ink);
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+}
+:root[data-theme='ink'] {
+  color-scheme: dark;
+  --bg: var(--ink);
+  --surface: var(--ink-surface);
+  --text: var(--ink-text);
+  --muted: var(--ink-muted);
+  --rule: var(--ink-rule);
+  --control-line: var(--ink-control);
+  --accent: var(--ink-accent);
+  --on-accent: var(--ink);
 }

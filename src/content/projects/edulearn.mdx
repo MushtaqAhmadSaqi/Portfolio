@@ -1,0 +1,88 @@
+---
+title: "EduLearn"
+no: "03"
+domain: "Education · Web"
+role: "Solo designer and developer"
+year: "2026"
+term: "2026"
+outcome: "I turned YouTube playlists into a study workspace with timestamped notes and a built-in focus timer."
+proof: "Timestamped notes · Pomodoro"
+stack:
+  - "HTML5"
+  - "CSS3"
+  - "Vanilla JavaScript"
+  - "YouTube IFrame API"
+  - "localStorage"
+home: true
+links:
+  - label: "View source"
+    url: "https://github.com/MushtaqAhmadSaqi/EduLearn"
+preview:
+  name: "edulearn"
+  alt: "EduLearn interface for organizing educational video playlists."
+diagram:
+  nodes:
+    - id: "el-yt"
+      label: "YouTube IFrame API"
+      sublabel: "Feed-Free Player"
+      layer: "client"
+      detail: "Wraps YouTube lecture playlists while stripping sidebar recommendations and comments."
+    - id: "el-notes"
+      label: "Timestamped Notes"
+      sublabel: "Clock-Synced Jump"
+      layer: "client"
+      detail: "Captures playback seconds on each note; clicking any timestamp badge seeks directly to that moment."
+    - id: "el-pomo"
+      label: "Pomodoro Engine"
+      sublabel: "Event-Driven JS"
+      layer: "edge"
+      detail: "Custom event-driven state synchronization across player, countdown timer, and daily study goals with zero frameworks."
+    - id: "el-store"
+      label: "localStorage Layer"
+      sublabel: "Zero-Server State"
+      layer: "data"
+      detail: "Versioned client-side serialization persisting playlists, notes, and focus logs without account sign-up."
+  edges:
+    - from: "el-yt"
+      to: "el-notes"
+      label: "getCurrentTime()"
+    - from: "el-notes"
+      to: "el-pomo"
+      label: "Events"
+    - from: "el-pomo"
+      to: "el-store"
+      label: "Serialize"
+---
+
+import Architecture from '../../components/Architecture.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+
+## Problem
+
+When I studied programming or linear algebra on YouTube, recommendations pulled me away from lectures. Notes in another app lost the connection to the point in the video I wanted to revisit.
+
+## Constraints
+
+For this version, I set out to build a workspace in HTML, CSS and JavaScript. Study state had to stay in the browser. The YouTube player still needed a network connection for playback.
+
+## Approach
+
+I wrapped the YouTube IFrame player in a playlist workspace. Notes store the playback position, and selecting a timestamp seeks straight to it. I connected a Pomodoro timer and daily goals to the same event-driven interface.
+
+<Architecture title={props.project.title} diagram={props.project.diagram} />
+
+## Key decisions
+
+- **Use the video clock in the notes.** I record the player's timestamp at capture, so one click returns to the explanation.
+- **Store study state locally.** I versioned the serialized playlists, notes and focus logs. This keeps the workspace simple to start and leaves device-to-device sync for a later version.
+- **Coordinate through events.** I used plain JavaScript events to update the player, timer and notes independently.
+
+## Results
+
+The workspace brings playback, notes and focus sessions into one place. Students can resume their lists and open a note at the original moment in a lecture.
+
+<ProjectEvidence project={props.project} />
+
+## What I’d do next
+
+I would add JSON and Markdown export so students can back up notes or move them to the tools they already use.

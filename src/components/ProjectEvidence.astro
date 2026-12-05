@@ -1,0 +1,10 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>['data'] }
+const { project } = Astro.props;
+const evidence = [project.p95, project.monthlyActiveUsers, project.quotaWindow, project.indexBenchmark].filter(item => item !== undefined);
+---
+{evidence.length > 0 && <dl class="project-evidence">
+  {evidence.map(({ label, value, method }) => <div><dt>{label}</dt><dd>{value}{method && <small>{method}</small>}</dd></div>)}
+</dl>}
+{project.promptSchema && <p><a href={project.promptSchema}>View the prompt schema</a></p>}

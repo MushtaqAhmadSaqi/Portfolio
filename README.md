@@ -1,36 +1,40 @@
-# Mushtaq Ahmad — Engineering Portfolio (v2)
+# The Lab Notebook
 
-Upgraded React 19.3 + Vite 6 + TypeScript 5.8 + Three.js developer portfolio featuring native modern web platform showcases, a 3-mode theme engine (including Blueprint / X-Ray Wireframe inspection mode), interactive SVG system architecture diagrams, a `⌘K` Command Palette + Mini Terminal, WebMCP client tool registration, a Live Engineering Telemetry HUD, and a 14-second animated developer showreel.
+Mushtaq Ahmad’s portfolio, built with Astro, MDX, TypeScript and CSS. Home, About, Colophon and each case study ship as static HTML. The browser adds the command palette, theme switch and optional enhancements.
 
-## Local Setup & Commands
+## Local development
 
-```bash
-# 1. Install dependencies
-npm install
+Use Node.js 22.12 or newer.
 
-# 2. Start local dev server
+```sh
+npm ci
 npm run dev
-
-# 3. Typecheck & build for production
+npm run typecheck
 npm run build
-
-# 4. Preview production build locally
 npm run preview
 ```
 
-## Optional: Re-Render Showreel via Remotion
+## Content
 
-A pre-rendered 14-second H.264 `public/showreel.mp4` and `public/showreel-poster.jpg` are already included, along with a 60fps procedural Canvas mode + `.webm` exporter inside the showreel modal. To re-render at 1080p directly from the Remotion composition (`showreel/`):
+- Case studies and their diagrams live in `src/content/projects/`. Frontmatter is validated by `src/content.config.ts`. Edit the MDX body for narrative changes.
+- Identity, contact links, availability, Lab notes and timeline are in `src/data/profile.ts`.
+- Screenshots use paired AVIF and WebP files in `public/media/`. The project previews use a 1080 × 680 canvas. About carries the portrait and 14-second showreel.
+- Drop a text-accessible résumé at `public/resume.pdf` and rebuild. Until then, the portfolio links to the existing résumé as an optimized image.
+- The design tokens and contrast ratios are documented at `/colophon`.
 
-```bash
+## Contact and analytics
+
+Copy `.env.example` to `.env` for local configuration. Set `PUBLIC_FORMSPREE_ID` to the form’s public ID. With no ID, submission opens an email draft. With an ID, the site can post to Formspree and retains an email option.
+
+For Vercel Web Analytics, enable Web Analytics in the Vercel project and set `PUBLIC_ENABLE_ANALYTICS=true` before building. The site uses the existing Vercel URL for canonical URLs, the sitemap and share images. Update `astro.config.mjs` if that domain changes.
+
+## Showreel
+
+Playback uses the checked-in H.264 file. To edit or re-render it, install the standalone Remotion dependencies first.
+
+```sh
+npm --prefix showreel install
 npm run render:showreel
 ```
 
-## Deployment (Vercel / Netlify)
-
-`vercel.json` is pre-configured for SPA case study routes (`/projects/:slug`). Connect the repository or run `npx vercel --prod` after `npm run build`.
-
-## TODO Checklist
-
-- `src/data/content.ts`: Replace `YOUR_FORM_ID` in `formspreeEndpoint` with your live Formspree form ID (currently falls back cleanly to `mailto:`).
-- `src/data/content.ts`: Optional `[TODO: add detail]` markers are placed on projects where you can later add real p95 query latency, monthly active users, live EduLearn demo URL, or MongoDB index benchmark timings.
+[Audit, design decisions, migration, and QA](PORTFOLIO-REBUILD.md)

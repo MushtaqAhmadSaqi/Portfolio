@@ -1,0 +1,50 @@
+---
+import Notebook from '../layouts/Notebook.astro';
+import { profile, skills } from '../data/profile';
+---
+<Notebook title="About" description="From Skardu to Islamabad, via Karachi and an entrance exam. I study AI at COMSATS and build web tools for students." path="/about" card="about">
+  <article class="shell page-body">
+    <header class="page-intro">
+      <p class="eyebrow">About Mushtaq</p>
+      <h1>From Skardu to Islamabad.</h1>
+      <p>I study AI at COMSATS and build the tools I wanted as a student.</p>
+    </header>
+    <div class="about-grid">
+      <div class="prose">
+        <p>I grew up in Skardu, completed my intermediate studies in Karachi, and moved to Islamabad for my BS in Artificial Intelligence. Before choosing AI, I spent months preparing for MDCAT. The materials I could afford were spread across PDFs and group chats.</p>
+        <p>That experience led me to programming. I co-founded <a href="/projects/openprep">OpenPrep</a> so students could practice without an academy subscription. I built <a href="/projects/comsatsprephub">COMSATSPrepHub</a> because my classmates needed a place to find past papers and practice specific topics.</p>
+        <h2>What I’m looking for</h2>
+        <p>I’m open to frontend, full-stack and applied AI internships, remotely or from Islamabad. I’d like to work with people who review decisions in code and pay attention to how software behaves over a slow connection.</p>
+        <p>I’m working through Python, evaluation and classical ML in my coursework. I’m curious about what changes when an AI interface combines model output with database rules and checks its own sources.</p>
+        <h2 id="toolbox">Tools I use</h2>
+        <dl class="skills">
+          {skills.map(item => <div><dt>{item.label}</dt><dd>{item.text}</dd></div>)}
+        </dl>
+        <h2>Outside the browser</h2>
+        <p>I play table tennis, trek around Skardu when I’m home, read Kafka and keep up with One Piece.</p>
+        <a class="text-link" href="/#contact">Get in touch <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="portrait">
+        <picture>
+          <source srcset="/media/mushtaq.avif" type="image/avif" />
+          <img src="/media/mushtaq.webp" width="800" height="800" alt="Portrait of Mushtaq Ahmad" decoding="async" />
+        </picture>
+        <figcaption class="mono">Mushtaq Ahmad <span aria-hidden="true">/</span> {profile.location}</figcaption>
+      </figure>
+    </div>
+    <figure class="reel-figure">
+      <video controls muted playsinline preload="none" poster="/showreel-poster.jpg" width="1280" height="720" aria-label="Mushtaq Ahmad’s 14-second portfolio showreel">
+        <source src="/showreel.mp4" type="video/mp4" />
+        <a href="/showreel.mp4">Download the showreel</a>.
+      </video>
+      <figcaption class="mono">Portfolio showreel <span aria-hidden="true">/</span> 14 seconds</figcaption>
+      <details>
+        <summary>Read the showreel description</summary>
+        <div class="prose">
+          <p>Animated typography introduces Mushtaq Ahmad, a BS Artificial Intelligence student at COMSATS Islamabad. A terminal-style project list names OpenPrep, COMSATSPrepHub, EduLearn and the Hotel Management System.</p>
+          <p>The reel highlights OpenPrep’s question bank and timed practice, then shows a research timeline about Gemini validation and the hotel fixture dataset. It closes with Mushtaq’s email, GitHub profile, OpenPrep and Islamabad.</p>
+        </div>
+      </details>
+    </figure>
+  </article>
+</Notebook>

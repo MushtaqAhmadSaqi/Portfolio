@@ -1,0 +1,251 @@
+const root = document.documentElement;
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+const currentTheme = () => root.dataset.theme ?? (systemTheme.matches ? 'ink' : 'paper');
+
+function updateThemeControl() {
+  const ink = currentTheme() === 'ink';
+  if (themeButton) {
+    themeButton.setAttribute('aria-label', ink ? 'Switch to Paper theme' : 'Switch to Ink theme');
+    themeButton.title = ink ? 'Switch to Paper theme' : 'Switch to Ink theme';
+  }
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+    if (root.dataset.theme) {
+      meta.content = ink ? '#0f0f0d' : '#f4f1ea';
+    }
+  });
+}
+
+function toggleTheme() {
+  const theme = currentTheme() === 'ink' ? 'paper' : 'ink';
+  root.dataset.theme = theme;
+  try { localStorage.setItem('notebook-theme', theme); } catch { /* Session preference still applies. */ }
+  updateThemeControl();
+}
+
+let toastTimer: number | undefined;
+function notify(message: string) {
+  const toast = document.querySelector<HTMLElement>('#toast');
+  if (!toast) return;
+  window.clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.dataset.visible = '';
+  toastTimer = window.setTimeout(() => {
+    delete toast.dataset.visible;
+    toast.textContent = '';
+  }, 4200);
+}
+
+async function copyEmail(email: string) {
+  try {
+    await navigator.clipboard.writeText(email);
+    notify('Email address copied.');
+  } catch {
+    notify(`Copy this address: ${email}`);
+  }
+}
+
+export function initCommands() {
+  const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-command-open]');
+  const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  if (themeButton) {
+    themeButton.addEventListener('click', toggleTheme);
+    systemTheme.addEventListener('change', updateThemeControl);
+    updateThemeControl();
+  }
+  if (!dialog) return;
+  const email = dialog.dataset.email ?? '';
+  if (copyButton) {
+    copyButton.hidden = false;
+    copyButton.addEventListener('click', () => void copyEmail(email));
+  }
+
+  const input = dialog.querySelector<HTMLInputElement>('#command-query');
+  const search = dialog.querySelector<HTMLElement>('[data-command-search]');
+  const empty = dialog.querySelector<HTMLElement>('.command-empty');
+  const terminal = dialog.querySelector<HTMLElement>('[data-terminal]');
+  const terminalForm = dialog.querySelector<HTMLFormElement>('[data-terminal-form]');
+  const terminalInput = dialog.querySelector<HTMLInputElement>('#terminal-input');
+  const output = dialog.querySelector<HTMLElement>('[data-terminal-output]');
+  const options = Array.from(dialog.querySelectorAll<HTMLElement>('[data-command-option]'));
+  if (!trigger || !input || !search || !empty || !terminal || !terminalInput || !output) return;
+  const projectOptions = options.filter(option => option.dataset.href?.startsWith('/projects/'));
+  let visible = options;
+  let active = 0;
+  let previousFocus: HTMLElement | null = null;
+
+  // Maintain links from the previous single-page portfolio.
+  const handleLegacyHash = () => {
+    if (location.pathname !== '/') return;
+    const legacy = location.hash.slice(1);
+    const oldSections: Record<string, string> = {
+      about: '/about',
+      toolbox: '/about#toolbox',
+      skills: '/about#toolbox',
+      process: '/#approach',
+    };
+    const destination = Object.hasOwn(oldSections, legacy) ? oldSections[legacy] :
+      projectOptions.find(option => option.dataset.href === legacy)?.dataset.href;
+    if (destination) location.replace(destination);
+  };
+  handleLegacyHash();
+  window.addEventListener('hashchange', handleLegacyHash);
+
+  const mark = (index: number, scroll = false) => {
+    active = index;
+    const selected = visible[index];
+    for (const option of options) option.setAttribute('aria-selected', String(option === selected));
+    if (selected) {
+      input.setAttribute('aria-activedescendant', selected.id);
+      if (scroll) selected.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  const filter = () => {
+    const query = input.value.trim().toLowerCase();
+    visible = options.filter(option => {
+      const haystack = [option.textContent, option.dataset.href, option.dataset.action].join(' ').toLowerCase();
+      const match = haystack.includes(query);
+      option.hidden = !match;
+      return match;
+    });
+    empty.hidden = visible.length > 0;
+    input.setAttribute('aria-expanded', String(dialog.open && visible.length > 0));
+    mark(visible.length ? 0 : -1);
+    dialog.querySelector('.command-list')?.scrollTo(0, 0);
+  };
+
+  const showSearch = () => {
+    terminal.hidden = true;
+    search.hidden = false;
+    input.value = '';
+    filter();
+    input.focus();
+  };
+
+  const open = () => {
+    previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+      ? document.activeElement : trigger;
+    input.setAttribute('aria-expanded', 'true');
+    dialog.showModal();
+  };
+
+  const navigate = (href: string) => {
+    const url = new URL(href, location.href);
+    if (url.pathname === location.pathname && url.hash) {
+      location.hash = url.hash;
+      const section = document.getElementById(url.hash.slice(1));
+      const heading = section?.querySelector<HTMLElement>('h1, h2') ?? section;
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        section?.scrollIntoView({ block: 'start' });
+        previousFocus = null;
+      }
+    } else {
+      location.assign(url);
+    }
+  };
+
+  const run = (option: HTMLElement) => {
+    if (option.dataset.action === 'terminal') {
+      input.setAttribute('aria-expanded', 'false');
+      search.hidden = true;
+      terminal.hidden = false;
+      terminalInput.focus();
+      return;
+    }
+    dialog.close();
+    if (option.dataset.href) navigate(option.dataset.href);
+    if (option.dataset.action === 'copy') void copyEmail(email);
+    if (option.dataset.action === 'theme') toggleTheme();
+  };
+
+  trigger.addEventListener('click', open);
+  dialog.querySelector('[data-command-close]')?.addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-terminal-back]')?.addEventListener('click', showSearch);
+  dialog.addEventListener('close', () => {
+    if (input.value || !terminal.hidden) {
+      input.value = '';
+      terminal.hidden = true;
+      search.hidden = false;
+      filter();
+    } else {
+      mark(0);
+      input.setAttribute('aria-expanded', 'false');
+    }
+    previousFocus?.focus();
+    previousFocus = null;
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const controls = [...dialog.querySelectorAll<HTMLElement>('button, input')]
+      .filter(control => control.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    const from = event.shiftKey ? first : last;
+    const to = event.shiftKey ? last : first;
+    if (to && document.activeElement === from) {
+      event.preventDefault();
+      to.focus();
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+    }
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', event => {
+    if (!visible.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      mark((active + step + visible.length) % visible.length, true);
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const option = visible[active];
+      if (option) run(option);
+    }
+  });
+  for (const option of options) option.addEventListener('click', () => run(option));
+
+  terminalForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    const raw = terminalInput.value.trim().slice(0, 120);
+    terminalInput.value = '';
+    if (!raw) return;
+    const [verb, arg] = raw.toLowerCase().split(/\s+/, 2);
+    if (verb === 'clear') {
+      output.textContent = '';
+      return;
+    }
+    let reply: string;
+    switch (verb) {
+      case 'whoami': reply = `${dialog.dataset.name} · ${dialog.dataset.role}`; break;
+      case 'ls': reply = projectOptions.map(option => option.dataset.href?.split('/').pop()).join('\n'); break;
+      case 'cat': {
+        const project = projectOptions.find(option => option.dataset.href?.split('/').pop() === arg);
+        if (project) {
+          dialog.close();
+          navigate(project.dataset.href ?? '/#work');
+          return;
+        }
+        reply = 'Enter a project slug shown by ls.';
+        break;
+      }
+      case 'contact': reply = email; break;
+      case 'theme': toggleTheme(); reply = `Theme: ${currentTheme()}`; break;
+      case 'help': reply = 'whoami · ls · cat <slug> · contact · theme · clear · help'; break;
+      default: reply = 'Unknown command. Try help.';
+    }
+    output.textContent = `${output.textContent?.slice(-3500) ?? ''}\n$ ${raw}\n${reply}`.trim();
+    output.scrollTop = output.scrollHeight;
+  });
+}

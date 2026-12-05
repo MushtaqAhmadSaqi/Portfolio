@@ -1,0 +1,88 @@
+---
+title: "Hotel Management System"
+no: "04"
+domain: "Systems · Coursework"
+role: "Backend and OOP developer"
+year: "2025–2026"
+term: "2025–2026"
+outcome: "I modeled the same booking domain in a Java desktop app and an Express API with 1,001 seeded test records."
+proof: "2 implementations · 1,001 seeded records"
+stack:
+  - "Node.js"
+  - "Express.js"
+  - "MongoDB"
+  - "Mongoose"
+  - "Java"
+  - "Swing GUI"
+home: false
+links:
+  - label: "Express and MongoDB source"
+    url: "https://github.com/MushtaqAhmadSaqi/Hotel-Management-System-DB-Project-"
+  - label: "Java Swing source"
+    url: "https://github.com/MushtaqAhmadSaqi/OOP-final-project.git"
+diagram:
+  nodes:
+    - id: "hm-java"
+      label: "Java Swing OOP (v1)"
+      sublabel: "Room / Suite / Invoice"
+      layer: "desktop"
+      detail: "2025 desktop GUI built with strict inheritance, polymorphism, and encapsulation across hotel domain classes."
+    - id: "hm-api"
+      label: "Express REST API (v2)"
+      sublabel: "Node.js + Auth"
+      layer: "edge"
+      detail: "2026 stateless RESTful endpoints for staff auth, room availability, guest check-in/out, billing, and roles."
+    - id: "hm-schema"
+      label: "Mongoose Schemas"
+      sublabel: "Collision Guards"
+      layer: "data"
+      detail: "Mongoose validation checks booking overlaps. Compound indexes support date-range availability queries."
+    - id: "hm-seed"
+      label: "1,001-Record Suite"
+      sublabel: "Seed & Benchmarks"
+      layer: "data"
+      detail: "A synthetic fixture set for exercising query filtering, pagination and aggregation."
+  edges:
+    - from: "hm-java"
+      to: "hm-api"
+      label: "Re-Architected"
+    - from: "hm-api"
+      to: "hm-schema"
+      label: "CRUD"
+    - from: "hm-schema"
+      to: "hm-seed"
+      label: "Indexed"
+---
+
+import Architecture from '../../components/Architecture.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+
+## Problem
+
+I wanted to understand what changes when a room reservation moves from an in-memory Java app to a networked API. I used the same domain across two coursework projects to compare them.
+
+## Constraints
+
+The desktop app had to demonstrate inheritance, encapsulation and polymorphism. The API had to model room availability, staff access, guests and billing against a larger fixture set.
+
+## Approach
+
+I built a Swing app with room, suite, reservation and invoice classes. I later rebuilt the backend in Express and MongoDB, with Mongoose schemas, staff authentication and endpoints for availability, check-in, check-out and billing.
+
+<Architecture title={props.project.title} diagram={props.project.diagram} />
+
+## Key decisions
+
+- **Separate the domain from the GUI.** I put room and invoice behavior in Java classes, so I could work on the booking flow separately from Swing event handling.
+- **Index availability lookups.** I used compound indexes for date-range filtering and validation to check booking overlaps. A transaction is my next step for concurrent booking and payment writes.
+- **Exercise the API with a larger fixture.** I seeded 1,001 synthetic records to try filtering, pagination and aggregation.
+
+## Results
+
+I delivered a desktop app and a REST API for the same domain. The two implementations gave me a concrete comparison between object lifecycles in Java and stateless web requests backed by a database.
+
+<ProjectEvidence project={props.project} />
+
+## What I’d do next
+
+I would build a small staff dashboard and make booking plus payment a single transaction. I would also record a repeatable before-and-after benchmark for the availability indexes.

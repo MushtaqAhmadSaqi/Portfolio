@@ -1,0 +1,83 @@
+---
+import Notebook from '../layouts/Notebook.astro';
+import rawTokens from '../styles/tokens.css?raw';
+
+const tones = [
+  ['Background', 'paper', 'ink'],
+  ['Surface', 'paper-surface', 'ink-surface'],
+  ['Text', 'paper-text', 'ink-text'],
+  ['Muted', 'paper-muted', 'ink-muted'],
+  ['Rule', 'paper-rule', 'ink-rule'],
+  ['Control outline', 'paper-control', 'ink-control'],
+  ['Link, focus and fill', 'paper-accent', 'ink-accent'],
+] as const;
+const token = (name: string) => rawTokens.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`, 'i'))?.[1] ?? '';
+const luminance = (hex: string) => {
+  const channels = Array.from(hex.matchAll(/[a-f\d]{2}/gi), ([value]) => parseInt(value, 16) / 255);
+  const [r = 0, g = 0, b = 0] = channels.map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+  return r * .2126 + g * .7152 + b * .0722;
+};
+const ratio = (first: string, second: string) => {
+  const a = luminance(token(first));
+  const b = luminance(token(second));
+  return ((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2);
+};
+const pairs = [
+  ['Body and headings', 'text', 4.5], ['Secondary and metadata', 'muted', 4.5],
+  ['Links and active text', 'accent', 4.5], ['Focus ring', 'accent', 3], ['Control outline', 'control', 3],
+] as const;
+---
+<Notebook title="Colophon" description="The typography, color, spacing, motion and engineering behind Mushtaq Ahmad’s Lab Notebook." path="/colophon" card="colophon">
+  <article class="shell page-body">
+    <header class="page-intro">
+      <p class="eyebrow">Design and engineering</p>
+      <h1>Colophon</h1>
+      <p>The type, materials and browser features that make up The Lab Notebook.</p>
+    </header>
+    <div class="prose">
+      <h2>Type and rhythm</h2>
+      <dl class="token-list">
+        <div><dt>Display</dt><dd>Instrument Serif regular and italic. Display runs from 26 to 116 px with 1.02 line-height and −.02 em tracking.</dd></div>
+        <div><dt>Body and UI</dt><dd>Inter, 17–18 px at 1.6 line-height. Reading columns measure up to 68 characters.</dd></div>
+        <div><dt>Notes and figures</dt><dd>JetBrains Mono, 13 px. The Latin WOFF2 subsets are self-hosted and use font-display swap.</dd></div>
+        <div><dt>Fluid scale</dt><dd>At the endpoints, body, lead, subhead, title, section and page are 17 / 20 / 26 / 34 / 44 / 56 px and 18 / 24 / 32 / 46 / 64 / 86 px. The hero uses a separate 42–116 px tier.</dd></div>
+        <div><dt>Layout</dt><dd>12 columns, 1200 px maximum and a 4 px base. Spacing tokens are 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 160 px. Rules use 1 px and corners use 4 px.</dd></div>
+      </dl>
+      <h2>Paper and Ink</h2>
+      <table class="token-table">
+        <caption>Palette tokens</caption>
+        <thead><tr><th scope="col">Use</th><th scope="col">Paper</th><th scope="col">Ink</th></tr></thead>
+        <tbody>
+          {tones.map(([label, paper, ink]) => <tr><th scope="row">{label}</th>
+            {[paper, ink].map(name => <td><span class="color-sample" style={`--sample:${token(name)}`} aria-hidden="true"></span><code>{token(name)}</code></td>)}
+          </tr>)}
+        </tbody>
+      </table>
+      <p>The vermilion family starts at <code>{token('vermilion')}</code>. Link, control and focus variants shift per theme for contrast.</p>
+      <table class="token-table">
+        <caption>WCAG contrast ratios. Each theme column lists background / surface.</caption>
+        <thead><tr><th scope="col">Pair</th><th scope="col">Paper</th><th scope="col">Ink</th><th scope="col">Minimum</th></tr></thead>
+        <tbody>
+          {pairs.map(([label, foreground, min]) => <tr>
+            <th scope="row">{label}</th><td>{ratio(`paper-${foreground}`, 'paper')} / {ratio(`paper-${foreground}`, 'paper-surface')}</td>
+            <td>{ratio(`ink-${foreground}`, 'ink')} / {ratio(`ink-${foreground}`, 'ink-surface')}</td><td>{min}:1</td>
+          </tr>)}
+          <tr><th scope="row">Solid button label / fill</th><td>{ratio('paper', 'paper-accent')}</td><td>{ratio('ink', 'ink-accent')}</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Hover button label / fill</th><td>{ratio('paper', 'paper-text')}</td><td>{ratio('ink', 'ink-text')}</td><td>4.5:1</td></tr>
+        </tbody>
+      </table>
+      <h2>Motion</h2>
+      <p>Micro feedback uses 120 ms, interface changes use 200 ms, and page transitions and the attention figure use 480 ms. The easing curve is <code>cubic-bezier(.2, 0, 0, 1)</code>. Reduced motion keeps the figure still and disables page transitions.</p>
+      <h2>Build</h2>
+      <p>Astro generates the HTML from MDX and typed collections. Small TypeScript modules handle the command palette, theme, attention figure and reading position. Native links take care of navigation and enable same-origin View Transitions where the browser supports them.</p>
+      <p>The project sheets use screenshots from the actual interfaces. Case-study share cards are generated at build time. The showreel was made in Remotion and plays on demand.</p>
+      <h2>References</h2>
+      <ul>
+        <li><a href="https://distill.pub/">Distill</a> for research figures and text that explain the same idea together.</li>
+        <li><a href="https://brittanychiang.com/">Brittany Chiang</a> for immediate role and project discovery.</li>
+        <li><a href="https://emilkowal.ski/">Emil Kowalski</a> for motion that follows the interaction.</li>
+        <li><a href="https://github.com/google/fonts">Google Fonts</a> hosts the three open-source font families.</li>
+      </ul>
+    </div>
+  </article>
+</Notebook>

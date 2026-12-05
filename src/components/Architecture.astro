@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  title: string;
+  diagram: CollectionEntry<'projects'>['data']['diagram'];
+}
+const { title, diagram } = Astro.props;
+const points = new Map(diagram.nodes.map((node, index) => [node.id, 125 + index * 250]));
+---
+<figure class="architecture" data-architecture>
+  <figcaption class="figure-label mono">{title} system flow</figcaption>
+  <div class="architecture-map">
+    <svg viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="edge-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="m0 0 7 4-7 4" /></marker></defs>
+      {diagram.edges.map(({ from, to }) => <path d={`M${(points.get(from) ?? 0) + 100} 45 H${(points.get(to) ?? 0) - 100}`} marker-end="url(#edge-arrow)" />)}
+    </svg>
+    <ol class="architecture-nodes">
+      {diagram.nodes.map((node, index) => (
+        <li><a href={`#${node.id}`} data-node={node.id}><span class="mono">{String(index + 1).padStart(2, '0')} / {node.layer}</span><strong>{node.label}</strong><span>{node.sublabel}</span></a></li>
+      ))}
+    </ol>
+  </div>
+  <ol class="architecture-details">
+    {diagram.nodes.map((node, index) => (
+      <li id={node.id}>
+        <details open={index === 0}>
+          <summary>{node.label}</summary>
+          <p>{node.detail}</p>
+          {diagram.edges.filter(edge => edge.from === node.id).map(edge => (
+            <p class="edge-note mono">Sends {edge.label} to {diagram.nodes.find(candidate => candidate.id === edge.to)?.label}.</p>
+          ))}
+        </details>
+      </li>
+    ))}
+  </ol>
+</figure>
+<script>
+  const figure = document.querySelector('[data-architecture]');
+  const nodes = Array.from(figure?.querySelectorAll<HTMLAnchorElement>('[data-node]') ?? []);
+  const openNode = () => {
+    const id = nodes.find(node => node.hash === location.hash)?.dataset.node;
+    const details = id ? document.getElementById(id)?.querySelector('details') : null;
+    if (details) details.open = true;
+  };
+  for (const node of nodes) {
+    node.addEventListener('click', () => {
+      const details = node.dataset.node ? document.getElementById(node.dataset.node)?.querySelector('details') : null;
+      if (details) details.open = true;
+    });
+  }
+  openNode();
+</script>

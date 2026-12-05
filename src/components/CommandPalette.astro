@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { profile } from '../data/profile';
+
+interface Props { projects: CollectionEntry<'projects'>[] }
+const { projects } = Astro.props;
+const options = [
+  { label: 'Selected work', hint: 'Section', href: '/#work' },
+  { label: 'About', hint: 'Page', href: '/about' },
+  { label: 'Contact', hint: 'Section', href: '/#contact' },
+  { label: 'Experiments', hint: 'Section', href: '/#lab-log' },
+  { label: 'Experience and education', hint: 'Section', href: '/#experience' },
+  { label: 'Colophon', hint: 'Page', href: '/colophon' },
+  ...projects.map(({ id, data }) => ({ label: data.title, hint: 'Case study', href: `/projects/${id}` })),
+  { label: 'Copy email address', hint: 'Clipboard', action: 'copy' },
+  { label: 'Switch color theme', hint: 'Paper / Ink', action: 'theme' },
+  { label: profile.resume.label, hint: 'Résumé', href: profile.resume.href },
+  { label: 'Open terminal', hint: '>_', action: 'terminal' },
+];
+---
+<dialog id="command-palette" class="command" aria-labelledby="command-title" data-email={profile.email} data-name={profile.name} data-role={profile.role}>
+  <div class="command-pane">
+    <header class="command-header">
+      <h2 id="command-title">Command palette</h2>
+      <button class="icon-button" type="button" data-command-close aria-label="Close command palette">×</button>
+    </header>
+    <div data-command-search>
+      <label for="command-query" class="sr-only">Search commands</label>
+      <input id="command-query" autofocus role="combobox" type="text" placeholder="Search commands…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="command-options" aria-expanded="false" aria-activedescendant="command-0" />
+      <ul id="command-options" class="command-list" role="listbox" aria-label="Commands">
+        {options.map((option, index) =>
+          <li id={`command-${index}`} role="option" aria-selected={index === 0 ? 'true' : 'false'} data-command-option data-href={'href' in option ? option.href : undefined} data-action={'action' in option ? option.action : undefined}>
+            <span>{option.label}</span><span class="mono">{option.hint}</span>
+          </li>
+        )}
+      </ul>
+      <p class="command-empty" role="status" hidden>No matching commands.</p>
+      <p class="command-help mono"><kbd>↑</kbd> <kbd>↓</kbd> Navigate <kbd>↵</kbd> Select <kbd>Esc</kbd> Close</p>
+    </div>
+    <div class="terminal" data-terminal hidden>
+      <button type="button" class="text-link" data-terminal-back>Back to commands</button>
+      <pre data-terminal-output role="log" aria-label="Terminal output">Type help to see commands.</pre>
+      <form data-terminal-form>
+        <label for="terminal-input" class="mono">notebook $</label>
+        <input id="terminal-input" spellcheck="false" autocomplete="off" />
+      </form>
+    </div>
+  </div>
+</dialog>
+<script>
+  import { initCommands } from '../scripts/commands';
+  initCommands();
+
+  if ('modelContext' in navigator && navigator.modelContext) {
+    void import('../scripts/webmcp').then(({ registerNotebookTools }) => registerNotebookTools());
+  }
+</script>

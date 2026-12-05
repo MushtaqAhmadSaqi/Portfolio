@@ -1,0 +1,89 @@
+---
+title: "OpenPrep"
+no: "01"
+domain: "Education · Web"
+role: "Co-founder · Frontend development"
+year: "2026"
+term: "March 2026 – present"
+team: "With Mehdi Ali Qoli"
+outcome: "I co-built a free way to practice for two national entry tests, with 12,100+ questions and timed mocks."
+proof: "12,100+ questions · 2 exam tracks"
+stack:
+  - "React"
+  - "JavaScript"
+  - "Tailwind CSS"
+  - "Supabase (PostgreSQL)"
+  - "Vercel"
+home: true
+links:
+  - label: "Visit OpenPrep"
+    url: "https://openprep.com.pk"
+preview:
+  name: "openprep"
+  alt: "OpenPrep practice screen with exam tracks and subject selection."
+diagram:
+  nodes:
+    - id: "op-db"
+      label: "Supabase Postgres"
+      sublabel: "12,100+ MCQs"
+      layer: "data"
+      detail: "Normalized IBA Karachi & MDCAT question bank with defensive parsing rules and free-tier tuned SQL queries."
+    - id: "op-filter"
+      label: "Filter Query Layer"
+      sublabel: "Topic & Difficulty"
+      layer: "edge"
+      detail: "Indexes subject, topic, and difficulty filters so first-time visitors start a timed drill in under three clicks."
+    - id: "op-sm"
+      label: "Timed State Machine"
+      sublabel: "React + Local Cache"
+      layer: "client"
+      detail: "Stores active quiz progress on the device so a brief network drop leaves the attempt intact."
+    - id: "op-review"
+      label: "Diagnostic Ledger"
+      sublabel: "Mistake Review UI"
+      layer: "client"
+      detail: "Instant step-by-step explanations, question flagging, and topic-level accuracy summaries deployed on Vercel."
+  edges:
+    - from: "op-db"
+      to: "op-filter"
+      label: "SQL"
+    - from: "op-filter"
+      to: "op-sm"
+      label: "JSON"
+    - from: "op-sm"
+      to: "op-review"
+      label: "State"
+---
+
+import Architecture from '../../components/Architecture.astro';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
+
+## Problem
+
+When I prepared for MDCAT, free practice materials were scattered across PDFs and group chats. A student could find questions there, but running a timed mock or working out which topics to revisit took extra work.
+
+## Constraints
+
+Mehdi Ali Qoli and I wanted first-time visitors to reach timed practice in three clicks or fewer. The interface had to work on budget phones with intermittent mobile data, and the question bank had to fit a Supabase free-tier budget.
+
+## Approach
+
+I built the React flows for topic selection, timed mocks and answer review. I helped structure the PostgreSQL question bank around subjects, topics and difficulty, and wrote parsing rules for inconsistent math and science questions.
+
+<Architecture title={props.project.title} diagram={props.project.diagram} />
+
+## Key decisions
+
+- **Keep the timer on the device.** I persist the active session locally so a brief connection drop leaves the current attempt intact. That requires a separate path for recovering state when the page reloads.
+- **Filter in the database.** I query a normalized bank by topic and difficulty. That keeps the client from downloading the full bank to choose a drill.
+- **Make mistakes reviewable.** I added explanations, question flags and topic accuracy so the end of a mock gives students a concrete next step.
+
+## Results
+
+We shipped free practice for IBA Karachi and MDCAT with more than 12,100 questions in the bank. Students can start timed practice, inspect explanations and review mistakes by topic.
+
+<ProjectEvidence project={props.project} />
+
+## What I’d do next
+
+I would validate imports against a strict schema and check LaTeX rendering before accepting a batch. That would catch broken questions before they reach a timed session.
