@@ -26,12 +26,6 @@ export function initNotebookMotion() {
 
   const hero = document.querySelector('[data-hero-title]');
   if (!reduce.matches && window.scrollY < 40 && !document.hidden) hero?.setAttribute('data-hero-ready', '');
-  const note = document.querySelector('[data-paper-fold]');
-  for (const event of ['pointerdown', 'focusin']) {
-    note?.parentElement?.addEventListener(event, () => {
-      if (!reduce.matches) note.setAttribute('data-folded', '');
-    }, { once: true });
-  }
 
   if (!('IntersectionObserver' in window)) return;
   const timeline = CSS.supports('animation-timeline: view()');
@@ -53,7 +47,7 @@ export function initNotebookMotion() {
       if (item.dataset.revealState === 'scroll') item.dataset.revealState = 'done';
     }
   }, { threshold: .75 });
-  const headings = document.querySelectorAll<HTMLElement>('.section-heading h2, #contact-title, .page-intro h1');
+  const headings = new Set(document.querySelectorAll<HTMLElement>('[data-reveal], .section-heading h2, #contact-title, .page-intro h1'));
   for (const heading of headings) {
     reveal.observe(heading);
     if (timeline) settle.observe(heading);
@@ -104,6 +98,7 @@ export function initNotebookMotion() {
       });
       observer.observe(photo);
       window.addEventListener('scroll', schedule, { passive: true });
+      document.addEventListener('visibilitychange', schedule);
       reduce.addEventListener('change', schedule);
     }
   }

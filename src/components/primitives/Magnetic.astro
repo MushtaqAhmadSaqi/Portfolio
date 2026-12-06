@@ -1,0 +1,24 @@
+---
+export interface Props {
+  as?: 'a' | 'button' | 'div';
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as, href, class: className, ...rest } = Astro.props;
+const Tag = as ?? (href ? 'a' : 'div');
+---
+{Tag === 'a' ? (
+  <a href={href} class:list={[className]} data-magnetic {...rest}>
+    <span class="magnetic-face"><slot /></span>
+  </a>
+) : Tag === 'button' ? (
+  <button type="button" class:list={[className]} data-magnetic {...rest}>
+    <span class="magnetic-face"><slot /></span>
+  </button>
+) : (
+  <div class:list={[className]} data-magnetic {...rest}>
+    <span class="magnetic-face"><slot /></span>
+  </div>
+)}

@@ -1,14 +1,17 @@
 ---
+import LiquidGlass from './primitives/LiquidGlass.astro';
+import NeuControl from './primitives/NeuControl.astro';
+
 const links = [
-  { start: 28, arch: 36, weight: 0.19 },
-  { start: 71, arch: 12, weight: 0.64 },
-  { start: 125, arch: 2, weight: 0.82 },
-  { start: 173, arch: 52, weight: 0.27 },
-  { start: 214, arch: 27, weight: 0.49 },
-  { start: 253, arch: 61, weight: 0.14 },
+  { token: 'I', start: 28, arch: 36, weight: 0.19 },
+  { token: 'build', start: 71, arch: 12, weight: 0.64 },
+  { token: 'tools', start: 125, arch: 2, weight: 0.82 },
+  { token: 'for', start: 173, arch: 52, weight: 0.27 },
+  { token: 'how', start: 214, arch: 27, weight: 0.49 },
+  { token: 'we', start: 253, arch: 61, weight: 0.14 },
 ];
 const tokens = [
-  ['I', 28], ['build', 71], ['tools', 125], ['for', 173], ['how', 214], ['we', 253], ['learn', 303],
+  ['I', 28, 0.19], ['build', 71, 0.64], ['tools', 125, 0.82], ['for', 173, 0.27], ['how', 214, 0.49], ['we', 253, 0.14], ['learn', 303, 1.0],
 ] as const;
 ---
 <figure class="attention" data-attention>
@@ -16,26 +19,30 @@ const tokens = [
     <span>Attention map</span>
     <span>Illustrative weights</span>
   </div>
-  <div class="attention-grid">
-    <button type="button" class="attention-toggle icon-button" aria-label="Highlight attention paths" aria-pressed="false" data-attention-toggle>
+  <div class="attention-grid mat-flat-inset">
+    <NeuControl variant="switch" pressed={false} class="attention-toggle" data-attention-toggle label="Highlight attention paths">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20m-17-7 14 14M5 19 19 5" stroke="currentColor" stroke-width="1.5"/></svg>
-    </button>
+    </NeuControl>
+    <LiquidGlass variant="lens" />
     <svg class="attention-plot" viewBox="0 0 330 147" width="330" height="147" role="img" aria-label="Illustrative attention map linking tokens in the headline. Darker lines show stronger example associations with learn.">
       <path class="plot-baseline" d="M12 98H320" />
-      {links.map(({ start, arch, weight }) => (
+      {links.map(({ token, start, arch, weight }) => (
         <path
           class="attention-curve"
+          data-token-curve={token}
+          data-start={start}
+          data-weight={weight}
           style={`--weight:${weight}`}
           d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`}
         />
       ))}
       <g class="attention-highlight" aria-hidden="true">
-        {links.map(({ start, arch, weight }) => (
-          <path style={`--weight:${weight}`} d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`} />
+        {links.map(({ token, start, arch, weight }) => (
+          <path data-token-highlight={token} style={`--weight:${weight}`} d={`M ${start} 98 C ${start + 10} ${arch}, ${303 - (303-start)*.38} ${arch}, 303 98`} />
         ))}
       </g>
-      {tokens.map(([token, x]) => (
-        <g class:list={['plot-token', token === 'learn' && 'plot-target']}>
+      {tokens.map(([token, x, weight]) => (
+        <g class:list={['plot-token', token === 'learn' && 'plot-target']} data-token-x={x} data-token-label={token} data-token-weight={weight.toFixed(2)}>
           <circle cx={x} cy="98" r={token === 'learn' ? '4' : '2.5'} />
           <text x={x} y="123" text-anchor="middle">{token}</text>
         </g>
@@ -43,18 +50,35 @@ const tokens = [
     </svg>
   </div>
   <figcaption class="attention-caption mono">
-    <span><span aria-hidden="true">↳</span> tools → learn</span>
-    <span>0.82</span>
+    <span><span aria-hidden="true">↳</span> <span data-attention-label>tools → learn</span></span>
+    <span data-attention-weight>0.82</span>
   </figcaption>
 </figure>
 <script>
   const figure = document.querySelector<HTMLElement>('[data-attention]');
   const button = figure?.querySelector<HTMLButtonElement>('[data-attention-toggle]');
+  const label = figure?.querySelector<HTMLElement>('[data-attention-label]');
+  const weight = figure?.querySelector<HTMLElement>('[data-attention-weight]');
+  const tokens = Array.from(figure?.querySelectorAll<SVGGElement>('[data-token-label]') ?? []);
+
   if (figure && button) {
     button.addEventListener('click', () => {
       const pressed = button.getAttribute('aria-pressed') === 'true';
       button.setAttribute('aria-pressed', String(!pressed));
       figure.toggleAttribute('data-highlighted', !pressed);
     });
+  }
+
+  if (figure && label && weight) {
+    for (const item of tokens) {
+      item.addEventListener('click', () => {
+        const token = item.dataset.tokenLabel;
+        const val = item.dataset.tokenWeight;
+        if (!token || !val) return;
+        figure.dataset.activeToken = token;
+        label.textContent = `${token} → learn`;
+        weight.textContent = val;
+      });
+    }
   }
 </script>

@@ -1,0 +1,15 @@
+---
+export interface Props {
+  as?: 'figure' | 'div' | 'article';
+  edgeLight?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as = 'figure', edgeLight = true, class: className, ...rest } = Astro.props;
+const Tag = as;
+---
+<Tag class:list={[className]} data-spotlight="preview" {...rest}>
+  <slot />
+  {edgeLight && <span class="preview-edge" aria-hidden="true"><span class="edge-light"></span></span>}
+</Tag>

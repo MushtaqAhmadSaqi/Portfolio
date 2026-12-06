@@ -13,34 +13,13 @@
 :root[data-ink-spread]::view-transition-group(root) { animation-duration: var(--dur-slow); }
 
 [data-shared-preview] { transform-origin: top left; }
-::view-transition-group(*) { animation-timing-function: var(--ease-smooth); }
+::view-transition-group(*) { animation-timing-function: var(--spring-smooth); }
 
 .button, .icon-button {
   -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
-  transition: transform var(--dur-base) var(--ease-snappy), opacity var(--dur-instant) var(--ease-out);
+  transition: transform var(--dur-fast) var(--spring-press), opacity var(--dur-instant) var(--ease-out);
 }
 .button, .magnetic-face, .icon-button { transform-origin: center; }
-.button-solid { position: relative; isolation: isolate; background: var(--material-ink); }
-.button-solid:hover { background: var(--material-ink); color: var(--on-accent); }
-.button-solid::before, .button-solid::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.button-solid::before {
-  background: radial-gradient(ellipse at var(--mx, 48%) var(--my, 52%), var(--material-ink-pool), var(--material-ink));
-  opacity: 0;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-.button-solid::after {
-  box-shadow: var(--elevation-1);
-  opacity: 0;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-.button-solid:is(:hover, :active)::before, .button-solid:hover::after { opacity: 1; }
 .magnetic-face {
   display: inline-flex;
   align-items: center;
@@ -111,13 +90,27 @@
   .attention:hover .attention-highlight { clip-path: inset(0); }
 }
 .attention-highlight path { fill: none; stroke: var(--accent); stroke-width: 1.9; opacity: var(--weight); }
+
+.attention[data-active-token='I'] [data-token-highlight='I'],
+.attention[data-active-token='build'] [data-token-highlight='build'],
+.attention[data-active-token='tools'] [data-token-highlight='tools'],
+.attention[data-active-token='for'] [data-token-highlight='for'],
+.attention[data-active-token='how'] [data-token-highlight='how'],
+.attention[data-active-token='we'] [data-token-highlight='we'] {
+  opacity: 1;
+  stroke-width: 2.5;
+}
+
 @media (hover: none) {
   .attention-highlight {
     clip-path: none;
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease-out);
   }
-  .attention:is(:focus-within, [data-highlighted]) .attention-highlight { clip-path: none; opacity: 1; }
+  .attention:is(:focus-within, [data-highlighted], [data-active-token]) .attention-highlight {
+    clip-path: none;
+    opacity: 1;
+  }
 }
 
 .notebook-count {
@@ -130,45 +123,29 @@
 
 @keyframes notebook-line { from { transform: translateY(96%); } }
 @keyframes notebook-heading { from { opacity: .84; transform: translateY(var(--motion-reveal)); } }
-@keyframes notebook-toast { from { opacity: .56; transform: translateY(10px); } }
-@keyframes notebook-palette { from { opacity: .75; transform: scale(var(--motion-palette)); } }
-@keyframes notebook-rim { from { opacity: .32; } }
-@keyframes notebook-fold { 45% { transform: rotate(-7deg) scale(1.02); } }
-@keyframes notebook-drift { 50% { transform: translate3d(4%, -4%, 0) scale(1.06); } }
+@keyframes notebook-toast { from { opacity: 0; transform: translateY(10px); } }
+@keyframes notebook-palette { from { opacity: .72; transform: scale(0.96); } }
 @keyframes notebook-photo { from { transform: translateY(-5px) scale(1.035); } to { transform: translateY(5px) scale(1.035); } }
 @keyframes notebook-read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes notebook-focus { from { opacity: .62; } }
+@keyframes notebook-spin { to { transform: rotate(360deg); } }
+
+[data-reveal] { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-hero-ready] .hero-mask {
-    overflow: clip; overflow-clip-margin: .16em;
+    overflow: clip;
+    overflow-clip-margin: .16em;
   }
   [data-hero-ready] .hero-mask > span {
     animation: notebook-line var(--dur-slow) var(--ease-out) backwards;
   }
   [data-hero-ready] .hero-mask:nth-child(2) > span { animation-delay: var(--motion-stagger); }
-  [data-reveal-state='enter'] { animation: notebook-heading var(--dur-slow) var(--ease-out) both; }
-  .toast[data-visible] { animation: notebook-toast var(--dur-slow) var(--ease-snappy) both; }
-  .command[open] .command-pane { animation: notebook-palette var(--dur-slow) var(--ease-soft) both; }
-  .command[open]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 2px solid var(--glass-rim);
-    border-radius: inherit;
-    filter: blur(2px);
-    pointer-events: none;
-    animation: notebook-rim var(--dur-instant) var(--ease-out) both;
+  [data-reveal-state='enter'] {
+    animation: notebook-heading var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms) both;
   }
-  .button-solid:focus-visible::after { animation: notebook-focus var(--dur-instant) var(--ease-out) both; }
-  [data-folded]::after { animation: notebook-fold var(--dur-scene) var(--ease-bouncy) both; }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: no-preference) {
-    .command[open][data-glass-ready] + .palette-aurora {
-      animation: notebook-drift var(--motion-aurora) var(--ease-in-out) infinite;
-      animation-play-state: paused;
-    }
-    :root[data-foreground] .command[open][data-glass-ready] + .palette-aurora { animation-play-state: running; }
-  }
+  .toast[data-visible] { animation: notebook-toast var(--dur-base) var(--spring-snappy) both; }
+  .command[open] .command-pane { animation: notebook-palette var(--dur-base) var(--spring-snappy) both; }
+  .button[aria-busy='true'] .button-spinner { animation: notebook-spin 650ms linear infinite; }
 }
 
 @supports (animation-timeline: view()) {
@@ -191,7 +168,6 @@
     [data-case-preview] img { transform: translateY(var(--photo-travel, 0px)) scale(1.035); }
   }
 }
-[data-case-preview] { border: 1px solid var(--rule); }
 
 .case-story { timeline-scope: --story; }
 [data-story] { view-timeline-name: --story; }
@@ -200,7 +176,7 @@
   block-size: var(--space-4);
   margin-block-start: var(--space-12);
   background-color: var(--rule);
-  border-radius: var(--radius);
+  border-radius: var(--radius-flat);
 }
 .reading-track::after {
   content: '';
@@ -215,12 +191,13 @@
 .case-nav a { position: relative; }
 .case-nav a::before {
   content: '';
-  width: 2px; height: var(--space-12);
+  width: 2px;
+  height: var(--space-12);
   background: var(--accent);
   margin-inline-end: var(--space-8);
   opacity: 0;
   transform: scaleY(.82);
-  transition: opacity var(--dur-fast), transform var(--dur-fast);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 .case-nav a[aria-current]::before { opacity: 1; transform: scaleY(1); }
 @supports (animation-timeline: view()) {
@@ -244,7 +221,7 @@
     .morph-shape {
       opacity: .35;
       clip-path: path('M 8 8 L 20 8 L 20 20 L 8 20 L 8 18 L 18 18 L 18 10 L 8 10 Z');
-      transition: clip-path var(--dur-base) var(--ease-snappy), opacity var(--dur-fast) var(--ease-out);
+      transition: clip-path var(--dur-base) var(--spring-snappy), opacity var(--dur-fast) var(--ease-out);
     }
     [data-copied] .morph-shape {
       opacity: 1;
@@ -255,7 +232,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .command[open], .toast[data-visible] { animation: none; }
-  .attention-highlight, .project-preview, .magnetic-face, .case-nav a::before { transition: none; }
+  .mat-liquid-lens { display: none !important; }
+  .command[open] .command-pane, .toast[data-visible], [data-reveal-state='enter'], [data-reveal-state='scroll'] { animation: none; }
+  .attention-highlight, .project-preview, .magnetic-face, .case-nav a::before, .ink-link::after, .entry-action::after { transition: none; }
   [data-spotlight='preview'][data-kinetic], .magnetic-face[data-kinetic] { transform: none !important; }
 }

@@ -1,0 +1,23 @@
+---
+export interface Props {
+  as?: 'div' | 'section' | 'header' | 'h2';
+  delay?: number;
+  class?: string;
+  style?: string | Record<string, string | number>;
+  [key: string]: unknown;
+}
+
+const { as = 'div', delay, class: className, style, ...rest } = Astro.props;
+const Tag = as;
+const mergedStyle =
+  delay === undefined
+    ? style
+    : typeof style === 'string'
+      ? `--reveal-delay:${delay}ms;${style}`
+      : style && typeof style === 'object'
+        ? { '--reveal-delay': `${delay}ms`, ...style }
+        : `--reveal-delay:${delay}ms`;
+---
+<Tag class:list={[className]} data-reveal style={mergedStyle} {...rest}>
+  <slot />
+</Tag>

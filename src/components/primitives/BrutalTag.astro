@@ -1,0 +1,25 @@
+---
+export interface Props {
+  variant: 'tag' | 'index' | 'card';
+  as?: 'span' | 'li' | 'article' | 'div';
+  interactive?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant, as = 'span', interactive = false, class: className, ...rest } = Astro.props;
+const Tag = as;
+const variantClass =
+  variant === 'card'
+    ? 'mat-brutal-card'
+    : variant === 'index'
+      ? 'mat-brutal-index'
+      : 'mat-brutal-tag';
+---
+<Tag
+  class:list={[variantClass, className]}
+  data-interactive={interactive ? 'true' : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

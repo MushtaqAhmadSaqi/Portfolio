@@ -1,12 +1,35 @@
 ---
-interface Props { name: string; alt: string; eager?: boolean; slug: string }
-const { name, alt, eager = false, slug } = Astro.props;
+import SpotlightCard from './primitives/SpotlightCard.astro';
+import GlassSurface from './primitives/GlassSurface.astro';
+
+interface Props {
+  name: string;
+  alt: string;
+  eager?: boolean;
+  slug: string;
+  domain?: string;
+  year?: string;
+}
+const { name, alt, eager = false, slug, domain, year } = Astro.props;
 const sizes = eager ? '(max-width: 767px) 90vw, 850px' : '(max-width: 767px) 82vw, 600px';
 ---
-<figure class="project-preview" data-shared-preview={slug} data-case-preview={eager ? '' : undefined} data-spotlight={eager ? undefined : 'preview'}>
-  <picture>
-    <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
-    <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-  </picture>
-  {!eager && <span class="preview-edge" aria-hidden="true"><span class="edge-light"></span></span>}
-</figure>
+{eager ? (
+  <figure class="project-preview" data-shared-preview={slug} data-case-preview="">
+    <picture>
+      <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
+      <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading="eager" decoding="async" />
+    </picture>
+  </figure>
+) : (
+  <SpotlightCard class="project-preview" data-shared-preview={slug}>
+    <picture>
+      <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
+      <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading="lazy" decoding="async" />
+    </picture>
+    {domain && year && (
+      <GlassSurface as="span" variant="chip" class="preview-chip mono" aria-hidden="true">
+        {domain} <span aria-hidden="true">/</span> {year}
+      </GlassSurface>
+    )}
+  </SpotlightCard>
+)}

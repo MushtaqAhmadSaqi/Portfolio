@@ -1,50 +1,99 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
 import rawTokens from '../styles/tokens.css?raw';
-import surfaceTokens from '../styles/materials.css?raw';
 import { durations, springs } from '../scripts/motion-tokens';
 
+const paperBlock = rawTokens.split(":root[data-theme='paper']")[1]?.split('@media (prefers-color-scheme: dark)')[0] ?? '';
+const inkBlock = rawTokens.split(":root[data-theme='ink']")[1]?.split('/* Temporary migration')[0] ?? '';
+const blockFor = (theme: 'paper' | 'ink') => (theme === 'paper' ? paperBlock : inkBlock);
+
+const hexIn = (source: string, name: string) =>
+  source.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`, 'i'))?.[1] ?? '#000000';
+const pctIn = (source: string, name: string) =>
+  Number(source.match(new RegExp(`--${name}:\\s*(\\d+)%;`))?.[1] ?? 100) / 100;
+const token = (name: string) => hexIn(rawTokens, name);
+
 const tones = [
-  ['Background', 'paper', 'ink'],
-  ['Surface', 'paper-surface', 'ink-surface'],
-  ['Text', 'paper-text', 'ink-text'],
-  ['Muted', 'paper-muted', 'ink-muted'],
+  ['Canvas', 'paper-canvas', 'ink-canvas'],
+  ['Surface 1 (Inset)', 'paper-surface-1', 'ink-surface-1'],
+  ['Surface 2', 'paper-surface-2', 'ink-surface-2'],
+  ['Primary text', 'paper-text', 'ink-text'],
+  ['Secondary text', 'paper-text-2', 'ink-text-2'],
+  ['Muted text', 'paper-muted', 'ink-muted'],
   ['Rule', 'paper-rule', 'ink-rule'],
   ['Control outline', 'paper-control', 'ink-control'],
-  ['Link, focus and fill', 'paper-accent', 'ink-accent'],
+  ['Link, focus and accent', 'paper-accent', 'ink-accent'],
 ] as const;
-const token = (name: string) => rawTokens.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`, 'i'))?.[1] ?? '';
+
 const luminance = (hex: string) => {
   const channels = Array.from(hex.matchAll(/[a-f\d]{2}/gi), ([value]) => parseInt(value, 16) / 255);
-  const [r = 0, g = 0, b = 0] = channels.map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
-  return r * .2126 + g * .7152 + b * .0722;
+  const [r = 0, g = 0, b = 0] = channels.map(channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
 };
-const ratio = (first: string, second: string) => {
-  const a = luminance(token(first));
-  const b = luminance(token(second));
-  return ((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2);
+
+const cr = (fgHex: string, bgHex: string) => {
+  const a = luminance(fgHex);
+  const b = luminance(bgHex);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 };
+
+const ratio = (first: string, second: string) => cr(token(first), token(second)).toFixed(2);
+
 const pairs = [
-  ['Body and headings', 'text', 4.5], ['Secondary and metadata', 'muted', 4.5],
-  ['Links and active text', 'accent', 4.5], ['Focus ring', 'accent', 3], ['Control outline', 'control', 3],
+  ['Body and headings', 'text', 4.5],
+  ['Secondary prose', 'text-2', 4.5],
+  ['Muted metadata', 'muted', 4.5],
+  ['Links and active text', 'accent', 4.5],
+  ['Focus ring', 'accent', 3],
+  ['Control outline', 'control', 3],
 ] as const;
+
 const rgb = (hex: string) => Array.from(hex.matchAll(/[a-f\d]{2}/gi), ([value]) => parseInt(value, 16));
-const glass = (theme: 'paper' | 'ink', background: number) => {
-  const tokenBlock = theme === 'paper' ? surfaceTokens.split(':root[data-theme')[0] : surfaceTokens.split(':root[data-theme')[1];
-  const tint = tokenBlock?.match(/--glass-tint:\s*(#[a-f\d]{6});/i)?.[1] ?? '';
-  const alpha = Number(tokenBlock?.match(/--glass-strength:\s*(\d+)%;/)?.[1] ?? 100) / 100;
-  return '#' + rgb(tint).map(channel => Math.round(alpha * channel + (1 - alpha) * background).toString(16).padStart(2, '0')).join('');
+const composite = (tintHex: string, alpha: number, backdropHex: string) => {
+  const fg = rgb(tintHex);
+  const bg = rgb(backdropHex);
+  return '#' + fg.map((c, i) => Math.round(alpha * c + (1 - alpha) * (bg[i] ?? 0)).toString(16).padStart(2, '0')).join('');
 };
-const glassRatio = (theme: 'paper' | 'ink', role: 'text' | 'muted' | 'accent' | 'control') => {
-  const tokenBlock = theme === 'paper' ? surfaceTokens.split(':root[data-theme')[0] : surfaceTokens.split(':root[data-theme')[1];
-  const hex = role === 'muted' || role === 'control'
-    ? tokenBlock?.match(new RegExp(`--glass-${role}:\\s*(#[a-f\\d]{6});`, 'i'))?.[1] ?? ''
-    : token(`${theme}-${role}`);
-  const a = luminance(hex);
-  return Math.min(...[0, 255].map(channel => {
-    const b = luminance(glass(theme, channel));
-    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-  })).toFixed(2);
+
+const worstOverBackdrops = (fgHex: string, tintHex: string, alpha: number) =>
+  Math.min(
+    ...['#000000', '#ffffff', '#a83121', '#ff765f'].map(bg => cr(fgHex, composite(tintHex, alpha, bg))),
+  ).toFixed(2);
+
+const glassRatio = (theme: 'paper' | 'ink', role: 'text' | 'text-2' | 'muted' | 'accent' | 'border') => {
+  const block = blockFor(theme);
+  const tint = hexIn(block, 'glass-tint');
+  const alpha = pctIn(block, 'glass-alpha');
+  const fg =
+    role === 'text'
+      ? token(`${theme}-text`)
+      : role === 'text-2'
+        ? token(`${theme}-text-2`)
+        : hexIn(block, `glass-${role}`);
+  return worstOverBackdrops(fg, tint, alpha);
+};
+
+const liquidCtaRatio = (theme: 'paper' | 'ink') => {
+  const block = blockFor(theme);
+  const tint = hexIn(block, 'liquid-cta-tint');
+  const alpha = pctIn(block, 'liquid-cta-alpha');
+  return worstOverBackdrops(token(`${theme}-on-accent`), tint, alpha);
+};
+
+const neuTrackTextRatio = (theme: 'paper' | 'ink') =>
+  cr(token(`${theme}-text`), hexIn(blockFor(theme), 'neu-track')).toFixed(2);
+
+const neuBorderRatio = (theme: 'paper' | 'ink') =>
+  cr(hexIn(blockFor(theme), 'neu-border'), token(`${theme}-canvas`)).toFixed(2);
+
+const clayRatio = (theme: 'paper' | 'ink', surface: 'clay-bg' | 'clay-bg-accent') => {
+  const block = blockFor(theme);
+  return cr(hexIn(block, 'clay-text'), hexIn(block, surface)).toFixed(2);
+};
+
+const brutalRatio = (theme: 'paper' | 'ink', surface: 'brutal-bg' | 'brutal-tag-bg') => {
+  const block = blockFor(theme);
+  return cr(token(`${theme}-text`), hexIn(block, surface)).toFixed(2);
 };
 ---
 <Notebook title="Colophon" description="The typography, color, spacing, motion and engineering behind Mushtaq Ahmad’s Lab Notebook." path="/colophon" card="colophon">
@@ -52,17 +101,18 @@ const glassRatio = (theme: 'paper' | 'ink', role: 'text' | 'muted' | 'accent' | 
     <header class="page-intro">
       <p class="eyebrow">Design and engineering</p>
       <h1>Colophon</h1>
-      <p>The type, materials and browser features that make up The Lab Notebook.</p>
+      <p>The type, six-material hierarchy and browser features that make up The Lab Notebook.</p>
     </header>
     <div class="prose">
       <h2>Type and rhythm</h2>
       <dl class="token-list">
-        <div><dt>Display</dt><dd>Instrument Serif regular and italic. Display runs from 26 to 116 px with 1.02 line-height and −.02 em tracking.</dd></div>
-        <div><dt>Body and UI</dt><dd>Inter, 17–18 px at 1.6 line-height. Reading columns measure up to 68 characters.</dd></div>
-        <div><dt>Notes and figures</dt><dd>JetBrains Mono, 13 px. The Latin WOFF2 subsets are self-hosted and use font-display swap.</dd></div>
-        <div><dt>Fluid scale</dt><dd>At the endpoints, body, lead, subhead, title, section and page are 17 / 20 / 26 / 34 / 44 / 56 px and 18 / 24 / 32 / 46 / 64 / 86 px. The hero uses a separate 42–116 px tier.</dd></div>
-        <div><dt>Layout</dt><dd>12 columns, 1200 px maximum and a 4 px base. Spacing tokens are 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 and 160 px. Rules use 1 px and corners use 4 px.</dd></div>
+        <div><dt>Display</dt><dd>Instrument Serif regular and italic. Display runs from 26 to 112 px with 1.02 line-height and −.025 em tracking.</dd></div>
+        <div><dt>Body and UI</dt><dd>Inter, 17–18 px at 1.62 line-height. Reading columns measure up to 68 characters.</dd></div>
+        <div><dt>Notes and figures</dt><dd>JetBrains Mono, 12–13 px. The Latin WOFF2 subsets are self-hosted and use font-display swap.</dd></div>
+        <div><dt>Fluid scale</dt><dd>At the endpoints, body, lead, subhead, title, section and page are 17 / 20 / 26 / 34 / 44 / 54 px and 18 / 24 / 32 / 46 / 64 / 84 px. The hero uses a separate 56–112 px tier.</dd></div>
+        <div><dt>Layout</dt><dd>12 columns, 1200 px maximum and a 4 px base. Spacing tokens run from 2 px to 160 px. Per-material radii separate flat (6 px), glass (14 px), liquid (pill), neumorphic (6 / 10 px), clay (18 / 28 px) and brutalist (2 px) surfaces.</dd></div>
       </dl>
+
       <h2>Paper and Ink</h2>
       <table class="token-table">
         <caption>Palette tokens</caption>
@@ -73,40 +123,53 @@ const glassRatio = (theme: 'paper' | 'ink', role: 'text' | 'muted' | 'accent' | 
           </tr>)}
         </tbody>
       </table>
-      <p>The vermilion family starts at <code>{token('vermilion')}</code>. Link, control and focus variants shift per theme for contrast.</p>
+      <p>The vermilion family starts at <code>{token('vermilion-500')}</code>. Link, control and focus variants shift per theme for contrast.</p>
+
       <table class="token-table">
-        <caption>WCAG contrast ratios. Each theme column lists background / surface.</caption>
+        <caption>WCAG 2.2 AA base contrast ratios. Each theme column lists Canvas / Surface 1.</caption>
         <thead><tr><th scope="col">Pair</th><th scope="col">Paper</th><th scope="col">Ink</th><th scope="col">Minimum</th></tr></thead>
         <tbody>
           {pairs.map(([label, foreground, min]) => <tr>
-            <th scope="row">{label}</th><td>{ratio(`paper-${foreground}`, 'paper')} / {ratio(`paper-${foreground}`, 'paper-surface')}</td>
-            <td>{ratio(`ink-${foreground}`, 'ink')} / {ratio(`ink-${foreground}`, 'ink-surface')}</td><td>{min}:1</td>
+            <th scope="row">{label}</th><td>{ratio(`paper-${foreground}`, 'paper-canvas')} / {ratio(`paper-${foreground}`, 'paper-surface-1')}</td>
+            <td>{ratio(`ink-${foreground}`, 'ink-canvas')} / {ratio(`ink-${foreground}`, 'ink-surface-1')}</td><td>{min}:1</td>
           </tr>)}
-          <tr><th scope="row">Solid button label / fill</th><td>{ratio('paper', 'paper-accent')}</td><td>{ratio('ink', 'ink-accent')}</td><td>4.5:1</td></tr>
-          <tr><th scope="row">Hover button label / fill</th><td>{ratio('paper', 'paper-text')}</td><td>{ratio('ink', 'ink-text')}</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Solid button label / fill</th><td>{ratio('paper-on-accent', 'paper-accent')}</td><td>{ratio('ink-on-accent', 'ink-accent')}</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Hover button label / fill</th><td>{ratio('paper-on-accent', 'paper-accent-hover')}</td><td>{ratio('ink-on-accent', 'ink-accent-hover')}</td><td>4.5:1</td></tr>
         </tbody>
       </table>
+
       <h2>Materials</h2>
-      <p>Matte stock carries the text. Inset surfaces group diagrams and controls. The Lab and case-study notes use a paper tint. The scrolled header, command palette and copy toast use 16 px frost with 140% saturation. The palette adds an edge highlight. Keycaps get shallow contact shadows. Reduced transparency uses solid fills.</p>
+      <p>Six materials each carry one functional job: matte flat paper (~86%) holds reading surfaces; frosted glass (14 px blur at 88% tint) floats sticky and temporary layers; liquid glass (SVG displacement refraction on Chromium, frosted fallback elsewhere) frames the hero inspection lens and primary CTA; high-contrast neumorphism marks tactile switches and keycaps; warm terracotta clay softens empty states and skill badges; and quarantined neubrutalism stamps project indices, stack tags and Lab notes.</p>
+
       <table class="token-table">
-        <caption>Minimum contrast on frosted surfaces, calculated over black and white backdrops</caption>
-        <thead><tr><th scope="col">Pair</th><th scope="col">Paper</th><th scope="col">Ink</th><th scope="col">Target</th></tr></thead>
+        <caption>Worst-case WCAG contrast across translucent and tactile materials (over black, white and accent backdrops)</caption>
+        <thead><tr><th scope="col">Material &amp; Pair</th><th scope="col">Paper</th><th scope="col">Ink</th><th scope="col">Target</th></tr></thead>
         <tbody>
-          {([['text', 'Primary text', '4.5'], ['muted', 'Secondary text', '4.5'], ['accent', 'Accent text and links', '4.5'], ['control', 'Control outline', '3']] as const).map(([role, label, target]) =>
-            <tr><th scope="row">{label}</th><td>{glassRatio('paper', role)}:1</td><td>{glassRatio('ink', role)}:1</td><td>{target}:1</td></tr>
-          )}
+          <tr><th scope="row">Frosted glass — Primary text</th><td>{glassRatio('paper', 'text')}:1</td><td>{glassRatio('ink', 'text')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Frosted glass — Secondary text</th><td>{glassRatio('paper', 'text-2')}:1</td><td>{glassRatio('ink', 'text-2')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Frosted glass — Muted text</th><td>{glassRatio('paper', 'muted')}:1</td><td>{glassRatio('ink', 'muted')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Frosted glass — Accent text</th><td>{glassRatio('paper', 'accent')}:1</td><td>{glassRatio('ink', 'accent')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Frosted glass — Control border</th><td>{glassRatio('paper', 'border')}:1</td><td>{glassRatio('ink', 'border')}:1</td><td>3:1</td></tr>
+          <tr><th scope="row">Liquid glass CTA — Label / fill</th><td>{liquidCtaRatio('paper')}:1</td><td>{liquidCtaRatio('ink')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Neumorphism — Text on track</th><td>{neuTrackTextRatio('paper')}:1</td><td>{neuTrackTextRatio('ink')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Neumorphism — Structural border</th><td>{neuBorderRatio('paper')}:1</td><td>{neuBorderRatio('ink')}:1</td><td>3:1</td></tr>
+          <tr><th scope="row">Claymorphism — Text on card / badge</th><td>{clayRatio('paper', 'clay-bg')} / {clayRatio('paper', 'clay-bg-accent')}:1</td><td>{clayRatio('ink', 'clay-bg')} / {clayRatio('ink', 'clay-bg-accent')}:1</td><td>4.5:1</td></tr>
+          <tr><th scope="row">Neubrutalism — Text on card / tag</th><td>{brutalRatio('paper', 'brutal-bg')} / {brutalRatio('paper', 'brutal-tag-bg')}:1</td><td>{brutalRatio('ink', 'brutal-bg')} / {brutalRatio('ink', 'brutal-tag-bg')}:1</td><td>4.5:1</td></tr>
         </tbody>
       </table>
+
       <h2>Motion</h2>
       <dl class="token-list">
         <div><dt>Durations</dt><dd>{Object.entries(durations).map(([name, ms]) => `${name} ${ms} ms`).join(' · ')}. Headline lines are staggered by 60 ms.</dd></div>
-        <div><dt>Easing</dt><dd><code>cubic-bezier(.2,0,0,1)</code> for entrances, <code>cubic-bezier(.65,0,.35,1)</code> for drift, and <code>cubic-bezier(.3,0,1,1.15)</code> for emphasis.</dd></div>
+        <div><dt>Easing</dt><dd><code>cubic-bezier(0.2, 0, 0, 1)</code> for entrances, <code>cubic-bezier(0.65, 0, 0.35, 1)</code> for drift, and physics-sampled <code>linear()</code> spring curves.</dd></div>
         <div><dt>Springs</dt><dd>{Object.entries(springs).map(([name, p]) => `${name} ${p.stiffness}/${p.damping}/${p.mass}`).join(' · ')}. Values are stiffness, damping and mass.</dd></div>
-        <div><dt>Reduced motion</dt><dd>Pointer attraction, parallax, shape changes and page transitions turn off. The figure, feedback and reading progress retain their final states.</dd></div>
+        <div><dt>Reduced motion</dt><dd>Pointer attraction, optical lens tracking, clay squash-bounce, brutal press offsets, parallax, shape changes and page transitions turn off. Figures, feedback and reading progress retain their final states.</dd></div>
       </dl>
+
       <h2>Build</h2>
-      <p>Astro generates the HTML from MDX and typed collections. Small TypeScript modules handle the command palette, theme, attention figure and reading position. Native links take care of navigation and enable same-origin View Transitions where the browser supports them.</p>
+      <p>Astro generates the HTML from MDX and typed collections. Small TypeScript modules handle the command palette, theme, attention optical lens and reading position. Native links take care of navigation and enable same-origin View Transitions where the browser supports them.</p>
       <p>The project sheets use screenshots from the actual interfaces. Case-study share cards are generated at build time. The showreel was made in Remotion and plays on demand.</p>
+
       <h2>References</h2>
       <ul>
         <li><a href="https://distill.pub/">Distill</a> for research figures and text that explain the same idea together.</li>

@@ -5,6 +5,9 @@ import Attention from '../components/Attention.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import Contact from '../components/Contact.astro';
 import EvidenceCount from '../components/EvidenceCount.astro';
+import LiquidGlass from '../components/primitives/LiquidGlass.astro';
+import BrutalTag from '../components/primitives/BrutalTag.astro';
+import Reveal from '../components/primitives/Reveal.astro';
 import { approach, lab, profile, timeline } from '../data/profile';
 
 const projects = (await getCollection('projects', ({ data }) => data.home)).sort((a, b) => a.data.no.localeCompare(b.data.no));
@@ -16,7 +19,7 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
       <h1 class="hero-heading" id="hero-title" data-hero-title><span class="hero-mask"><span>I build tools</span></span>{' '}<span class="hero-mask hero-line"><span>for how we <em data-attention-token>learn.</em></span></span></h1>
       <p class="hero-description">I’m Mushtaq Ahmad. I study AI at COMSATS Islamabad and co-founded OpenPrep to make exam practice free.</p>
       <div class="hero-actions">
-        <a class="button button-solid" href="#work" data-magnetic><span class="magnetic-face">Selected work <span aria-hidden="true">↓</span></span></a>
+        <LiquidGlass variant="cta" href="#work">Selected work <span aria-hidden="true">↓</span></LiquidGlass>
         <a class="button button-quiet" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -31,22 +34,24 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
 
   <section class="shell work-section ruled-section" id="work" aria-labelledby="work-title">
     <header class="section-heading">
-      <h2 id="work-title">Selected work</h2>
+      <Reveal as="h2" id="work-title">Selected work</Reveal>
       <p class="mono muted work-range">2026 <span aria-hidden="true">/</span> Three case studies</p>
     </header>
     <ol class="work-index">
       {projects.map(({ id, data }) => (
         <li class="work-entry work-row" data-motion-row>
-            <span class="entry-no mono">{data.no}</span>
-            <div class="entry-copy">
-              <p class="mono entry-domain">{data.domain} <span aria-hidden="true">/</span> {data.year}</p>
-              <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
-              <p>{id === 'openprep' ? <EvidenceCount text={data.outcome} metric="12,100" /> : data.outcome}</p>
-              <p class="mono entry-role">{data.role}</p>
-              <p class="mono entry-stack">{data.stack.join(' / ')}</p>
-              <span class="entry-action" aria-hidden="true">Read case study ↗</span>
-            </div>
-            {data.preview && <ProjectPreview {...data.preview} slug={id} />}
+          <BrutalTag variant="index" class="entry-no">{data.no}</BrutalTag>
+          <div class="entry-copy">
+            <p class="mono entry-domain">{data.domain} <span aria-hidden="true">/</span> {data.year}</p>
+            <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
+            <p>{id === 'openprep' ? <EvidenceCount text={data.outcome} metric="12,100" /> : data.outcome}</p>
+            <p class="mono entry-role">{data.role}</p>
+            <ul class="entry-stack" aria-label="Technology stack">
+              {data.stack.slice(0, 5).map(tech => <BrutalTag variant="tag" as="li">{tech}</BrutalTag>)}
+            </ul>
+            <span class="entry-action" aria-hidden="true">Read case study ↗</span>
+          </div>
+          {data.preview && <ProjectPreview {...data.preview} slug={id} domain={data.domain} year={data.year} />}
         </li>
       ))}
     </ol>
@@ -54,7 +59,7 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
 
   <section class="shell ruled-section" id="approach" aria-labelledby="approach-title">
     <header class="section-heading">
-      <h2 id="approach-title">How I work</h2>
+      <Reveal as="h2" id="approach-title">How I work</Reveal>
     </header>
     <div class="approach-grid">
       {approach.map(item => (
@@ -65,24 +70,24 @@ const projects = (await getCollection('projects', ({ data }) => data.home)).sort
 
   <section class="shell ruled-section" id="lab-log" aria-labelledby="lab-title">
     <header class="section-heading">
-      <h2 id="lab-title">The lab</h2>
+      <Reveal as="h2" id="lab-title">The lab</Reveal>
     </header>
     <div class="lab-grid">
       {lab.map(item => (
-        <article>
+        <BrutalTag variant="card" as="article">
           <p class="mono entry-domain">{item.date} <span aria-hidden="true">/</span> {item.topic}</p>
           <h3>{item.title}</h3>
           <p><strong>Hypothesis.</strong> {item.hypothesis}</p>
           <p><strong>Result.</strong> {item.result}</p>
           {item.href && <a class="text-link ink-link" href={item.href}>See the case study <span aria-hidden="true">↗</span><span class="sr-only"> for {item.title}</span></a>}
-        </article>
+        </BrutalTag>
       ))}
     </div>
   </section>
 
   <section class="shell ruled-section" id="experience" aria-labelledby="experience-title">
     <header class="section-heading">
-      <h2 id="experience-title">Experience &amp; education</h2>
+      <Reveal as="h2" id="experience-title">Experience &amp; education</Reveal>
       <a class="text-link ink-link" href="/about">More about me <span aria-hidden="true">↗</span></a>
     </header>
     <ol class="timeline">

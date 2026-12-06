@@ -1,6 +1,5 @@
 import { inkSpread } from './continuity';
 import { flipRows } from './layout-motion';
-import { durations, useReducedMotion } from './motion-tokens';
 
 const root = document.documentElement;
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -14,6 +13,7 @@ function updateThemeControl() {
   if (themeButton) {
     themeButton.setAttribute('aria-label', ink ? 'Switch to Paper theme' : 'Switch to Ink theme');
     themeButton.title = ink ? 'Switch to Paper theme' : 'Switch to Ink theme';
+    themeButton.setAttribute('data-state', ink ? 'on' : 'off');
   }
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
     if (root.dataset.theme) {
@@ -97,7 +97,7 @@ export function initCommands() {
   let active = 0;
   let marked = options[0];
   let previousFocus: HTMLElement | null = null;
-  let glassTimer = 0;
+  let glassFrame = 0;
 
   // Maintain links from the previous single-page portfolio.
   const handleLegacyHash = () => {
@@ -164,9 +164,12 @@ export function initCommands() {
       ? document.activeElement : trigger;
     input.setAttribute('aria-expanded', String(visible.length > 0));
     dialog.showModal();
-    glassTimer = window.setTimeout(() => {
-      if (dialog.open) dialog.setAttribute('data-glass-ready', '');
-    }, useReducedMotion().matches ? 0 : durations.slow);
+    cancelAnimationFrame(glassFrame);
+    glassFrame = requestAnimationFrame(() => {
+      glassFrame = requestAnimationFrame(() => {
+        if (dialog.open) dialog.setAttribute('data-glass-ready', '');
+      });
+    });
   };
 
   const navigate = (href: string) => {
@@ -204,7 +207,7 @@ export function initCommands() {
   dialog.querySelector('[data-command-close]')?.addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-terminal-back]')?.addEventListener('click', showSearch);
   dialog.addEventListener('close', () => {
-    window.clearTimeout(glassTimer);
+    cancelAnimationFrame(glassFrame);
     dialog.removeAttribute('data-glass-ready');
     if (input.value || !terminal.hidden) {
       input.value = '';

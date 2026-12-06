@@ -1,0 +1,33 @@
+---
+export interface Props {
+  variant: 'lens' | 'cta';
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant, href, class: className, ...rest } = Astro.props;
+---
+{variant === 'lens' ? (
+  <div class:list={['mat-liquid-lens', className]} data-liquid-lens aria-hidden="true" {...rest}></div>
+) : href ? (
+  <a
+    href={href}
+    class:list={['button', 'mat-liquid-cta', className]}
+    data-magnetic
+    data-spotlight="liquid"
+    {...rest}
+  >
+    <span class="magnetic-face"><slot /></span>
+  </a>
+) : (
+  <button
+    type="button"
+    class:list={['button', 'mat-liquid-cta', className]}
+    data-magnetic
+    data-spotlight="liquid"
+    {...rest}
+  >
+    <span class="magnetic-face"><slot /></span>
+  </button>
+)}

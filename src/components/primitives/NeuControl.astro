@@ -1,0 +1,40 @@
+---
+export interface Props {
+  variant: 'switch' | 'keycap';
+  as?: 'button' | 'kbd';
+  pressed?: boolean;
+  label?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant, as = 'kbd', pressed, label, class: className, ...rest } = Astro.props;
+const hasBefore = Astro.slots.has('before');
+const hasAfter = Astro.slots.has('after');
+---
+{variant === 'switch' ? (
+  <button
+    type="button"
+    class:list={['mat-neu-switch', className]}
+    aria-pressed={pressed === undefined ? undefined : pressed ? 'true' : 'false'}
+    aria-label={label}
+    {...rest}
+  >
+    {hasBefore && <slot name="before" />}
+    <span class="neu-thumb"><slot /></span>
+    {hasAfter && <slot name="after" />}
+  </button>
+) : as === 'button' ? (
+  <button
+    type="button"
+    class:list={['icon-button', 'neu-keycap-trigger', className]}
+    aria-label={label}
+    {...rest}
+  >
+    <kbd class="mat-neu-keycap"><slot /></kbd>
+  </button>
+) : (
+  <kbd class:list={['mat-neu-keycap', className]} aria-label={label} {...rest}>
+    <slot />
+  </kbd>
+)}

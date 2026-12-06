@@ -1,0 +1,21 @@
+---
+export interface Props {
+  as?: 'div' | 'header' | 'aside' | 'dialog' | 'span';
+  variant: 'header' | 'modal' | 'toast' | 'chip';
+  specular?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { as = 'div', variant, specular = false, class: className, ...rest } = Astro.props;
+const Tag = as;
+---
+<Tag
+  class:list={['mat-glass', className]}
+  data-variant={variant}
+  data-specular={specular ? '' : undefined}
+  data-spotlight={specular ? 'glass' : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

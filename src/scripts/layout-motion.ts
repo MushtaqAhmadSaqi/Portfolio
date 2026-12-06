@@ -11,8 +11,10 @@ const measureTop = (items: HTMLElement[]) => new Map(items.filter(item => !item.
 function animate(item: HTMLElement, frames: Keyframe[], duration: number = durations.base) {
   active.get(item)?.cancel();
   if (reduce.matches || document.hidden || !item.animate) return;
-  const effect = item.animate(frames, { duration,
-    easing: getComputedStyle(document.documentElement).getPropertyValue('--ease-smooth').trim() || 'ease-out' });
+  const effect = item.animate(frames, {
+    duration,
+    easing: getComputedStyle(document.documentElement).getPropertyValue('--spring-smooth').trim() || 'cubic-bezier(0.2, 0, 0, 1)',
+  });
   active.set(item, effect);
   void effect.finished.catch(() => {}).finally(() => {
     if (active.get(item) === effect) active.delete(item);

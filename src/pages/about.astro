@@ -1,5 +1,6 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
+import ClayCard from '../components/primitives/ClayCard.astro';
 import { profile, skills } from '../data/profile';
 ---
 <Notebook title="About" description="From Skardu to Islamabad, via Karachi and an entrance exam. I study AI at COMSATS and build web tools for students." path="/about" card="about">
@@ -17,9 +18,25 @@ import { profile, skills } from '../data/profile';
         <p>I’m open to frontend, full-stack and applied AI internships, remotely or from Islamabad. I’d like to work with people who review decisions in code and pay attention to how software behaves over a slow connection.</p>
         <p>I’m working through Python, evaluation and classical ML in my coursework. I’m curious about what changes when an AI interface combines model output with database rules and checks its own sources.</p>
         <h2 id="toolbox">Tools I use</h2>
-        <dl class="skills">
-          {skills.map(item => <div><dt>{item.label}</dt><dd>{item.text}</dd></div>)}
-        </dl>
+        <ul class="skills">
+          {skills.map((item, index) => (
+            <li class="skill-row">
+              <ClayCard variant="badge" as="span" interactive class="skill-badge" aria-hidden="true">
+                {index === 0 ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="1.6"/></svg>
+                ) : index === 1 ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" stroke="currentColor" stroke-width="1.6"/></svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M8.1 11 15.9 7M8.1 13l7.8 4" stroke="currentColor" stroke-width="1.6"/></svg>
+                )}
+              </ClayCard>
+              <div>
+                <h3>{item.label}</h3>
+                <p>{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
         <h2>Outside the browser</h2>
         <p>I play table tennis, trek around Skardu when I’m home, read Kafka and keep up with One Piece.</p>
         <a class="text-link" href="/#contact">Get in touch <span aria-hidden="true">↗</span></a>
@@ -32,7 +49,7 @@ import { profile, skills } from '../data/profile';
         <figcaption class="mono">Mushtaq Ahmad <span aria-hidden="true">/</span> {profile.location}</figcaption>
       </figure>
     </div>
-  <figure class="reel-figure" data-disclosure-group>
+    <figure class="reel-figure" data-disclosure-group>
       <video controls muted playsinline preload="none" poster="/showreel-poster.jpg" width="1280" height="720" aria-label="Mushtaq Ahmad’s 14-second portfolio showreel">
         <source src="/showreel.mp4" type="video/mp4" />
         <a href="/showreel.mp4">Download the showreel</a>.

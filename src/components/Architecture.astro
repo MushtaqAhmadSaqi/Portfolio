@@ -8,7 +8,7 @@ interface Props {
 const { title, diagram } = Astro.props;
 const points = new Map(diagram.nodes.map((node, index) => [node.id, 125 + index * 250]));
 ---
-<figure class="architecture" data-architecture>
+<figure class="architecture mat-flat-inset" data-architecture>
   <figcaption class="figure-label mono">{title} system flow</figcaption>
   <div class="architecture-map">
     <svg viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">

@@ -1,6 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { profile } from '../data/profile';
+import GlassSurface from './primitives/GlassSurface.astro';
+import NeuControl from './primitives/NeuControl.astro';
+import ClayCard from './primitives/ClayCard.astro';
 
 interface Props { projects: CollectionEntry<'projects'>[] }
 const { projects } = Astro.props;
@@ -18,7 +21,17 @@ const options = [
   { label: 'Open terminal', hint: '>_', action: 'terminal' },
 ];
 ---
-<dialog id="command-palette" class="command surface-glass" aria-labelledby="command-title" data-spotlight="glass" data-email={profile.email} data-name={profile.name} data-role={profile.role}>
+<GlassSurface
+  as="dialog"
+  variant="modal"
+  specular
+  id="command-palette"
+  class="command"
+  aria-labelledby="command-title"
+  data-email={profile.email}
+  data-name={profile.name}
+  data-role={profile.role}
+>
   <div class="command-pane">
     <header class="command-header">
       <h2 id="command-title">Command palette</h2>
@@ -34,8 +47,18 @@ const options = [
           </li>
         )}
       </ul>
-      <p class="command-empty" role="status" hidden>No matching commands.</p>
-      <p class="command-help mono"><kbd>↑</kbd> <kbd>↓</kbd> Navigate <kbd>↵</kbd> Select <kbd>Esc</kbd> Close</p>
+      <ClayCard variant="empty" class="command-empty" role="status" hidden>
+        <p>No matching commands.</p>
+      </ClayCard>
+      <p class="command-help mono">
+        <NeuControl variant="keycap">↑</NeuControl>
+        <NeuControl variant="keycap">↓</NeuControl>
+        <span>Navigate</span>
+        <NeuControl variant="keycap">↵</NeuControl>
+        <span>Select</span>
+        <NeuControl variant="keycap">Esc</NeuControl>
+        <span>Close</span>
+      </p>
     </div>
     <div class="terminal" data-terminal hidden>
       <button type="button" class="text-link" data-terminal-back>Back to commands</button>
@@ -46,8 +69,7 @@ const options = [
       </form>
     </div>
   </div>
-</dialog>
-<div class="palette-aurora" aria-hidden="true"></div>
+</GlassSurface>
 <script>
   import { initCommands } from '../scripts/commands';
   initCommands();

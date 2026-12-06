@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Notebook from '../../layouts/Notebook.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import EvidenceCount from '../../components/EvidenceCount.astro';
+import BrutalTag from '../../components/primitives/BrutalTag.astro';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.no.localeCompare(b.data.no));
@@ -21,7 +22,7 @@ const sections = headings.filter(heading => heading.depth === 2);
   <article class="shell case-study">
     <header class="case-header">
       <a class="text-link back-link" href="/#work"><span aria-hidden="true">←</span> Selected work</a>
-      <p class="eyebrow"><span class="index">{data.no}</span> {data.domain}</p>
+      <p class="eyebrow case-eyebrow"><BrutalTag variant="index">{data.no}</BrutalTag> <span>{data.domain}</span></p>
       <h1>{data.title}</h1>
       <p class="case-outcome">{data.outcome}</p>
     </header>
@@ -30,7 +31,7 @@ const sections = headings.filter(heading => heading.depth === 2);
         <div><dt>Role</dt><dd>{data.role}</dd></div>
         <div><dt>Timeline</dt><dd>{data.term}</dd></div>
         {data.team && <div><dt>Team</dt><dd>{data.team}</dd></div>}
-        <div><dt>Stack</dt><dd>{data.stack.join(', ')}</dd></div>
+        <div><dt>Stack</dt><dd><ul class="case-stack" aria-label="Technology stack">{data.stack.map(tech => <BrutalTag variant="tag" as="li">{tech}</BrutalTag>)}</ul></dd></div>
         <div><dt>Links</dt><dd>{[...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])].map(link => <a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}</dd></div>
       </dl>
       {data.preview ? <ProjectPreview {...data.preview} slug={project.id} eager /> : <p class="case-proof"><EvidenceCount text={data.proof} metric="1,001" /></p>}

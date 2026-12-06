@@ -1,0 +1,20 @@
+---
+export interface Props {
+  variant: 'empty' | 'badge';
+  as?: 'div' | 'section' | 'header' | 'span';
+  interactive?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant, as = 'div', interactive = false, class: className, ...rest } = Astro.props;
+const Tag = as;
+---
+<Tag
+  class:list={['mat-clay', className]}
+  data-variant={variant}
+  data-interactive={interactive ? 'true' : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

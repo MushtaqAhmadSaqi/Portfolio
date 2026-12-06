@@ -1,6 +1,7 @@
 ---
 import { profile } from '../data/profile';
 import MorphIcon from './MorphIcon.astro';
+import Magnetic from './primitives/Magnetic.astro';
 
 const id = import.meta.env.PUBLIC_FORMSPREE_ID?.trim();
 const endpoint = id && /^[a-z0-9]+$/i.test(id) ? `https://formspree.io/f/${id}` : undefined;
@@ -17,8 +18,8 @@ const emailLink = `mailto:${profile.email}`;
       </button>
     </div>
     <div class="inline-links">
-      <a class="ink-link" href={profile.github} data-magnetic><span class="magnetic-face">GitHub <span aria-hidden="true">↗</span></span></a>
-      <a class="ink-link" href={profile.linkedin} data-magnetic><span class="magnetic-face">LinkedIn <span aria-hidden="true">↗</span></span></a>
+      <Magnetic as="a" class="ink-link" href={profile.github}>GitHub <span aria-hidden="true">↗</span></Magnetic>
+      <Magnetic as="a" class="ink-link" href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></Magnetic>
       <a href={profile.resume.href}>{profile.resume.label} <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -29,7 +30,13 @@ const emailLink = `mailto:${profile.email}`;
     </div>
     <label>Message <textarea name="message" rows="4" maxlength="5000" required></textarea></label>
     <div class="form-actions">
-      <button class="button button-solid" type="submit" data-magnetic><span class="magnetic-face">{endpoint ? 'Send message' : 'Open email draft'} <span aria-hidden="true">↗</span></span></button>
+      <button class="button button-solid" type="submit" data-magnetic>
+        <span class="magnetic-face">
+          <span class="button-spinner" aria-hidden="true"></span>
+          <span data-submit-label>{endpoint ? 'Send message' : 'Open email draft'}</span>
+          <span aria-hidden="true">↗</span>
+        </span>
+      </button>
       {endpoint && <a class="text-link" href={emailLink}>Use email instead</a>}
     </div>
     <p data-form-status class="form-status" role="status" hidden></p>
@@ -39,6 +46,9 @@ const emailLink = `mailto:${profile.email}`;
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = form?.querySelector<HTMLParagraphElement>('[data-form-status]');
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const submitLabel = submit?.querySelector<HTMLElement>('[data-submit-label]');
+  const defaultLabel = submitLabel?.textContent ?? '';
+
   if (form && status && submit) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -47,15 +57,24 @@ const emailLink = `mailto:${profile.email}`;
         subject: `Portfolio inquiry from ${fields.get('name')}`,
         body: `${fields.get('message')}\n\nFrom ${fields.get('name')} <${fields.get('email')}>`,
       }).toString().replaceAll('+', '%20');
+
       if (!form.dataset.endpoint) {
+        form.dataset.state = 'success';
+        status.dataset.tone = 'info';
         status.hidden = false;
         status.textContent = 'Your email app can open this draft.';
         window.location.href = `mailto:${form.dataset.email}?${draft}`;
         return;
       }
+
       submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      if (submitLabel) submitLabel.textContent = 'Sending…';
+      form.dataset.state = 'loading';
+      status.dataset.tone = 'info';
       status.hidden = false;
       status.textContent = 'Sending…';
+
       try {
         const response = await fetch(form.dataset.endpoint, {
           method: 'POST',
@@ -64,14 +83,20 @@ const emailLink = `mailto:${profile.email}`;
         });
         if (!response.ok) throw new Error('Form submission failed');
         form.reset();
+        form.dataset.state = 'success';
+        status.dataset.tone = 'success';
         status.textContent = 'Message sent.';
       } catch {
+        form.dataset.state = 'error';
+        status.dataset.tone = 'error';
         const fallback = document.createElement('a');
         fallback.href = `mailto:${form.dataset.email}?${draft}`;
         fallback.textContent = 'Open this message in your email app';
         status.replaceChildren('I couldn’t send the message. ', fallback, '.');
       } finally {
         submit.disabled = false;
+        submit.removeAttribute('aria-busy');
+        if (submitLabel) submitLabel.textContent = defaultLabel;
       }
     });
   }

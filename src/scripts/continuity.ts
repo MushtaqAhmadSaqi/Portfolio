@@ -91,10 +91,11 @@ export function initProjectContinuity() {
       if (!box.width || !box.height || !receipt.w || !receipt.h) return;
       const sx = Math.min(2, Math.max(.2, receipt.w / box.width));
       const sy = Math.min(2, Math.max(.2, receipt.h / box.height));
+      const smooth = getComputedStyle(document.documentElement).getPropertyValue('--spring-smooth').trim() || 'cubic-bezier(.2,0,0,1)';
       casePhoto.animate([
         { transform: `translate(${receipt.x - box.left}px, ${receipt.y - box.top}px) scale(${sx}, ${sy})`, opacity: .64 },
         { transform: 'none', opacity: 1 },
-      ], { duration: durations.slow, easing: 'cubic-bezier(.2,0,0,1)' });
+      ], { duration: durations.slow, easing: smooth });
     } catch { /* A blocked or expired receipt leaves native navigation intact. */ }
     return;
   }

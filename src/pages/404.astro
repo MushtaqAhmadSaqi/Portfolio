@@ -1,15 +1,23 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
+import ClayCard from '../components/primitives/ClayCard.astro';
+import Magnetic from '../components/primitives/Magnetic.astro';
 ---
 <Notebook title="Page not found" description="This page is missing from Mushtaq Ahmad’s Lab Notebook." path="/404" noindex>
   <section class="shell page-body">
-    <header class="page-intro notebook-note" data-paper-fold>
+    <ClayCard variant="empty" as="header" interactive class="page-intro not-found-card">
+      <ClayCard variant="badge" as="span" class="not-found-emblem" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
+          <path d="m14.8 9.2-1.8 4.6-4.6 1.8 1.8-4.6 4.6-1.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </ClayCard>
       <p class="eyebrow"><span class="index">404</span> Lab notebook</p>
       <h1>Page not found.</h1>
       <p>Try the work index or return to the first page.</p>
-    </header>
+    </ClayCard>
     <div class="hero-actions">
-      <a class="button button-solid" href="/#work" data-magnetic><span class="magnetic-face">Selected work <span aria-hidden="true">↗</span></span></a>
+      <Magnetic as="a" class="button button-solid" href="/#work">Selected work <span aria-hidden="true">↗</span></Magnetic>
       <a class="button button-quiet" href="/">Home</a>
     </div>
   </section>
