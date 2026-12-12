@@ -29,16 +29,16 @@ The primitives use Astro, data attributes, CSS and small TypeScript modules. Mot
 
 ### JavaScript and media (Phase 5 build)
 
-Home delivers **9.86 kB of initial JavaScript gzipped** (within the 10 kB budget). The four fonts total **112.58 kB** (`112,584 B` raw) and stay under the 120 kB budget.
+Home delivers **9.89 kB of initial JavaScript gzipped** (within the 10 kB budget). The four fonts total **112.58 kB** (`112,584 B` raw) and stay under the 120 kB budget.
 
 | Feature group | Production JavaScript, gzip | Loading |
 |---|---:|---|
-| Palette, terminal, theme state, clipboard and deferred reset | 2.57 kB | Initial `CommandPalette` entry |
-| Shared `createModal` controller (used by palette and theater player) | 1.11 kB | Initial shared chunk |
+| Palette, terminal, theme state, clipboard and deferred reset | 2.58 kB | Initial `CommandPalette` entry |
+| Shared `createModal` controller (used by palette and theater player) | 1.13 kB | Initial shared chunk |
 | Layout FLIP, disclosure transitions, shared previews, portrait continuity and ink spread | 1.74 kB | Initial shared module |
 | Header surface, hero and heading reveals, paper fold, evidence count, parallax fallback and pointer loader | 2.34 kB | Initial `Notebook` entry |
-| Local clock, showreel launcher, motion tokens and preload helper | 2.11 kB | Initial `HomeIntro` (0.78 kB), `Showreel` (0.40 kB), `motion-tokens` (0.23 kB), `preload-helper` (0.70 kB) |
-| Interactive Skardu contour hero canvas | 2.91 kB | Idle callback on Home when motion/contrast permit |
+| Local clock, showreel launcher, motion tokens and preload helper | 2.10 kB | Initial `HomeIntro` (0.78 kB), `Showreel` (0.39 kB), `motion-tokens` (0.23 kB), `preload-helper` (0.70 kB) |
+| Interactive Skardu contour hero canvas | 3.00 kB | Idle callback on Home when motion/contrast permit |
 | Magnetic spring, batched preview tilt and edge light | 4.53 kB | First qualifying fine-pointer movement |
 | Showreel Theater Mode controls and media error fallback | 1.45 kB | User click/Enter on Showreel launch |
 | Conditional WebMCP registration | 0.62 kB | When `navigator.modelContext` exists |
@@ -63,6 +63,12 @@ Playwright drove headless Chrome (`158.0.8127.37`, `--disable-gpu`) across 10 al
 - **Pre-Phase 5 baseline (4× CPU, top):** Open p75 was **264 ms** (tap), **336 ms** (click), **272 ms** (Ctrl+K); close p75 was **152 / 200 / 168 ms**.
 - **Phase 6 verified (4× CPU, top):** Open p75 dropped to **80 ms** (tap, warm median 56 ms), **72 ms** (click, warm median 40 ms), and **48 ms** (Ctrl+K, warm median 40 ms); close p75 dropped to **32 / 48 / 48 ms**.
 - **Phase 6 verified (1× CPU, top):** Open p75 was **32 ms** (tap, **60.0 FPS** / `17 ms` worst gap), **24 ms** (click), **40 ms** (`Ctrl+K`); close p75 was **16 / 40 / 32 ms**.
+
+### Follow-up measurements
+
+The [updated profile](docs/redesign/06-MOTION-AND-SHOWREEL.md#follow-up-measurements) separates the paired replay from the original lab run. Across ten openings per mode at 4× CPU, top-of-page p75 improved from 232 to 96 ms on tap, 296 to 88 ms on click and 224 to 64 ms on Ctrl+K. The largest frame gap remained 200 ms. The new first-click trace reduced layout from 162.3 to 3.3 ms. Style, paint and layer work still cost time. The comparison uses headless software rendering. Field INP and device GPU cadence remain unknown.
+
+The shared controller accepts one active dialog. The palette query takes focus directly before the background is hidden. The reel uses an inner fullscreen container, keeps keyboard controls available and pauses on close. Stationary keyboard focus on the hero stops the draw loop. Browser-cache restoration preserves the installed controls.
 
 ## 6. Self-check
 

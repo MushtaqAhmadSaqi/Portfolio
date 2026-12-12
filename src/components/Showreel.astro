@@ -37,9 +37,11 @@ import GlassSurface from './primitives/GlassSurface.astro';
   <details>
     <summary>Read the showreel description</summary>
     <div class="prose" data-disclosure-content>
-      <p>An editorial title frame introduces Mushtaq Ahmad as a Frontend Engineer and Applied AI Developer studying BS Artificial Intelligence at COMSATS Islamabad, paired with the parametric Skardu contour relief.</p>
-      <p>Four connected chapters walk through real project captures: PromptDiet’s split diff editor and 401-to-13-line build-log compression fixture; OpenPrep’s IBA Karachi and MDCAT tracks with 12,100+ MCQs co-founded with Mehdi Ali Qoli; COMSATSPrepHub’s quiz setup, schema-validated Gemini workflow, and NAT calculator; and ReGongches’s Gilgit-Baltistan craft storefront and catalogue filters.</p>
-      <p>The closing card returns to Mushtaq Ahmad’s name, positioning, portfolio URL, GitHub handle, and Islamabad location.</p>
+      <p>A contour drawing inspired by Skardu introduces Mushtaq Ahmad, a frontend engineer and applied AI developer studying at COMSATS Islamabad. The film is silent.</p>
+      <p>PromptDiet shows a build log next to its shorter version. The same 401-line fixture produced 13 lines in Python and 16 in the browser. Both kept the traceback.</p>
+      <p>OpenPrep, co-founded with Mehdi Ali Qoli, moves from exam tracks to MDCAT subjects. Students can resume a timed mock from answers saved on their device.</p>
+      <p>COMSATSPrepHub pairs quiz setup with the NAT calculator. The quiz flow checks sign-in and quota, requests structured questions from Gemini and validates the response.</p>
+      <p>ReGongches opens a catalogue of Gilgit-Baltistan crafts with region and material filters. The closing frame shows Mushtaq’s name, mushtaqahmad.vercel.app, GitHub handle and Islamabad location.</p>
     </div>
   </details>
 </figure>
@@ -53,87 +55,86 @@ import GlassSurface from './primitives/GlassSurface.astro';
   aria-labelledby="reel-dialog-title"
   data-duration="00:16"
 >
-  <header class="reel-header">
-    <h2 id="reel-dialog-title">Portfolio showreel <span class="mono muted">/ 00:16</span></h2>
-    <button class="icon-button" type="button" data-reel-close aria-label="Close showreel">×</button>
-  </header>
-  <div class="reel-frame">
-    <video
-      src="/showreel.mp4"
-      playsinline
-      preload="none"
-      poster="/showreel-poster.jpg"
-      width="1440"
-      height="810"
-      aria-label="Mushtaq Ahmad’s 16-second portfolio showreel"
-    >
-      <a href="/showreel.mp4">Download the showreel</a>.
-    </video>
+  <div class="reel-player">
+    <header class="reel-header">
+      <h2 id="reel-dialog-title">Portfolio showreel <span class="mono muted">/ 00:16</span></h2>
+      <button class="icon-button" type="button" data-reel-close aria-label="Close showreel">×</button>
+    </header>
+    <div class="reel-frame">
+      <video
+        src="/showreel.mp4"
+        playsinline
+        preload="none"
+        poster="/showreel-poster.jpg"
+        width="1440"
+        height="810"
+        aria-label="Mushtaq Ahmad’s 16-second portfolio showreel"
+      >
+        <a href="/showreel.mp4">Download the showreel</a>.
+      </video>
+    </div>
+    <div class="reel-controls" data-reel-controls>
+      <button
+        type="button"
+        class="icon-button reel-ctrl-btn"
+        autofocus
+        data-reel-toggle
+        aria-pressed="false"
+        aria-label="Play showreel"
+        data-playing="false"
+      >
+        <svg class="reel-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13l11-6.5Z" /></svg>
+        <svg class="reel-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7Zm6.5 0H17v14h-3.5Z" /></svg>
+      </button>
+      <button
+        type="button"
+        class="icon-button reel-ctrl-btn"
+        data-reel-mute
+        aria-pressed="false"
+        aria-label="Mute showreel"
+        data-muted="false"
+      >
+        <svg class="reel-icon-sound" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+        <svg class="reel-icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m16 9 5 6m0-6-5 6" /></svg>
+      </button>
+      <input
+        type="range"
+        class="reel-seek"
+        min="0"
+        max="100"
+        step="0.1"
+        value="0"
+        data-reel-seek
+        aria-label="Seek showreel playback"
+      />
+      <span class="mono reel-time" data-reel-time>00:00 / 00:16</span>
+      <button
+        type="button"
+        class="icon-button reel-ctrl-btn"
+        data-reel-fullscreen
+        aria-label="Toggle fullscreen"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+    </div>
+    <p class="reel-fallback" data-reel-fallback role="status" hidden>
+      Playback controls fell back to native video controls. You can also <a href="/showreel.mp4">open or download the MP4 directly</a>.
+    </p>
   </div>
-  <div class="reel-controls" data-reel-controls>
-    <button
-      type="button"
-      class="icon-button reel-ctrl-btn"
-      data-reel-toggle
-      aria-pressed="false"
-      aria-label="Play showreel"
-      data-playing="false"
-    >
-      <svg class="reel-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13l11-6.5Z" /></svg>
-      <svg class="reel-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7Zm6.5 0H17v14h-3.5Z" /></svg>
-    </button>
-    <button
-      type="button"
-      class="icon-button reel-ctrl-btn"
-      data-reel-mute
-      aria-pressed="false"
-      aria-label="Mute showreel"
-      data-muted="false"
-    >
-      <svg class="reel-icon-sound" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
-      <svg class="reel-icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m16 9 5 6m0-6-5 6" /></svg>
-    </button>
-    <input
-      type="range"
-      class="reel-seek"
-      min="0"
-      max="100"
-      step="0.1"
-      value="0"
-      data-reel-seek
-      aria-label="Seek showreel playback"
-    />
-    <span class="mono reel-time" data-reel-time>00:00 / 00:16</span>
-    <button
-      type="button"
-      class="icon-button reel-ctrl-btn"
-      data-reel-fullscreen
-      aria-label="Toggle fullscreen"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
-    </button>
-  </div>
-  <p class="reel-fallback" data-reel-fallback role="status" hidden>
-    Playback controls fell back to native video controls. You can also <a href="/showreel.mp4">open or download the MP4 directly</a>.
-  </p>
 </GlassSurface>
 <script>
   const root = document.querySelector<HTMLElement>('[data-reel-root]');
   if (root) {
-    let loaded = false;
-    const launch = (trigger?: HTMLElement | null) => {
-      if (loaded) return;
-      loaded = true;
-      void import('../scripts/showreel').then(({ initShowreelTheater }) => {
-        initShowreelTheater(root, trigger);
-      });
+    const launch = (trigger: HTMLElement) => {
+      void import('../scripts/showreel')
+        .then(({ initShowreelTheater }) => initShowreelTheater(trigger))
+        .catch(() => location.assign('/showreel.mp4'));
     };
-    root.querySelector<HTMLElement>('[data-reel-launch]')?.addEventListener('click', event => {
+    root.querySelector('[data-reel-launch]')?.addEventListener('click', event => {
       launch(event.currentTarget as HTMLElement);
-    }, { once: true });
+    });
     document.addEventListener('notebook:open-reel', event => {
-      const trigger = (event as CustomEvent<{ trigger?: HTMLElement | null }>).detail?.trigger ?? null;
-      launch(trigger);
-    }, { once: true });
+      launch((event as CustomEvent).detail.trigger);
+    });
   }
 </script>

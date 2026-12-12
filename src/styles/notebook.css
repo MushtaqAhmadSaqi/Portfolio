@@ -1130,6 +1130,16 @@ button.text-link {
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-editorial), visibility 0s;
 }
 
+.reel-player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-12);
+  background: var(--surface-1);
+}
+.reel-player:fullscreen .reel-frame { min-height: 0; }
+.reel-player:fullscreen video { height: 100%; object-fit: contain; }
+.reel-player:fullscreen :is(.reel-header, .reel-controls) { flex: none; }
 .reel-header {
   display: flex;
   justify-content: space-between;
@@ -1291,6 +1301,7 @@ button.text-link {
 
 /* --- Command Palette, Shared Modal Scrim & Terminal --- */
 .modal-scrim {
+  touch-action: none;
   position: fixed;
   inset: 0;
   z-index: var(--z-scrim);

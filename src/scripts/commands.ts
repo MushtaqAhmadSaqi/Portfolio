@@ -170,6 +170,7 @@ export function initCommands() {
       filter();
     }
     mark(0);
+    if (list) list.scrollTop = 0;
   };
 
   const modal = createModal(dialog, scrim, {
@@ -195,6 +196,7 @@ export function initCommands() {
     search.hidden = false;
     input.value = '';
     filter();
+    input.setAttribute('aria-expanded', String(visible.length > 0));
     input.focus();
   };
 

@@ -10,7 +10,7 @@ function formatSeconds(sec: number) {
   return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
-export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElement | null) {
+export function initShowreelTheater(initialTrigger: HTMLElement) {
   if (controller) {
     controller.openAndPlay(initialTrigger);
     return;
@@ -18,6 +18,7 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
 
   const dialog = document.querySelector<HTMLDialogElement>('#showreel-dialog');
   const scrim = document.querySelector<HTMLElement>('[data-reel-scrim]');
+  const player = dialog?.querySelector<HTMLElement>('.reel-player');
   const video = dialog?.querySelector<HTMLVideoElement>('video');
   const toggleBtn = dialog?.querySelector<HTMLButtonElement>('[data-reel-toggle]');
   const muteBtn = dialog?.querySelector<HTMLButtonElement>('[data-reel-mute]');
@@ -28,7 +29,7 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
   const controlsBar = dialog?.querySelector<HTMLElement>('[data-reel-controls]');
   const fallback = dialog?.querySelector<HTMLElement>('[data-reel-fallback]');
 
-  if (!dialog || !scrim || !video) return;
+  if (!dialog || !scrim || !video || !player) return location.assign('/showreel.mp4');
 
   if (fullscreenBtn && !document.fullscreenEnabled) {
     fullscreenBtn.hidden = true;
@@ -67,10 +68,11 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
     video.controls = true;
     if (controlsBar) controlsBar.hidden = true;
     if (fallback) fallback.hidden = false;
+    if (dialog.open) closeBtn?.focus({preventScroll: true});
   };
 
   const modal: ModalController = createModal(dialog, scrim, {
-    focusTarget: () => toggleBtn ?? closeBtn ?? null,
+    focusTarget: () => controlsBar?.hidden ? closeBtn ?? null : toggleBtn ?? null,
     onAfterClose: () => {
       if (!video.paused) video.pause();
       if (document.fullscreenElement && dialog.contains(document.fullscreenElement)) {
@@ -121,8 +123,10 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => {});
     } else {
-      const target = dialog.querySelector<HTMLElement>('.reel-frame') ?? video;
-      void target.requestFullscreen().catch(() => {});
+      void player.requestFullscreen().catch(() => {
+        if (fullscreenBtn) fullscreenBtn.hidden = true;
+        video.controls = true;
+      });
     }
   };
 
@@ -147,7 +151,7 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
   video.querySelector('source')?.addEventListener('error', enableFallback);
 
   dialog.addEventListener('keydown', event => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || video.controls) return;
     const key = event.key.toLowerCase();
     if (key === 'k' || (event.key === ' ' && !(event.target instanceof HTMLButtonElement))) {
       event.preventDefault();
@@ -172,22 +176,11 @@ export function initShowreelTheater(root: HTMLElement, initialTrigger?: HTMLElem
   syncTime();
 
   const openAndPlay = (trigger?: HTMLElement | null) => {
-    modal.open(trigger ?? root.querySelector<HTMLElement>('[data-reel-launch]'));
-    void startPlayback();
+    if (modal.isOpen()) return;
+    modal.open(trigger);
+    if (modal.isOpen()) void startPlayback();
   };
 
   controller = { openAndPlay };
-
-  root.querySelector<HTMLElement>('[data-reel-launch]')?.addEventListener('click', event => {
-    openAndPlay(event.currentTarget as HTMLElement);
-  });
-
-  document.addEventListener('notebook:open-reel', event => {
-    const trigger = (event as CustomEvent<{ trigger?: HTMLElement | null }>).detail?.trigger ?? null;
-    openAndPlay(trigger);
-  });
-
-  if (initialTrigger) {
-    openAndPlay(initialTrigger);
-  }
+  openAndPlay(initialTrigger);
 }

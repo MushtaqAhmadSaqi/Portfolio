@@ -1,0 +1,2949 @@
+{
+  "chrome": "158.0.8127.37",
+  "firstClickTrace": {
+    "before": [
+      {
+        "step": "first",
+        "dispatchMs": 326.8,
+        "totals": {
+          "UpdateLayoutTree": 180.8,
+          "Layout": 162.3,
+          "PrePaint": 27.4,
+          "Paint": 77.8,
+          "Layerize": 19,
+          "Commit": 16
+        },
+        "longTasks": [
+          429,
+          86
+        ]
+      },
+      {
+        "step": "filter",
+        "dispatchMs": 51.8,
+        "totals": {
+          "UpdateLayoutTree": 12.5,
+          "Layout": 2.4,
+          "PrePaint": 1,
+          "Paint": 5.7,
+          "Layerize": 4.8,
+          "Commit": 2.9
+        },
+        "longTasks": [
+          111
+        ]
+      },
+      {
+        "step": "close",
+        "dispatchMs": 43.9,
+        "totals": {
+          "UpdateLayoutTree": 78.2,
+          "Layout": 2.3,
+          "PrePaint": 23.9,
+          "Paint": 10.2,
+          "Layerize": 2.6,
+          "Commit": 27.6
+        },
+        "longTasks": []
+      },
+      {
+        "step": "warm",
+        "dispatchMs": 57.2,
+        "totals": {
+          "UpdateLayoutTree": 78.5,
+          "Layout": 23.9,
+          "PrePaint": 12.6,
+          "Paint": 36.8,
+          "Layerize": 4.6,
+          "Commit": 15.1
+        },
+        "longTasks": [
+          70
+        ]
+      }
+    ],
+    "after": [
+      {
+        "step": "first",
+        "dispatchMs": 20.3,
+        "totals": {
+          "UpdateLayoutTree": 32.1,
+          "Layout": 3.3,
+          "PrePaint": 9.1,
+          "Paint": 62.9,
+          "Layerize": 18.8,
+          "Commit": 19.1
+        },
+        "longTasks": []
+      },
+      {
+        "step": "filter",
+        "dispatchMs": 4.4,
+        "totals": {
+          "UpdateLayoutTree": 2.3,
+          "Layout": 4.7,
+          "PrePaint": 2,
+          "Paint": 7.5,
+          "Layerize": 1,
+          "Commit": 1.8
+        },
+        "longTasks": []
+      },
+      {
+        "step": "close",
+        "dispatchMs": 21.9,
+        "totals": {
+          "UpdateLayoutTree": 93.7,
+          "Layout": 14.6,
+          "PrePaint": 33.9,
+          "Paint": 49.6,
+          "Layerize": 13,
+          "Commit": 35.4
+        },
+        "longTasks": []
+      },
+      {
+        "step": "warm",
+        "dispatchMs": 23.5,
+        "totals": {
+          "UpdateLayoutTree": 33.2,
+          "Layout": 4.1,
+          "PrePaint": 13,
+          "Paint": 68.9,
+          "Layerize": 12.8,
+          "Commit": 26.2
+        },
+        "longTasks": []
+      }
+    ]
+  },
+  "samples": {
+    "Previous · 4×": {
+      "tap": [
+        {
+          "first": true,
+          "open": {
+            "id": 693,
+            "name": "click",
+            "duration": 240,
+            "delay": 54,
+            "processing": 121,
+            "presentation": 65,
+            "fps": 41.4,
+            "gap": 167,
+            "frame95": 49.9
+          },
+          "type": {
+            "id": 700,
+            "name": "keypress",
+            "duration": 56,
+            "delay": 2,
+            "processing": 28,
+            "presentation": 26,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 707,
+            "name": "keydown",
+            "duration": 112,
+            "delay": 0,
+            "processing": 73,
+            "presentation": 39,
+            "fps": 53.7,
+            "gap": 83,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 714,
+            "name": "click",
+            "duration": 232,
+            "delay": 68,
+            "processing": 125,
+            "presentation": 39,
+            "fps": 41.7,
+            "gap": 167,
+            "frame95": 50
+          },
+          "type": {
+            "id": 721,
+            "name": "keypress",
+            "duration": 56,
+            "delay": 5,
+            "processing": 7,
+            "presentation": 44,
+            "fps": 53.1,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "close": {
+            "id": 728,
+            "name": "keydown",
+            "duration": 176,
+            "delay": 9,
+            "processing": 82,
+            "presentation": 85,
+            "fps": 48.6,
+            "gap": 150,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1315,
+            "name": "click",
+            "duration": 456,
+            "delay": 71,
+            "processing": 299,
+            "presentation": 87,
+            "fps": 32.8,
+            "gap": 383,
+            "frame95": 49.9
+          },
+          "type": {
+            "id": 1322,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 5,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1329,
+            "name": "keydown",
+            "duration": 96,
+            "delay": 2,
+            "processing": 73,
+            "presentation": 22,
+            "fps": 55,
+            "gap": 67,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1336,
+            "name": "click",
+            "duration": 120,
+            "delay": 28,
+            "processing": 60,
+            "presentation": 32,
+            "fps": 52.9,
+            "gap": 83,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1343,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 1,
+            "processing": 6,
+            "presentation": 25,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1350,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 0,
+            "processing": 33,
+            "presentation": 15,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5693,
+            "name": "click",
+            "duration": 160,
+            "delay": 64,
+            "processing": 66,
+            "presentation": 30,
+            "fps": 47.2,
+            "gap": 83,
+            "frame95": 66.6
+          },
+          "type": {
+            "id": 5700,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 5,
+            "processing": 13,
+            "presentation": 6,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5707,
+            "name": "keydown",
+            "duration": 168,
+            "delay": 1,
+            "processing": 130,
+            "presentation": 36,
+            "fps": 49.8,
+            "gap": 134,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5714,
+            "name": "click",
+            "duration": 120,
+            "delay": 42,
+            "processing": 35,
+            "presentation": 43,
+            "fps": 52.9,
+            "gap": 83,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5721,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 4,
+            "presentation": 19,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5728,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 2,
+            "processing": 24,
+            "presentation": 21,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5043,
+            "name": "click",
+            "duration": 160,
+            "delay": 43,
+            "processing": 92,
+            "presentation": 26,
+            "fps": 45.8,
+            "gap": 117,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 5050,
+            "name": "keypress",
+            "duration": 72,
+            "delay": 6,
+            "processing": 32,
+            "presentation": 34,
+            "fps": 55,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "close": {
+            "id": 5057,
+            "name": "keydown",
+            "duration": 96,
+            "delay": 1,
+            "processing": 75,
+            "presentation": 19,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5064,
+            "name": "click",
+            "duration": 72,
+            "delay": 22,
+            "processing": 30,
+            "presentation": 20,
+            "fps": 56.9,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5071,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 3,
+            "presentation": 12,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 5078,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 3,
+            "processing": 33,
+            "presentation": 28,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 9011,
+            "name": "click",
+            "duration": 160,
+            "delay": 54,
+            "processing": 79,
+            "presentation": 28,
+            "fps": 51.4,
+            "gap": 100,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 9018,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 13,
+            "presentation": 10,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 9025,
+            "name": "keydown",
+            "duration": 104,
+            "delay": 1,
+            "processing": 85,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 9032,
+            "name": "click",
+            "duration": 88,
+            "delay": 39,
+            "processing": 32,
+            "presentation": 17,
+            "fps": 57,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 9039,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 4,
+            "processing": 6,
+            "presentation": 6,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 9046,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 0,
+            "processing": 34,
+            "presentation": 30,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        }
+      ],
+      "click": [
+        {
+          "first": true,
+          "open": {
+            "id": 1325,
+            "name": "click",
+            "duration": 304,
+            "delay": 31,
+            "processing": 211,
+            "presentation": 62,
+            "fps": 40,
+            "gap": 233,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 1332,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 2,
+            "processing": 7,
+            "presentation": 15,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1339,
+            "name": "keydown",
+            "duration": 104,
+            "delay": 1,
+            "processing": 65,
+            "presentation": 38,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1346,
+            "name": "click",
+            "duration": 96,
+            "delay": 16,
+            "processing": 29,
+            "presentation": 51,
+            "fps": 54,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1353,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 7,
+            "presentation": 9,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1360,
+            "name": "keydown",
+            "duration": 56,
+            "delay": 1,
+            "processing": 24,
+            "presentation": 32,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5558,
+            "name": "click",
+            "duration": 152,
+            "delay": 28,
+            "processing": 75,
+            "presentation": 49,
+            "fps": 45.3,
+            "gap": 100,
+            "frame95": 50
+          },
+          "type": {
+            "id": 5565,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 4,
+            "processing": 13,
+            "presentation": 15,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5572,
+            "name": "keydown",
+            "duration": 88,
+            "delay": 0,
+            "processing": 47,
+            "presentation": 41,
+            "fps": 55,
+            "gap": 50,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5579,
+            "name": "click",
+            "duration": 264,
+            "delay": 27,
+            "processing": 127,
+            "presentation": 111,
+            "fps": 43.5,
+            "gap": 217,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5586,
+            "name": "keypress",
+            "duration": 56,
+            "delay": 2,
+            "processing": 33,
+            "presentation": 21,
+            "fps": 56.5,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "close": {
+            "id": 5593,
+            "name": "keydown",
+            "duration": 160,
+            "delay": 5,
+            "processing": 118,
+            "presentation": 37,
+            "fps": 60,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 9970,
+            "name": "click",
+            "duration": 168,
+            "delay": 17,
+            "processing": 93,
+            "presentation": 58,
+            "fps": 48,
+            "gap": 133,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 9977,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 2,
+            "processing": 9,
+            "presentation": 13,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 9984,
+            "name": "keydown",
+            "duration": 104,
+            "delay": 0,
+            "processing": 58,
+            "presentation": 46,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 9991,
+            "name": "click",
+            "duration": 104,
+            "delay": 8,
+            "processing": 37,
+            "presentation": 59,
+            "fps": 54,
+            "gap": 67,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 9998,
+            "name": "keypress",
+            "duration": 64,
+            "delay": 3,
+            "processing": 36,
+            "presentation": 25,
+            "fps": 56.3,
+            "gap": 50,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 10005,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 0,
+            "processing": 26,
+            "presentation": 46,
+            "fps": 54.7,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5245,
+            "name": "click",
+            "duration": 408,
+            "delay": 99,
+            "processing": 219,
+            "presentation": 91,
+            "fps": 33.4,
+            "gap": 367,
+            "frame95": 50
+          },
+          "type": {
+            "id": 5252,
+            "name": "keypress",
+            "duration": 72,
+            "delay": 18,
+            "processing": 17,
+            "presentation": 37,
+            "fps": 55,
+            "gap": 67,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5259,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 0,
+            "processing": 26,
+            "presentation": 46,
+            "fps": 54.7,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5266,
+            "name": "click",
+            "duration": 128,
+            "delay": 23,
+            "processing": 42,
+            "presentation": 63,
+            "fps": 52.9,
+            "gap": 83,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5273,
+            "name": "keyup",
+            "duration": 24,
+            "delay": 8,
+            "processing": 0,
+            "presentation": 16,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5280,
+            "name": "keydown",
+            "duration": 232,
+            "delay": 1,
+            "processing": 153,
+            "presentation": 78,
+            "fps": 51.2,
+            "gap": 50,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 2150,
+            "name": "click",
+            "duration": 296,
+            "delay": 120,
+            "processing": 122,
+            "presentation": 54,
+            "fps": 26.9,
+            "gap": 267,
+            "frame95": 216.6
+          },
+          "type": {
+            "id": 2157,
+            "name": "keypress",
+            "duration": 128,
+            "delay": 7,
+            "processing": 39,
+            "presentation": 83,
+            "fps": 50.5,
+            "gap": 67,
+            "frame95": 50
+          },
+          "close": {
+            "id": 2164,
+            "name": "keydown",
+            "duration": 144,
+            "delay": 12,
+            "processing": 45,
+            "presentation": 86,
+            "fps": 45,
+            "gap": 100,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 2171,
+            "name": "click",
+            "duration": 160,
+            "delay": 14,
+            "processing": 78,
+            "presentation": 68,
+            "fps": 50,
+            "gap": 117,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 2178,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 10,
+            "processing": 10,
+            "presentation": 20,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 2185,
+            "name": "keydown",
+            "duration": 128,
+            "delay": 1,
+            "processing": 64,
+            "presentation": 64,
+            "fps": 51.9,
+            "gap": 67,
+            "frame95": 33.3
+          }
+        }
+      ],
+      "keyboard": [
+        {
+          "first": true,
+          "open": {
+            "id": 8450,
+            "name": "keydown",
+            "duration": 256,
+            "delay": 6,
+            "processing": 186,
+            "presentation": 65,
+            "fps": 40.4,
+            "gap": 217,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 8457,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 2,
+            "processing": 9,
+            "presentation": 13,
+            "fps": 61.9,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8464,
+            "name": "keydown",
+            "duration": 152,
+            "delay": 1,
+            "processing": 108,
+            "presentation": 44,
+            "fps": 50.5,
+            "gap": 117,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8478,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 1,
+            "processing": 32,
+            "presentation": 40,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 8485,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 5,
+            "presentation": 10,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8492,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 2,
+            "processing": 35,
+            "presentation": 34,
+            "fps": 61.9,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 2327,
+            "name": "keydown",
+            "duration": 112,
+            "delay": 2,
+            "processing": 0,
+            "presentation": 109,
+            "fps": 50.9,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 2341,
+            "name": "keypress",
+            "duration": 64,
+            "delay": 9,
+            "processing": 26,
+            "presentation": 29,
+            "fps": 56.6,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "close": {
+            "id": 2348,
+            "name": "keydown",
+            "duration": 208,
+            "delay": 1,
+            "processing": 167,
+            "presentation": 40,
+            "fps": 47.1,
+            "gap": 167,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 2355,
+            "name": "keydown",
+            "duration": 224,
+            "delay": 4,
+            "processing": 0,
+            "presentation": 220,
+            "fps": 41.4,
+            "gap": 150,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 2369,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 1,
+            "processing": 9,
+            "presentation": 22,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 2376,
+            "name": "keydown",
+            "duration": 112,
+            "delay": 1,
+            "processing": 49,
+            "presentation": 62,
+            "fps": 54.9,
+            "gap": 67,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 7028,
+            "name": "keydown",
+            "duration": 144,
+            "delay": 5,
+            "processing": 1,
+            "presentation": 138,
+            "fps": 54.5,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 7042,
+            "name": "keypress",
+            "duration": 48,
+            "delay": 1,
+            "processing": 18,
+            "presentation": 29,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 7049,
+            "name": "keydown",
+            "duration": 240,
+            "delay": 1,
+            "processing": 168,
+            "presentation": 71,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 7063,
+            "name": "keydown",
+            "duration": 208,
+            "delay": 1,
+            "processing": 121,
+            "presentation": 86,
+            "fps": 42.7,
+            "gap": 167,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 7070,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 3,
+            "processing": 17,
+            "presentation": 21,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 7077,
+            "name": "keydown",
+            "duration": 208,
+            "delay": 5,
+            "processing": 160,
+            "presentation": 43,
+            "fps": 46.8,
+            "gap": 167,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1059,
+            "name": "keydown",
+            "duration": 256,
+            "delay": 2,
+            "processing": 2,
+            "presentation": 252,
+            "fps": 52.7,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1073,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 3,
+            "processing": 11,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1080,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 1,
+            "processing": 42,
+            "presentation": 29,
+            "fps": 61.8,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1094,
+            "name": "keydown",
+            "duration": 96,
+            "delay": 1,
+            "processing": 52,
+            "presentation": 44,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 1101,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 1,
+            "processing": 4,
+            "presentation": 27,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1108,
+            "name": "keydown",
+            "duration": 104,
+            "delay": 1,
+            "processing": 62,
+            "presentation": 41,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 6413,
+            "name": "keydown",
+            "duration": 144,
+            "delay": 9,
+            "processing": 90,
+            "presentation": 45,
+            "fps": 41.5,
+            "gap": 100,
+            "frame95": 50.1
+          },
+          "type": {
+            "id": 6420,
+            "name": "keypress",
+            "duration": 56,
+            "delay": 2,
+            "processing": 22,
+            "presentation": 32,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 6427,
+            "name": "keydown",
+            "duration": 200,
+            "delay": 1,
+            "processing": 107,
+            "presentation": 92,
+            "fps": 48.3,
+            "gap": 150,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 6434,
+            "name": "keydown",
+            "duration": 80,
+            "delay": 6,
+            "processing": 0,
+            "presentation": 74,
+            "fps": 56.7,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 6448,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 2,
+            "processing": 17,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 6455,
+            "name": "keydown",
+            "duration": 88,
+            "delay": 1,
+            "processing": 53,
+            "presentation": 34,
+            "fps": 56.5,
+            "gap": 50,
+            "frame95": 16.7
+          }
+        }
+      ]
+    },
+    "Updated · 4×": {
+      "tap": [
+        {
+          "first": true,
+          "open": {
+            "id": 8682,
+            "name": "click",
+            "duration": 64,
+            "delay": 27,
+            "processing": 29,
+            "presentation": 8,
+            "fps": 55,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 8689,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 4,
+            "processing": 11,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8696,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 1,
+            "processing": 12,
+            "presentation": 27,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8703,
+            "name": "click",
+            "duration": 48,
+            "delay": 20,
+            "processing": 12,
+            "presentation": 16,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 8710,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 3,
+            "processing": 19,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8717,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 1,
+            "processing": 16,
+            "presentation": 24,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1524,
+            "name": "click",
+            "duration": 104,
+            "delay": 55,
+            "processing": 31,
+            "presentation": 19,
+            "fps": 50.4,
+            "gap": 133,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 1531,
+            "name": "keypress",
+            "duration": 48,
+            "delay": 2,
+            "processing": 16,
+            "presentation": 31,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1538,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 2,
+            "processing": 12,
+            "presentation": 17,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1545,
+            "name": "click",
+            "duration": 56,
+            "delay": 24,
+            "processing": 9,
+            "presentation": 23,
+            "fps": 56.8,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1552,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 6,
+            "presentation": 9,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1559,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 1,
+            "processing": 9,
+            "presentation": 22,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 9268,
+            "name": "click",
+            "duration": 80,
+            "delay": 24,
+            "processing": 22,
+            "presentation": 34,
+            "fps": 51.6,
+            "gap": 50,
+            "frame95": 49.9
+          },
+          "type": {
+            "id": 9275,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 19,
+            "presentation": 5,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 9282,
+            "name": "keydown",
+            "duration": 96,
+            "delay": 1,
+            "processing": 26,
+            "presentation": 69,
+            "fps": 53.1,
+            "gap": 67,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 9289,
+            "name": "click",
+            "duration": 96,
+            "delay": 44,
+            "processing": 45,
+            "presentation": 7,
+            "fps": 55.5,
+            "gap": 67,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 9296,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 4,
+            "processing": 5,
+            "presentation": 23,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 9303,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 1,
+            "processing": 13,
+            "presentation": 50,
+            "fps": 45,
+            "gap": 50,
+            "frame95": 50
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 4103,
+            "name": "click",
+            "duration": 80,
+            "delay": 42,
+            "processing": 26,
+            "presentation": 12,
+            "fps": 47.8,
+            "gap": 100,
+            "frame95": 33.5
+          },
+          "type": {
+            "id": 4110,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 4,
+            "processing": 7,
+            "presentation": 22,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 4117,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 9,
+            "processing": 16,
+            "presentation": 16,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 4124,
+            "name": "click",
+            "duration": 88,
+            "delay": 41,
+            "processing": 9,
+            "presentation": 38,
+            "fps": 57.1,
+            "gap": 50,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 4131,
+            "name": "keypress",
+            "duration": 56,
+            "delay": 1,
+            "processing": 4,
+            "presentation": 51,
+            "fps": 56.6,
+            "gap": 50,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 4138,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 20,
+            "presentation": 28,
+            "fps": 56.4,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 7052,
+            "name": "click",
+            "duration": 160,
+            "delay": 81,
+            "processing": 32,
+            "presentation": 47,
+            "fps": 44.7,
+            "gap": 133,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 7059,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 3,
+            "processing": 22,
+            "presentation": 15,
+            "fps": 61.9,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 7066,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 0,
+            "processing": 9,
+            "presentation": 39,
+            "fps": 56.4,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 7073,
+            "name": "click",
+            "duration": 80,
+            "delay": 50,
+            "processing": 15,
+            "presentation": 15,
+            "fps": 54.1,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 7080,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 2,
+            "processing": 4,
+            "presentation": 26,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 7087,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 3,
+            "processing": 18,
+            "presentation": 28,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        }
+      ],
+      "click": [
+        {
+          "first": true,
+          "open": {
+            "id": 5279,
+            "name": "click",
+            "duration": 112,
+            "delay": 53,
+            "processing": 28,
+            "presentation": 31,
+            "fps": 48.5,
+            "gap": 83,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 5286,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 3,
+            "processing": 14,
+            "presentation": 7,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5293,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 7,
+            "presentation": 40,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5300,
+            "name": "click",
+            "duration": 48,
+            "delay": 11,
+            "processing": 25,
+            "presentation": 12,
+            "fps": 58.5,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 5307,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 2,
+            "processing": 13,
+            "presentation": 25,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 5314,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 2,
+            "processing": 13,
+            "presentation": 49,
+            "fps": 52.5,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8155,
+            "name": "click",
+            "duration": 88,
+            "delay": 37,
+            "processing": 30,
+            "presentation": 22,
+            "fps": 48.8,
+            "gap": 67,
+            "frame95": 66.7
+          },
+          "type": {
+            "id": 8162,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 3,
+            "processing": 7,
+            "presentation": 6,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8169,
+            "name": "keydown",
+            "duration": 136,
+            "delay": 2,
+            "processing": 24,
+            "presentation": 110,
+            "fps": 51.4,
+            "gap": 67,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8176,
+            "name": "click",
+            "duration": 32,
+            "delay": 9,
+            "processing": 9,
+            "presentation": 14,
+            "fps": 58.4,
+            "gap": 34,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 8183,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 1,
+            "processing": 4,
+            "presentation": 27,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8190,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 9,
+            "presentation": 22,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8660,
+            "name": "click",
+            "duration": 64,
+            "delay": 25,
+            "processing": 16,
+            "presentation": 22,
+            "fps": 46.7,
+            "gap": 117,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 8667,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 2,
+            "processing": 5,
+            "presentation": 33,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8674,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 18,
+            "presentation": 29,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8681,
+            "name": "click",
+            "duration": 40,
+            "delay": 10,
+            "processing": 14,
+            "presentation": 15,
+            "fps": 56.9,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 8688,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 1,
+            "processing": 8,
+            "presentation": 32,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8695,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 4,
+            "presentation": 36,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 413,
+            "name": "click",
+            "duration": 112,
+            "delay": 53,
+            "processing": 33,
+            "presentation": 26,
+            "fps": 35.2,
+            "gap": 200,
+            "frame95": 99.9
+          },
+          "type": {
+            "id": 420,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 9,
+            "processing": 7,
+            "presentation": 9,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 427,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 1,
+            "processing": 25,
+            "presentation": 47,
+            "fps": 56.5,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 434,
+            "name": "click",
+            "duration": 48,
+            "delay": 9,
+            "processing": 14,
+            "presentation": 24,
+            "fps": 48.6,
+            "gap": 50,
+            "frame95": 49.9
+          },
+          "type": {
+            "id": 441,
+            "name": "keypress",
+            "duration": 120,
+            "delay": 2,
+            "processing": 30,
+            "presentation": 88,
+            "fps": 51.2,
+            "gap": 83,
+            "frame95": 33.3
+          },
+          "close": {
+            "id": 448,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 1,
+            "processing": 16,
+            "presentation": 48,
+            "fps": 43.6,
+            "gap": 67,
+            "frame95": 50
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5514,
+            "name": "click",
+            "duration": 64,
+            "delay": 24,
+            "processing": 17,
+            "presentation": 24,
+            "fps": 42.5,
+            "gap": 117,
+            "frame95": 50
+          },
+          "type": {
+            "id": 5521,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 6,
+            "presentation": 17,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5528,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 7,
+            "presentation": 25,
+            "fps": 48.7,
+            "gap": 67,
+            "frame95": 50
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5535,
+            "name": "click",
+            "duration": 56,
+            "delay": 8,
+            "processing": 33,
+            "presentation": 15,
+            "fps": 51.2,
+            "gap": 50,
+            "frame95": 49.9
+          },
+          "type": {
+            "id": 5542,
+            "name": "keypress",
+            "duration": 64,
+            "delay": 3,
+            "processing": 28,
+            "presentation": 34,
+            "fps": 56.6,
+            "gap": 50,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 5549,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 3,
+            "processing": 15,
+            "presentation": 47,
+            "fps": 47.7,
+            "gap": 83,
+            "frame95": 33.4
+          }
+        }
+      ],
+      "keyboard": [
+        {
+          "first": true,
+          "open": {
+            "id": 1074,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 2,
+            "processing": 19,
+            "presentation": 19,
+            "fps": 54.7,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1081,
+            "name": "keypress",
+            "duration": 40,
+            "delay": 6,
+            "processing": 13,
+            "presentation": 21,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1088,
+            "name": "keydown",
+            "duration": 56,
+            "delay": 1,
+            "processing": 12,
+            "presentation": 44,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1102,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 12,
+            "presentation": 12,
+            "fps": 52.7,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1109,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 5,
+            "presentation": 11,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1116,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 6,
+            "presentation": 26,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 3463,
+            "name": "keydown",
+            "duration": 72,
+            "delay": 6,
+            "processing": 1,
+            "presentation": 66,
+            "fps": 54.9,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 3477,
+            "name": "keypress",
+            "duration": 48,
+            "delay": 1,
+            "processing": 25,
+            "presentation": 22,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 3484,
+            "name": "keydown",
+            "duration": 104,
+            "delay": 4,
+            "processing": 23,
+            "presentation": 77,
+            "fps": 48,
+            "gap": 67,
+            "frame95": 66.6
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 3498,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 0,
+            "processing": 24,
+            "presentation": 40,
+            "fps": 56.8,
+            "gap": 50,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 3505,
+            "name": "keypress",
+            "duration": 32,
+            "delay": 1,
+            "processing": 13,
+            "presentation": 18,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 3512,
+            "name": "keydown",
+            "duration": 80,
+            "delay": 8,
+            "processing": 25,
+            "presentation": 47,
+            "fps": 47.3,
+            "gap": 50,
+            "frame95": 50
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8010,
+            "name": "keydown",
+            "duration": 56,
+            "delay": 6,
+            "processing": 1,
+            "presentation": 49,
+            "fps": 56.5,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 8024,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 2,
+            "processing": 5,
+            "presentation": 8,
+            "fps": 61.9,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8031,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 11,
+            "presentation": 36,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8038,
+            "name": "keydown",
+            "duration": 80,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 77,
+            "fps": 55,
+            "gap": 67,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 8052,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 9,
+            "processing": 4,
+            "presentation": 11,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8059,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 2,
+            "processing": 7,
+            "presentation": 24,
+            "fps": 45.5,
+            "gap": 133,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 2070,
+            "name": "keyup",
+            "duration": 64,
+            "delay": 2,
+            "processing": 0,
+            "presentation": 62,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 2084,
+            "name": "keypress",
+            "duration": 48,
+            "delay": 3,
+            "processing": 18,
+            "presentation": 27,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 2091,
+            "name": "keydown",
+            "duration": 56,
+            "delay": 0,
+            "processing": 16,
+            "presentation": 40,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 2105,
+            "name": "keydown",
+            "duration": 64,
+            "delay": 1,
+            "processing": 28,
+            "presentation": 35,
+            "fps": 54.9,
+            "gap": 50,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 2112,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 8,
+            "presentation": 16,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 2119,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 1,
+            "processing": 7,
+            "presentation": 32,
+            "fps": 58.2,
+            "gap": 33,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 5962,
+            "name": "keydown",
+            "duration": 56,
+            "delay": 5,
+            "processing": 1,
+            "presentation": 51,
+            "fps": 56.6,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5976,
+            "name": "keypress",
+            "duration": 80,
+            "delay": 11,
+            "processing": 41,
+            "presentation": 28,
+            "fps": 55.1,
+            "gap": 67,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 5983,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 5,
+            "presentation": 42,
+            "fps": 54.5,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5997,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 11,
+            "presentation": 13,
+            "fps": 56.1,
+            "gap": 50,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 6004,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 2,
+            "processing": 10,
+            "presentation": 12,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 6011,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 4,
+            "presentation": 27,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        }
+      ]
+    },
+    "Updated · 1×": {
+      "tap": [
+        {
+          "first": true,
+          "open": {
+            "id": 4865,
+            "name": "click",
+            "duration": 32,
+            "delay": 12,
+            "processing": 6,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 4872,
+            "name": "keyup",
+            "duration": 16,
+            "delay": 1,
+            "processing": 0,
+            "presentation": 15,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 4879,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 38,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 4886,
+            "name": "click",
+            "duration": 32,
+            "delay": 13,
+            "processing": 3,
+            "presentation": 16,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "type": {
+            "duration": null,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 4900,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8472,
+            "name": "click",
+            "duration": 32,
+            "delay": 15,
+            "processing": 5,
+            "presentation": 13,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 8479,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8486,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8493,
+            "name": "click",
+            "duration": 32,
+            "delay": 13,
+            "processing": 3,
+            "presentation": 17,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 8500,
+            "name": "keyup",
+            "duration": 16,
+            "delay": 2,
+            "processing": 0,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8507,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 22,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1870,
+            "name": "click",
+            "duration": 32,
+            "delay": 14,
+            "processing": 5,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 1877,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1884,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1891,
+            "name": "click",
+            "duration": 32,
+            "delay": 15,
+            "processing": 4,
+            "presentation": 13,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 1898,
+            "name": "keyup",
+            "duration": 16,
+            "delay": 2,
+            "processing": 0,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1905,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          }
+        }
+      ],
+      "click": [
+        {
+          "first": true,
+          "open": {
+            "id": 5169,
+            "name": "click",
+            "duration": 24,
+            "delay": 8,
+            "processing": 5,
+            "presentation": 11,
+            "fps": 53.7,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 5176,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 13,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 5183,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 23,
+            "fps": 54.2,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 5190,
+            "name": "click",
+            "duration": 16,
+            "delay": 2,
+            "processing": 5,
+            "presentation": 9,
+            "fps": 54.9,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 5197,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 5204,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 31,
+            "fps": 56.1,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8731,
+            "name": "click",
+            "duration": 32,
+            "delay": 8,
+            "processing": 5,
+            "presentation": 20,
+            "fps": 53.5,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 8738,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8745,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 38,
+            "fps": 52.3,
+            "gap": 33,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8752,
+            "name": "click",
+            "duration": 16,
+            "delay": 2,
+            "processing": 3,
+            "presentation": 11,
+            "fps": 53.2,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 8759,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8766,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 30,
+            "fps": 54.2,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1216,
+            "name": "click",
+            "duration": 32,
+            "delay": 6,
+            "processing": 5,
+            "presentation": 22,
+            "fps": 56.8,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 1223,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 13,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1230,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 38,
+            "fps": 52.3,
+            "gap": 33,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1237,
+            "name": "click",
+            "duration": 24,
+            "delay": 3,
+            "processing": 5,
+            "presentation": 16,
+            "fps": 51.7,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 1244,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 13,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1251,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 38,
+            "fps": 52.3,
+            "gap": 33,
+            "frame95": 33.4
+          }
+        }
+      ],
+      "keyboard": [
+        {
+          "first": true,
+          "open": {
+            "id": 4684,
+            "name": "keyup",
+            "duration": 48,
+            "delay": 2,
+            "processing": 0,
+            "presentation": 46,
+            "fps": 52.7,
+            "gap": 33,
+            "frame95": 33.3
+          },
+          "type": {
+            "id": 4691,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 21,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 4698,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 30,
+            "fps": 52.3,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 4712,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 3,
+            "presentation": 13,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.8
+          },
+          "type": {
+            "id": 4719,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 4726,
+            "name": "keydown",
+            "duration": 32,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 30,
+            "fps": 52.3,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 8581,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 5,
+            "presentation": 19,
+            "fps": 54.4,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 8588,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 21,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 8595,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 23,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 8609,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 3,
+            "presentation": 13,
+            "fps": 58.1,
+            "gap": 33,
+            "frame95": 16.7
+          },
+          "type": {
+            "id": 8616,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 8623,
+            "name": "keydown",
+            "duration": 48,
+            "delay": 1,
+            "processing": 1,
+            "presentation": 46,
+            "fps": 54.4,
+            "gap": 34,
+            "frame95": 33.4
+          }
+        },
+        {
+          "first": true,
+          "open": {
+            "id": 1539,
+            "name": "keydown",
+            "duration": 24,
+            "delay": 3,
+            "processing": 5,
+            "presentation": 17,
+            "fps": 52.7,
+            "gap": 34,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 1546,
+            "name": "keypress",
+            "duration": 24,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 21,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.8
+          },
+          "close": {
+            "id": 1553,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 38,
+            "fps": 54.2,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        },
+        {
+          "first": false,
+          "open": {
+            "id": 1567,
+            "name": "keydown",
+            "duration": 16,
+            "delay": 0,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 54.2,
+            "gap": 33,
+            "frame95": 33.4
+          },
+          "type": {
+            "id": 1574,
+            "name": "keypress",
+            "duration": 16,
+            "delay": 1,
+            "processing": 2,
+            "presentation": 14,
+            "fps": 60,
+            "gap": 17,
+            "frame95": 16.7
+          },
+          "close": {
+            "id": 1581,
+            "name": "keydown",
+            "duration": 40,
+            "delay": 0,
+            "processing": 1,
+            "presentation": 38,
+            "fps": 54,
+            "gap": 33,
+            "frame95": 33.3
+          }
+        }
+      ]
+    }
+  }
+}

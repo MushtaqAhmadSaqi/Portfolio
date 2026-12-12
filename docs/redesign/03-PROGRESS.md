@@ -13,7 +13,7 @@
 | 1 · Audit, concepts and plan | Complete | [Audit](00-AUDIT.md), [system](01-DESIGN-SYSTEM.md), [roadmap](02-ROADMAP.md) and this log |
 | 2 · Foundation and palette | Implemented with performance exceptions | Repeat latency and frame tests on target hardware and complete assistive technology checks |
 | 3 · Homepage and global experience | Implemented | [Structure and verification](04-HOMEPAGE.md) · [Screenshots](phase-3/) |
-| 4 · Cases and supporting pages | Implemented (`ae3155a`) | Case studies, archive, evidence and media committed in `ae3155a` |
+| 4 · Cases and supporting pages | Implemented (`ae3155a`) | [Case system, archive and evidence](05-CONTENT-ARCHITECTURE.md) |
 | 5 · Motion and showreel | Implemented | [Motion and showreel](06-MOTION-AND-SHOWREEL.md) · Chrome QA & before/after palette traces complete |
 | 6 · QA and handoff | Verified (ready with documented non-blocking limitations) | [07-FINAL-QA.md](07-FINAL-QA.md), [08-MAINTENANCE-GUIDE.md](08-MAINTENANCE-GUIDE.md), [Phase 6 captures](phase-6/) |
 
@@ -21,7 +21,7 @@
 
 - Field Notes combines a dark-first slate and apricot identity with a complete light edition. Respect saved preference and OS. The optional glass layer belongs to controls. The reading surface remains solid. Inter and Instrument Serif carry the design.
 - Public positioning is **Mushtaq Ahmad · Frontend Engineer and Applied AI Developer**, with undergraduate status nearby. Preserve the personal MDCAT motivation, Skardu–Karachi–Islamabad path, collaborator credit and internship scope. The [content brief](01-DESIGN-SYSTEM.md#voice-and-information-architecture) records the intended copy and history.
-- Home features PromptDiet, OpenPrep, COMSATSPrepHub and ReGongches. EduLearn and Hotel are linked as secondary projects. Leave the ledger out until its name, scope and destination are confirmed.
+- Home features PromptDiet, OpenPrep, COMSATSPrepHub and ReGongches. The archive includes EduLearn, Hotel Management System and VAGAFund. Keep the VAGAFund source private.
 - Retain static Astro, strict TypeScript, MDX, build-time SEO, native navigation, theme persistence, command palette, terminal, optional WebMCP, real contact fallbacks, original résumé selection and on-demand reel. Keep the attention demonstration with its illustrative label and original sentence. Consolidate materials without dropping functions.
 
 ## Phase 1 evidence log
@@ -90,6 +90,10 @@ To reproduce, build and run `npm run preview -- --host 127.0.0.1 --port 4330`. S
 
 No physical-device, Safari, Firefox, screen reader, 400% zoom, fresh Lighthouse, field performance, PDF-present or live delivery test. The Phase 2 palette exceptions remain open. Phase 3 did not rerun the stress test, render the video or deploy.
 
+## Phase 4 evidence log
+
+**12 December 2026 · `ae3155a`** · Seven articles share schema, responsive figures, status and role metadata, linked architecture notes and previous/next navigation. The [content guide](05-CONTENT-ARCHITECTURE.md) records the evidence review, new image sets, limitations, About, Lab, Colophon and 404. The Python/browser fixture has separate, scoped table rows. All seven entries passed schema checks and ten malformed examples failed. Resume selection was checked with both simulated file states and a real WebP response.
+
 ## Phase 5 evidence log
 
 **12 December 2026 · Working tree over `ae3155a`.** Implemented the Phase 5 motion hierarchy, Command Palette optimization (`modal.ts`, pre-laid-out `dialog.show()` + `.modal-scrim`, single-element header blur suppression, delegated option clicks, deferred close reset), batched `pointer-motion.ts`, idle-loaded Skardu contour canvas (`ridge-math.ts` + `hero-ridge.ts`), scoped View Transitions with Home ↔ About portrait continuity (`continuity.ts`), CSS scroll-driven case progress bar and figure reveals, 6-scene 16-second Remotion showreel (`1440×810`, 3,116,150 B MP4, 85,604 B poster), and Showreel Theater Mode (`showreel.ts`, `Showreel.astro`). See [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md) for full details.
@@ -118,12 +122,21 @@ No physical-device, Safari, Firefox, screen reader, 400% zoom, fresh Lighthouse,
 | Palette (4× CPU, scrolled) | Open p75 **104 ms** (tap, warm 72 ms), **104 ms** (click, warm 40 ms), **72 ms** (`Ctrl+K`, warm 40 ms); **54.1 / 51.6 / 58.1 FPS**. |
 | Palette (1× CPU, top) | Open p75 **32 / 24 / 40 ms**; tap **60.0 FPS** (`17 ms` worst gap); close p75 **16 / 40 / 32 ms**. |
 
+## Phase 5 follow-up verification
+
+12 December 2026 · The checkout advanced independently through `196592e` during this work. The historical tables above refer to their own snapshots. This pass stopped at Phase 5. The video, player, palette and ridge have changed since the earlier measurements. See [updated motion checks](06-MOTION-AND-SHOWREEL.md#follow-up-measurements) and [visual review](phase-5/).
+
+- Final typecheck covered 51 files with zero errors, warnings or hints. The independent Remotion TypeScript check and staged npm render passed. The static build produced 12 pages. The new video is 3,081,552 bytes with a matching 87,591-byte poster. Chrome decoded all six sampled scenes. The MP4 was not requested before launch.
+- Home, site, cases and Phase 5 suites passed on local Chrome, including 52 axe scans, 96 node activations, mobile playback, forced fallback navigation, modal exclusivity, fullscreen, 404 video handling, the static data-saver path and idle canvas checks. These runs do not establish screen-reader or real-device compatibility. Initial Home JavaScript is 9,890 bytes gzipped.
+- Ten 4× CPU openings per input at the top of Home measured 96 / 88 / 64 ms p75 for tap, click and Ctrl+K. The previous build measured 232 / 296 / 224 ms. The 200 ms worst frame gap and sub-60 FPS medians remain limitations.
+- New QA lives in scripts/qa/phase5.mjs, cases.mjs and palette-trace.mjs. No live contact, push or deployment was performed. Carry physical-device cadence, manual screen-reader and browser checks forward for the revised player.
+
 ## Open issues
 
 - [x] **P2 performance exception (1× CPU & 4× CPU top)** Root cause fixed (`dialog.showModal()` 638-element inert cascade replaced by pre-laid-out `dialog.show()` + `createModal`); Phase 6 4× CPU top open p75 verified at 80 / 72 / 48 ms (<100 ms target) and 1× CPU tap at 32 ms / 60.0 FPS.
 - [x] **P2** Fixed terminal theme reply, 320 px Colophon overflow, keyboard token selection, shortcut help wrapping, attention control and chip positioning, preview hit area, contrast source, Obsidian Glass favicon, hero-ridge keyboard sync, and cover `fetchpriority`.
 - [x] **P4–6** Verified 16 s showreel, Theater Mode, Lighthouse Mobile/Desktop medians, 400% zoom reflow, strict CSP, PDF-present résumé branch, and WebKit/Edge/Chrome compatibility.
-- [ ] **Post-launch / Hardware** Verify real macOS/iOS Safari, physical Android Chrome, desktop Firefox, manual NVDA/VoiceOver screen-reader walkthrough, live `openprep.pk` / `regongches.com` reachability outside local sandbox, live Formspree delivery, and real-user CrUX/Vercel INP telemetry once deployed.
+- [ ] **Post-launch / Hardware** Verify real macOS/iOS Safari, physical Android Chrome, desktop Firefox, manual NVDA/VoiceOver screen-reader walkthrough, live `openprep.com.pk` / `regongches.store` reachability outside local sandbox, live Formspree delivery, and real-user CrUX/Vercel INP telemetry once deployed.
 
 ## Update convention
 

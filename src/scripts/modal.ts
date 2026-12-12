@@ -1,8 +1,8 @@
-let openModalCount = 0;
+let activeModal: HTMLDialogElement | null = null;
 const hiddenLandmarks = new Set<HTMLElement>();
 let cachedHeader: HTMLElement | null | undefined;
 
-export const hasOpenModal = () => openModalCount > 0;
+export const hasOpenModal = () => activeModal !== null;
 
 function getHeader() {
   if (cachedHeader === undefined) {
@@ -46,7 +46,7 @@ function restoreBackground() {
 }
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'video[controls], a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function getFocusable(dialog: HTMLDialogElement) {
   return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -90,7 +90,7 @@ export function createModal(
   };
 
   const open = (trigger?: HTMLElement | null) => {
-    if (dialog.open) return;
+    if (dialog.open || activeModal) return;
     previousFocus =
       document.activeElement instanceof HTMLElement && document.activeElement !== document.body
         ? document.activeElement
@@ -102,13 +102,11 @@ export function createModal(
     dialog.setAttribute('aria-modal', 'true');
     scrim.dataset.open = '';
 
-    if (openModalCount === 0) {
-      hideBackground();
-    }
-    openModalCount++;
-
+    activeModal = dialog;
     dialog.show();
-    focusDialogTarget();
+    if (document.activeElement !== opts.focusTarget()) focusDialogTarget();
+    // Move focus first so the opener is never hidden from AT while it has focus.
+    hideBackground();
 
     document.dispatchEvent(new CustomEvent('notebook:modal', { detail: { open: true } }));
   };
@@ -117,10 +115,8 @@ export function createModal(
     if (!dialog.open || closing) return;
     closing = true;
 
-    openModalCount = Math.max(0, openModalCount - 1);
-    if (openModalCount === 0) {
-      restoreBackground();
-    }
+    activeModal = null;
+    restoreBackground();
     delete scrim.dataset.open;
 
     const restoreTo = previousFocus;
@@ -134,11 +130,12 @@ export function createModal(
     dialog.inert = true;
 
     opts.onAfterClose?.();
-    document.dispatchEvent(new CustomEvent('notebook:modal', { detail: { open: openModalCount > 0 } }));
+    document.dispatchEvent(new CustomEvent('notebook:modal', { detail: { open: false } }));
     closing = false;
   };
 
   scrim.addEventListener('click', close);
+  scrim.addEventListener('wheel', event => event.preventDefault(), { passive: false });
 
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;

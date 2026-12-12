@@ -143,3 +143,13 @@ Secondary work gets one decision each, such as seeking to a lecture note or comp
 | 4× CPU palette opening/closing and keyboard input ≤150 ms p75 per input class, target 60 FPS, p95 interval ≤20 ms | At least 10 samples per class per device profile. Report maxima and cadence separately, no unexplained >50 ms gaps. Include cold versus warm. Field INP goal ≤200 ms p75 if available. |
 
 These are acceptance targets. Consult [the progress log](03-PROGRESS.md) for measurements, misses and pending checks.
+
+## Phase 5 interaction contract
+
+The motion source is `src/scripts/motion-tokens.ts`. Press feedback uses 100 ms, hover and dismiss 140 ms, standard actions 200 ms, preview and page fades 280 ms, and shared media or editorial entrances 420 ms. Keep motion subordinate to legible content. Never require travel or hover for discovery.
+
+- The SVG ridge is the initial artwork. Reveal the interactive button only after a working canvas exists. A stationary probe must stop drawing, including during keyboard focus. Avoid automatic looping.
+- One dialog owns focus. Move focus inside before hiding background landmarks. On dismissal restore background access, stop playback and return to the trigger. Preserve the complete player, including controls, in fullscreen.
+- Use native document navigation and scoped transition names. Keep observers when the browser freezes a cached document. Dispose resources on permanent departure.
+- Preserve solid surfaces, keyboard outlines, native disclosures and the media description when effects are unavailable. Test both themes, motion and transparency reductions, forced colors, data saving, keyboard, touch and failed media.
+- The Phase 5 palette target is below 100 ms p75, with 50 ms as a stretch. Keep input delay, processing, presentation, long tasks and frame gaps separate. See [motion measurements](06-MOTION-AND-SHOWREEL.md) for lab conditions and exceptions.

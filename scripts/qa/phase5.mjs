@@ -71,8 +71,21 @@ try {
       return v && v.currentTime > 0 && !v.paused;
     });
     assert.ok(mp4Requests > 0);
-    if (colorScheme === 'dark') await snap(page, 'p5-showreel-theater');
+    if (colorScheme === 'dark') {
+      await page.waitForFunction(() => document.querySelector('#showreel-dialog video').currentTime > 1.2);
+      await snap(page, 'p5-showreel-theater');
+    }
 
+    await page.keyboard.press('Control+k');
+    assert.equal(await page.locator('dialog[open]').count(), 1);
+    assert.equal(await page.locator('#showreel-dialog[open]').count(), 1);
+    if (await page.evaluate(() => document.fullscreenEnabled)) {
+      await page.keyboard.press('f');
+      await page.waitForFunction(() => document.fullscreenElement?.matches('.reel-player'));
+      assert.ok(await page.locator('[data-reel-seek]').isVisible());
+      await page.keyboard.press('f');
+      await page.waitForFunction(() => !document.fullscreenElement);
+    }
     // Toggle mute, pause, seek, and Escape close + focus return
     const muteBtn = page.locator('[data-reel-mute]');
     await muteBtn.click();
@@ -89,6 +102,12 @@ try {
     await page.waitForSelector('#showreel-dialog:not([open])');
     assert.equal(await page.locator('main#main').getAttribute('aria-hidden'), null);
     assert.ok(await page.locator('[data-reel-launch]:focus').count());
+
+    await page.locator('.play-reel').click();
+    await page.waitForSelector('#showreel-dialog[open]');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('.play-reel:focus').count());
+    assert.ok(await page.locator('#showreel-dialog video').evaluate(v => v.paused));
 
     // Command palette Tab trap, aria-hidden cleanup, and WebMCP check
     await page.keyboard.press('Control+k');
@@ -116,6 +135,7 @@ try {
     await page.locator('[data-reel-launch]').click();
     await page.waitForSelector('#showreel-dialog[open]');
     await page.waitForSelector('[data-reel-fallback]:not([hidden])');
+    assert.ok(await page.locator('[data-reel-close]:focus').count());
     assert.equal(await page.locator('#showreel-dialog video').evaluate(v => v.controls), true);
     await page.keyboard.press('Escape');
     await page.context().close();
@@ -147,6 +167,8 @@ try {
     await page.waitForURL('**/projects/comsatsprephub');
     await page.goBack();
     await page.waitForURL('**/projects/openprep');
+    await page.goForward();
+    await page.waitForURL('**/projects/comsatsprephub');
     await page.locator('.primary-nav [href="/work"]').click();
     await page.waitForURL('**/work');
     await page.locator('.archive-list a[href="/projects/promptdiet"]').click();
@@ -165,6 +187,73 @@ try {
     assert.equal(await page.locator('.ridge-canvas').isHidden(), true);
     assert.equal(await page.locator('[data-ridge-control]').isHidden(), true);
     await snap(page, 'p5-mobile-reduced');
+    await page.context().close();
+  }
+
+  // No transitions, no idle loop after keyboard selection, and a cached history return.
+  {
+    const page = await browser.newPage({ viewport: {width: 1280, height: 860} });
+    page.setDefaultTimeout(7000);
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'startViewTransition', { value: undefined });
+      for (const key of ['onpageswap', 'onpagereveal']) {
+        let owner = window;
+        while (owner && !Object.hasOwn(owner, key)) owner = Object.getPrototypeOf(owner);
+        if (owner) Reflect.deleteProperty(owner, key);
+      }
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        if (this.hasAttribute('data-case-preview')) window.fallbackAnimated = true;
+        return animate.apply(this, args);
+      };
+      const original = CanvasRenderingContext2D.prototype.clearRect;
+      window.draws = 0;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+        if (this.canvas.matches('.ridge-canvas')) window.draws++;
+        return original.apply(this, args);
+      };
+    });
+    await page.goto(url);
+    await page.locator('[data-theme-toggle]').click();
+    await page.locator('[data-ridge-control]').press('ArrowRight');
+    await page.waitForTimeout(1500);
+    const count = await page.evaluate(() => window.draws);
+    assert.ok(count > 0);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.draws), count);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})));
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true})));
+    await page.locator('[data-ridge-control]').press('ArrowLeft');
+    await page.waitForFunction(n => window.draws > n, count);
+    await page.goto(url + '/work');
+    await page.locator('.archive-list [href="/projects/openprep"]').click();
+    await page.waitForURL('**/projects/openprep');
+    await page.waitForFunction(() => window.fallbackAnimated);
+    await page.context().close();
+  }
+  {
+    const page = await browser.newPage();
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {value:{saveData:true}}));
+    await page.goto(url);
+    await page.waitForTimeout(750);
+    assert.ok(await page.locator('[data-ridge-control]').isHidden());
+    assert.ok(await page.locator('.ridge').isVisible());
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+      .some(e => /hero-ridge|pointer-motion|.mp4/.test(e.name))), false);
+    await page.context().close();
+  }
+  {
+    const page = await browser.newPage({ isMobile:true, hasTouch:true, viewport:{width:360,height:800} });
+    page.setDefaultTimeout(7000);
+    await page.goto(url);
+    await page.locator('[data-ridge-control]').tap();
+    await page.waitForSelector('[data-ridge-readout][data-visible]');
+    await page.locator('.play-reel').tap();
+    await page.waitForFunction(() => document.querySelector('#showreel-dialog video').currentTime > 0);
+    await page.locator('[data-reel-close]').tap();
+    await page.locator('[data-command-open]').tap();
+    await page.waitForSelector('#command-query:focus');
+    await page.keyboard.press('Escape');
     await page.context().close();
   }
 

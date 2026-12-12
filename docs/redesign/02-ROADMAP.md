@@ -69,15 +69,13 @@ Implemented in the [homepage guide](04-HOMEPAGE.md). The common sorted collectio
 
 ## Phase 4 · Cases and supporting pages
 
-Begin by confirming PromptDiet and ReGongches dates, ownership, fixture revision and attribution. Check COMSATSPrepHub NAT details, OpenPrep track totals, storefront credit and any proposed analytics or policy claims. Obtain approved media before introducing any additional project. Keep unverified ledger and benchmark claims unpublished. Preserve the six current slugs and case navigation.
+Implemented in [Content architecture and evidence](05-CONTENT-ARCHITECTURE.md). The six original project routes remain stable. The seventh, VAGAFund, is a public account of private demonstration software. The archive, About, Colophon, Lab, 404, share cards and case navigation use the same editorial system. See the evidence ledger for the distinction between recorded scale and reproduced results.
 
-Update `src/pages/projects/[slug].astro`, `src/components/Architecture.astro`, `ProjectEvidence.astro`, `ProjectPreview.astro`, `src/pages/about.astro`, `colophon.astro` and `404.astro`. Bring role, decision and artifact forward. Preserve H2 hashes, contents, progress, native details, next link, credits and evidence fallback. Align `src/pages/og/[card].png.ts`, metadata and `public/favicon.svg` with the new design. Check longest names for overflow. Keep the existing video by default. Compare source, footage, poster, description and dimensions before proposing edits to `showreel/src/theme.ts` or `ShowreelComposition.tsx`. Use a separate output path for an approved future render.
-
-**Exit** · Every page supports both themes, keyboard, no-JS reading, reduced effects and narrow screens. Verify cropped media and alt text. No autoplay or unsolicited video transfer. OG cards are distinct, legible and correctly sized. The 404 returns 404.
+**Maintenance** · Check the image pairs, H2 anchors, node disclosures, benchmark table, project order, metadata, résumé selection and mobile layouts whenever content changes. Revisit dates, CSP, analytics and original graphic design assets only with new evidence.
 
 ## Phase 5 · Motion and showreel
 
-Implemented in [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md). Includes the refined motion token scale, shared `createModal` controller fixing Command Palette style/layout cascades, batched pointer tracking, idle-loaded interactive Skardu contour canvas over the static relief SVG, scoped View Transitions + portrait continuity, CSS scroll-driven case progress and figure reveals, rebuilt 16-second Remotion showreel (`1440×810`), and accessible Theater Mode dialog player.
+Implemented in [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md). Includes the refined motion token scale, shared `createModal` controller fixing Command Palette style/layout cascades, batched pointer tracking, idle-loaded interactive Skardu contour canvas over the static relief SVG, scoped View Transitions + portrait continuity, CSS scroll-driven case progress and figure reveals, rebuilt 16-second Remotion showreel (`1440×810`), and accessible Theater Mode dialog player. The [six-scene review](phase-5/showreel.jpg) records the updated output. Preserve keyboard parity, cached-page behavior, idle suspension, explicit playback and the MP4 fallback. Recheck the 100 ms target under throttling after any modal change.
 
 ## Phase 6 · QA and handoff
 
