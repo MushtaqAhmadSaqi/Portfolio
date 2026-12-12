@@ -45,6 +45,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
       canvas: styles.getPropertyValue('--bg-canvas').trim() || '#101619',
     };
   };
+  control.hidden = false;
   readPalette();
 
   let cssWidth = 0;
@@ -110,10 +111,11 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   let waypointIndex = 1;
   let keyboardActive = false;
   let lastReadout = '';
+  let pendingPoint: {x: number; y: number} | undefined;
   let frame = 0;
   let lastTime = 0;
 
-  const setReadout = (visible: boolean) => {
+  const setReadout = (visible: boolean, x = probeX, t = probeT) => {
     if (!readout) return;
     if (!visible) {
       if (lastReadout !== '') {
@@ -123,9 +125,9 @@ export function initHeroRidge(stage: HTMLElement): () => void {
       }
       return;
     }
-    const slope = ridgeSlope(probeX, probeT);
+    const slope = ridgeSlope(x, t);
     const sign = slope >= 0 ? '+' : '';
-    const next = `slice ${probeT.toFixed(2)} · slope ${sign}${slope.toFixed(2)}`;
+    const next = `slice ${t.toFixed(2)} · slope ${sign}${slope.toFixed(2)}`;
     if (next !== lastReadout) {
       lastReadout = next;
       readout.textContent = next;
@@ -144,6 +146,13 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     if (dirtySize) resizeCanvas();
     if (!cssWidth || !cssHeight) return;
 
+    if (pendingPoint) {
+      const hit = toSvgCoords(pendingPoint.x, pendingPoint.y);
+      goalX = hit.x;
+      goalT = hit.t;
+      pendingPoint = undefined;
+    }
+
     const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
     lastTime = now;
 
@@ -160,7 +169,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     }
 
     const active =
-      energy > 0.01 ||
+      Math.abs(goalEnergy - energy) > 0.01 ||
       ripple > 0.002 ||
       Math.abs(goalX - probeX) > 0.25 ||
       Math.abs(goalT - probeT) > 0.003;
@@ -259,7 +268,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
       ctx.restore();
     }
 
-    setReadout(energy > 0.12 || keyboardActive);
+    setReadout(energy > 0.12 || keyboardActive, keyboardActive ? goalX : probeX, keyboardActive ? goalT : probeT);
     if (active) {
       frame = requestAnimationFrame(draw);
     } else {
@@ -284,9 +293,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     if (reduce.matches || forced.matches || hasOpenModal()) return;
     if (event.pointerType === 'touch' && event.buttons === 0) return;
     keyboardActive = false;
-    const coords = toSvgCoords(event.clientX, event.clientY);
-    goalX = coords.x;
-    goalT = coords.t;
+    pendingPoint = { x: event.clientX, y: event.clientY };
     goalEnergy = 1;
     schedule();
   };
@@ -294,6 +301,8 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   const onPointerDown = (event: PointerEvent) => {
     if (reduce.matches || forced.matches || hasOpenModal()) return;
     keyboardActive = false;
+    pendingPoint = undefined;
+    if (dirtySize) resizeCanvas();
     const coords = toSvgCoords(event.clientX, event.clientY);
     goalX = probeX = coords.x;
     goalT = probeT = coords.t;
@@ -309,12 +318,14 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   };
 
   const selectWaypoint = (index: number, announce = true) => {
+    pendingPoint = undefined;
     waypointIndex = (index + RIDGE_WAYPOINTS.length) % RIDGE_WAYPOINTS.length;
     const wp = RIDGE_WAYPOINTS[waypointIndex]!;
     keyboardActive = true;
     goalX = wp.x;
     goalT = wp.t;
     goalEnergy = 1;
+    setReadout(true, wp.x, wp.t);
     if (announce && status) {
       const slope = ridgeSlope(wp.x, wp.t);
       const sign = slope >= 0 ? '+' : '';
@@ -361,7 +372,8 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   };
 
   const onVisibilityOrPause = () => {
-    if (document.hidden || reduce.matches || forced.matches || hasOpenModal()) {
+    control.hidden = reduce.matches || forced.matches;
+    if (document.hidden || control.hidden || hasOpenModal()) {
       cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
@@ -370,7 +382,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         setReadout(false);
       }
-    }
+    } else if (energy || goalEnergy || ripple) schedule();
   };
 
   const onThemeChange = () => {
@@ -385,7 +397,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
           cancelAnimationFrame(frame);
           frame = 0;
           lastTime = 0;
-        }
+        } else if (energy || goalEnergy || ripple) schedule();
       })
     : null;
   viewObserver?.observe(stage);
@@ -393,6 +405,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   const resizeObserver = 'ResizeObserver' in window
     ? new ResizeObserver(() => {
         dirtySize = true;
+        if (energy || goalEnergy || ripple) schedule();
       })
     : null;
   resizeObserver?.observe(stage);
@@ -433,6 +446,8 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     systemLight.removeEventListener('change', onThemeChange);
   };
 
-  window.addEventListener('pagehide', destroy, { once: true });
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) destroy();
+  });
   return destroy;
 }

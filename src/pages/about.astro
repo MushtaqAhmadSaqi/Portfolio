@@ -19,7 +19,7 @@ import '../styles/editorial.css';
       <figure class="portrait">
         <picture data-shared-portrait>
           <source srcset="/media/mushtaq.avif" type="image/avif" />
-          <img src="/media/mushtaq.webp" width="800" height="800" alt="Portrait of Mushtaq Ahmad" decoding="async" />
+          <img src="/media/mushtaq.webp" width="800" height="800" alt="Portrait of Mushtaq Ahmad" fetchpriority="high" decoding="async" />
         </picture>
         <figcaption class="mono">{profile.name} <span aria-hidden="true">/</span> {profile.location}</figcaption>
       </figure>

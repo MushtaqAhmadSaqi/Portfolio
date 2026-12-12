@@ -83,10 +83,14 @@ The auditor flags likely timestamps and identifiers near the beginning. Moving a
 
 I ran the same Webpack and Jest log through both implementations. I counted lines and looked for the traceback and the missing-module error in the output.
 
-| Engine | Input lines | Output lines | Trace and error |
-| --- | ---: | ---: | --- |
-| Python deduplicator | 401 | 13 | Retained |
-| Browser fallback | 401 | 16 | Retained |
+<table class="benchmark">
+  <caption>Webpack and Jest fixture · line counts</caption>
+  <thead><tr><th scope="col">Engine</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Trace and error</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Python</th><td>401</td><td>13</td><td>Retained</td></tr>
+    <tr><th scope="row">Browser</th><td>401</td><td>16</td><td>Retained</td></tr>
+  </tbody>
+</table>
 
 The [fixture and generator](https://github.com/MushtaqAhmadSaqi/PromptDiet/tree/main/backend/fixtures) make this comparison repeatable. Both paths grouped the first run of identical messages. Their final lengths differ, so I would record the engine alongside every benchmark.
 
@@ -94,6 +98,6 @@ For token counts, Python uses tiktoken with a locally available encoding and fal
 
 ## Saving and explaining a run
 
-A shared storage interface handles templates and run statistics. SQLite works locally. A configured Supabase adapter provides another persistence option. The split diff answers the most important question for me, which lines disappeared?
+A shared storage interface handles templates and run statistics. SQLite works locally. A configured Supabase adapter provides another persistence option. I use the split diff to check which lines disappeared before saving a run.
 
 The frontend also has a Three.js token view with a canvas fallback. A separate Remotion composition walks through the project. My next test would compare the two compression paths on logs with repeated failures and check that every distinct failure survives.

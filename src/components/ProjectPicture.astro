@@ -10,5 +10,5 @@ const { name, alt, eager = false, sizes = '(max-width: 767px) 94vw, (max-width: 
 <picture>
   <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" />
   <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`}
-    sizes={sizes} width="1080" height="680" alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    sizes={sizes} width="1080" height="680" alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
 </picture>

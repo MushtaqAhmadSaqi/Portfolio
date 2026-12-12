@@ -1,6 +1,6 @@
 # 01 · Design direction and system
 
-**Phase 5 motion & showreel implemented · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md) · [Motion & showreel](06-MOTION-AND-SHOWREEL.md)
+**Phase 6 verified · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md) · [Motion & showreel](06-MOTION-AND-SHOWREEL.md) · [Final QA](07-FINAL-QA.md) · [Maintenance](08-MAINTENANCE-GUIDE.md)
 
 ## A portfolio of engineering decisions
 
@@ -133,7 +133,7 @@ Secondary work gets one decision each, such as seeking to a lecture note or comp
 
 - `src/scripts/motion-tokens.ts` defines `instant: 100`, `fast: 140`, `base: 200`, `slow: 280` and `scene: 420` ms. `src/lib/spring-css.ts` emits `--dur-*` and feature-gated sampled `press` (140 ms), `snappy` (200 ms) and `smooth` (280 ms) curves, paired with `--ease-out`, `--ease-in`, `--ease-in-out` and `--ease-editorial`. Entrances travel 4 px, stagger 35 ms, control lift 1 px. `HomeIntro` pairs the static `ridge-[theme].svg` with an idle-loaded `hero-ridge.ts` canvas probe/ripple that halts `rAF` at rest and honors reduced motion, forced colors and `saveData`. Keep the 16-second Showreel on demand via Theater Mode (`#showreel-dialog`). See [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md).
 - Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Normal text ≥4.5:1, large text and essential non-text ≥3:1. Aim for 44 × 44 CSS px interactive targets, visible 2 px offset focus, skip link, labels and status announcements. Test 320 px, 200% text and 400% zoom reflow, keyboard and screen reader, touch, forced colors, reduced motion/transparency, no JS and blocked storage. Preserve captions, alternatives and the reel description.
-- Keep paired 540/1080 AVIF and WebP with explicit dimensions, accurate sizes, descriptive alt and task-specific captions. Prefer legible crops. Load below-fold imagery lazily and prioritize only the real LCP candidate. Never recolor product UI to fit a theme. Reserve aspect ratios. Keep the 14 s video on demand. Regenerate OG from verified copy.
+- Keep paired 540/1080 AVIF and WebP with explicit dimensions, accurate sizes, descriptive alt and task-specific captions (`fetchpriority="high"` on eager case covers and About portrait). Prefer legible crops. Load below-fold imagery lazily and prioritize only the real LCP candidate. Never recolor product UI to fit a theme. Reserve aspect ratios. Keep the 16 s `1440×810` video on demand. Regenerate OG from verified copy, and align `public/favicon.svg` with Obsidian Glass (`#101619` + `#f6ae77`).
 
 | Proposed budget | How to evaluate |
 |---|---|

@@ -31,6 +31,8 @@
 .chapter .prose h2, .case-prose h2 { font-size: var(--type-section); }
 .prose :is(code, pre) { font-size: var(--type-small); overflow-wrap: anywhere; white-space: pre-wrap; }
 .prose pre { max-width: 100%; padding: var(--space-16); }
+.benchmark caption { text-align: left; margin-bottom: var(--space-8); color: var(--text-secondary); }
+.case-prose .benchmark tbody th { background: none; font-weight: 500; }
 .prose table {
   border-collapse: collapse;
   width: 100%;
@@ -169,6 +171,7 @@
   border-radius: var(--radius-flat);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
+.archive-list.short-list strong { font-size: var(--type-lead); }
 .archive-list strong { display: block; color: var(--text-primary); margin-block: var(--space-8); }
 .archive-list a:hover, .archive-list a:focus-visible { background-color: var(--state-hover); }
 .archive-list a:hover strong, .archive-list a:focus-visible strong { text-decoration: underline; color: var(--accent); }
@@ -186,7 +189,6 @@
   .archive-list a:is(:hover, :focus-visible) .archive-image img { transform: scale(1.022); }
   .archive-list a:is(:hover, :focus-visible) .archive-arrow { transform: translate(3px, -3px); }
 }
-.short-list strong { font-size: var(--type-lead); }
 .short-list a { font-size: var(--type-small); }
 
 /* About, Colophon and missing routes */

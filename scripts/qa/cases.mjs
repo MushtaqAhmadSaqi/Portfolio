@@ -46,6 +46,11 @@ try {
       if (path === '/work') {
         assert.deepEqual(await page.locator('.archive-list a').evaluateAll(links => links.map(a => a.pathname)), paths);
       }
+      if (slug === 'promptdiet') {
+        assert.deepEqual(await page.locator('.benchmark tbody tr').allTextContents(), [
+          'Python40113Retained', 'Browser40116Retained',
+        ]);
+      }
       const i = paths.indexOf(path);
       if (i === -1) continue;
       assert.equal(await page.locator('.previous-case').getAttribute('href'), paths.at(i - 1));

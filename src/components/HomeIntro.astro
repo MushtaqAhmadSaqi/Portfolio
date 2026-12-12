@@ -20,6 +20,7 @@ import { profile } from '../data/profile';
       <button
         type="button"
         class="ridge-control"
+        hidden
         data-ridge-control
         aria-label="Interactive Skardu contour relief. Press Enter to pulse or use Left and Right arrows to inspect ridge slices."
         aria-describedby="ridge-note"
@@ -50,10 +51,11 @@ import { profile } from '../data/profile';
     tick();
     const timer = window.setInterval(tick, 15000);
     document.addEventListener('visibilitychange', tick);
-    window.addEventListener('pagehide', () => {
+    window.addEventListener('pagehide', event => {
+      if (event.persisted) return;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
-    }, { once: true });
+    });
   }
 
   const playLink = document.querySelector<HTMLAnchorElement>('.play-reel');

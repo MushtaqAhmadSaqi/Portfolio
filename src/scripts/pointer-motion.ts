@@ -380,7 +380,8 @@ export function enablePointerMotion() {
   window.addEventListener('resize', markDirty, { passive: true });
   window.addEventListener('scroll', markDirty, { passive: true });
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
     cancelAnimationFrame(frame);
     frame = 0;
     viewObserver?.disconnect();
@@ -393,5 +394,5 @@ export function enablePointerMotion() {
     reduce.removeEventListener('change', reset);
     window.removeEventListener('resize', markDirty);
     window.removeEventListener('scroll', markDirty);
-  }, { once: true });
+  });
 }

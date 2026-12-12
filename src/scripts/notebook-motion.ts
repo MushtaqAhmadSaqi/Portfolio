@@ -114,7 +114,8 @@ export function initNotebookMotion() {
     }
   }
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
     document.removeEventListener('visibilitychange', visibility);
     document.removeEventListener('pointermove', loadPointer);
     glassObserver?.disconnect();
@@ -127,5 +128,5 @@ export function initNotebookMotion() {
       document.removeEventListener('visibilitychange', photoSchedule);
       reduce.removeEventListener('change', photoSchedule);
     }
-  }, { once: true });
+  });
 }

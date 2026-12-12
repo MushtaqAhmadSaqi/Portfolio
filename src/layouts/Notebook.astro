@@ -24,9 +24,10 @@ interface Props {
   card?: string;
   project?: boolean;
   noindex?: boolean;
+  projectMeta?: { stack: string[]; links: string[] };
 }
 
-const { title, description, path, card = 'home', project = false, noindex = false } = Astro.props;
+const { title, description, path, card = 'home', project = false, noindex = false, projectMeta } = Astro.props;
 const projects = await orderedProjects();
 const canonical = new URL(path, Astro.site);
 const origin = new URL('/', Astro.site).href;
@@ -45,14 +46,44 @@ const person = {
   address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' },
   sameAs: [profile.github, profile.linkedin],
 };
-const graph = project ? [person, {
-  '@type': 'CreativeWork',
-  name: title,
-  description,
-  url: canonical.href,
-  image,
-  creator: { '@id': person['@id'] },
-}] : [person];
+const graph: Record<string, unknown>[] = [person];
+if (path === '/') {
+  graph.push({
+    '@type': 'WebSite',
+    '@id': `${origin}#website`,
+    name: 'Mushtaq Ahmad · The Lab Notebook',
+    url: origin,
+    description,
+    author: { '@id': person['@id'] },
+  });
+} else if (path === '/about') {
+  graph.push({
+    '@type': 'ProfilePage',
+    url: canonical.href,
+    name: pageTitle,
+    description,
+    mainEntity: { '@id': person['@id'] },
+  });
+} else if (path === '/work') {
+  graph.push({
+    '@type': 'CollectionPage',
+    url: canonical.href,
+    name: pageTitle,
+    description,
+    author: { '@id': person['@id'] },
+  });
+} else if (project) {
+  graph.push({
+    '@type': 'CreativeWork',
+    name: title,
+    description,
+    url: canonical.href,
+    image,
+    creator: { '@id': person['@id'] },
+    ...(projectMeta?.stack.length ? { keywords: projectMeta.stack } : {}),
+    ...(projectMeta?.links.length ? { sameAs: projectMeta.links } : {}),
+  });
+}
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
@@ -190,10 +221,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       observer.observe(work);
       observer.observe(contact);
       window.addEventListener('hashchange', update);
-      window.addEventListener('pagehide', () => {
+      window.addEventListener('pagehide', event => {
+        if (event.persisted) return;
         observer.disconnect();
         window.removeEventListener('hashchange', update);
-      }, { once: true });
+      });
     }
   }
 </script>

@@ -6,7 +6,7 @@ The production implementation is in the workspace. The approved copy and routes 
 
 | Area | Source |
 |---|---|
-| Materials, theme variants, frosted fallbacks, elevation and grain | [materials.css](src/styles/materials.css) · [paper-grain.svg](public/media/paper-grain.svg) |
+| Materials, theme variants, frosted fallbacks and elevation | [materials.css](src/styles/materials.css) |
 | Durations, curves and Motion spring presets | [motion-tokens.ts](src/scripts/motion-tokens.ts) · [spring-css.ts](src/lib/spring-css.ts) · [motion.css](src/styles/motion.css) |
 | Pointer attraction, inertial preview movement and edge light | [pointer-motion.ts](src/scripts/pointer-motion.ts) · [ProjectPreview.astro](src/components/ProjectPreview.astro) |
 | Interactive hero relief, line masks, attention paths, section reveals, counters and photo depth | [HomeIntro.astro](src/components/HomeIntro.astro) · [hero-ridge.ts](src/scripts/hero-ridge.ts) · [ridge-math.ts](src/lib/ridge-math.ts) · [Attention.astro](src/components/Attention.astro) · [EvidenceCount.astro](src/components/EvidenceCount.astro) · [notebook-motion.ts](src/scripts/notebook-motion.ts) |
@@ -42,25 +42,27 @@ Home delivers **9.86 kB of initial JavaScript gzipped** (within the 10 kB budget
 | Magnetic spring, batched preview tilt and edge light | 4.53 kB | First qualifying fine-pointer movement |
 | Showreel Theater Mode controls and media error fallback | 1.45 kB | User click/Enter on Showreel launch |
 | Conditional WebMCP registration | 0.62 kB | When `navigator.modelContext` exists |
-| Materials, grain, generated CSS springs and keycaps | 0 kB | CSS, build-time spring sampling and an SVG tile |
+| Materials, generated CSS springs and keycaps | 0 kB | CSS and build-time spring sampling |
 
-### Historical Mobile Lighthouse budgets (pre-redesign Phase 1 baseline)
+### Production Lighthouse medians (Phase 6)
 
-*Historical figures recorded prior to Phases 2–5; fresh Phase 6 Lighthouse audit pending.*
+*Measured against local `astro preview` using `lighthouse@13.8.0` (median of 3 runs per route per form factor; Chrome `158.0.8127.37`, `--headless=new --disable-gpu`). Real-user field telemetry requires live deployment.*
 
-| Route | Performance ≥95 | Accessibility | Best Practices | SEO | LCP <1.8 s | CLS <0.05 |
-|---|---:|---:|---:|---:|---:|---:|
-| Home | Pass: 95 | 100 | 100 | 100 | Pass: 0.77 s | Pass: 0 |
-| OpenPrep | Pass: 98 | 100 | 100 | 100 | Pass: 1.21 s | Pass: 0 |
-| About | Pass: 100 | 100 | 100 | 100 | Pass: 0.84 s | Pass: 0 |
+| Route | Mobile Perf / A11y / BP / SEO | Mobile LCP | Desktop Perf / A11y / BP / SEO | Desktop LCP |
+|---|---|---|---|---|
+| `/` | 98 / 100 / 100 / 100 | 2.20 s | 100 / 100 / 100 / 100 | 0.52 s |
+| `/projects/promptdiet` | 99 / 100 / 100 / 100 | 1.89 s | 100 / 100 / 100 / 100 | 0.45 s |
+| `/projects/openprep` | 100 / 100 / 100 / 100 | 1.44 s | 100 / 100 / 100 / 100 | 0.33 s |
+| `/work` | 97 / 100 / 100 / 100 | 2.27 s | 100 / 100 / 100 / 100 | 0.26 s |
+| `/about` | 99 / 100 / 100 / 100 | 1.29 s | 100 / 100 / 100 / 100 | 0.33 s |
 
-### Command palette stress checks (Phase 5 before → after)
+### Command palette stress checks (Phase 6 regression)
 
-Playwright drove headless Chrome (`158.0.8127.37`, `--disable-gpu`) across 10 alternating first/warm samples per mode (`360×800` touch tap, `1440×900` click & `Ctrl+K`), simulated 4G, at `4×` CPU slowdown and `1×` standard CPU. See [06-MOTION-AND-SHOWREEL.md](docs/redesign/06-MOTION-AND-SHOWREEL.md) for the full table and methodology.
+Playwright drove headless Chrome (`158.0.8127.37`, `--disable-gpu`) across 10 alternating first/warm samples per mode (`360×800` touch tap, `1440×900` click & `Ctrl+K`), simulated 4G, at `4×` CPU slowdown and `1×` standard CPU. See [07-FINAL-QA.md](docs/redesign/07-FINAL-QA.md) for the full Phase 1 → Phase 6 table.
 
 - **Pre-Phase 5 baseline (4× CPU, top):** Open p75 was **264 ms** (tap), **336 ms** (click), **272 ms** (Ctrl+K); close p75 was **152 / 200 / 168 ms**.
-- **Phase 5 after (4× CPU, top):** Open p75 dropped to **136 ms** (tap, warm median 80 ms), **120 ms** (click, warm median 64 ms), and **88 ms** (Ctrl+K, warm median 64 ms); close p75 dropped to **64 / 64 / 72 ms**.
-- **Phase 5 after (1× CPU, top):** Open p75 was **32 ms** across all three inputs (`60.0 FPS` tap cadence, `16.8 ms` p95 frame interval, `17 ms` worst gap); close p75 was **16 / 40 / 40 ms**.
+- **Phase 6 verified (4× CPU, top):** Open p75 dropped to **80 ms** (tap, warm median 56 ms), **72 ms** (click, warm median 40 ms), and **48 ms** (Ctrl+K, warm median 40 ms); close p75 dropped to **32 / 48 / 48 ms**.
+- **Phase 6 verified (1× CPU, top):** Open p75 was **32 ms** (tap, **60.0 FPS** / `17 ms` worst gap), **24 ms** (click), **40 ms** (`Ctrl+K`); close p75 was **16 / 40 / 32 ms**.
 
 ## 6. Self-check
 
@@ -70,4 +72,4 @@ Playwright drove headless Chrome (`158.0.8127.37`, `--disable-gpu`) across 10 al
 | Content and navigation survive without JavaScript | The static pages, native project links, `<noscript>` showreel player and disclosures stay usable. The hero and counts render at their final states. |
 | Reduced motion and reduced transparency | Checked in Chromium: zero active Web Animations, hidden interactive ridge canvas/controls, opaque modal scrims and no backdrop blur. |
 | Both themes are readable over glass | Worst-case Paper contrast is 4.96:1 for secondary text and 5.10:1 for accent text. Ink gives 5.40:1 and 5.70:1 respectively. Control outlines exceed 3:1. The colophon calculates these values from the theme tokens. |
-| Cheap-phone & cross-browser motion | 4× CPU processing latency dropped 72–75% (`Ctrl+K` passes <100 ms; 1× CPU passes 32 ms / 60 FPS tap). Software rendering tap/click and physical Android/Safari/Firefox checks remain for Phase 6. |
+| Cheap-phone & cross-browser motion | Phase 6 verified `4×` CPU top open p75 at 80 / 72 / 48 ms (<100 ms target) and Chrome `158` / Edge `159` / WebKit `27.2` compatibility; physical mobile hardware, real Safari, Firefox, and screen readers remain post-deploy checks. |

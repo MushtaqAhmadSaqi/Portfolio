@@ -18,7 +18,7 @@ npm run preview
 
 - Case studies and their diagrams live in `src/content/projects/`. Frontmatter is validated by `src/content.config.ts`. Edit the MDX body for narrative changes.
 - Identity, contact links, availability, Lab notes and timeline are in `src/data/profile.ts`.
-- Screenshots use paired AVIF and WebP files in `public/media/`. The project previews use a 1080 × 680 canvas. About carries the portrait and 14-second showreel.
+- Screenshots use paired AVIF and WebP files in `public/media/`. The project previews use a 1080 × 680 canvas. Home and About share the on-demand 16-second showreel (`1440×810`).
 - Drop a text-accessible résumé at `public/resume.pdf` and rebuild. Until then, the portfolio links to the existing résumé as an optimized image.
 - The design tokens and contrast ratios are documented at `/colophon`.
 
@@ -37,4 +37,6 @@ npm --prefix showreel install
 npm run render:showreel
 ```
 
-[Audit, design decisions, migration, and QA](PORTFOLIO-REBUILD.md)
+- [Audit, design decisions, migration, and QA](PORTFOLIO-REBUILD.md)
+- [Final QA report (Phase 6)](docs/redesign/07-FINAL-QA.md)
+- [Maintenance guide](docs/redesign/08-MAINTENANCE-GUIDE.md)

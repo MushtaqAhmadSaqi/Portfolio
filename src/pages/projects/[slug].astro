@@ -24,7 +24,7 @@ const { Content, headings } = await render(project);
 const sections = headings.filter(heading => heading.depth === 2);
 const links = [...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])];
 ---
-<Notebook title={data.title} description={data.outcome} path={`/projects/${project.id}`} card={project.id} project>
+<Notebook title={data.title} description={data.outcome} path={`/projects/${project.id}`} card={project.id} project projectMeta={{ stack: data.stack, links: data.links.map(l => l.url) }}>
   <div class="case-progress-bar" aria-hidden="true"></div>
   <article class="shell case-study" data-case={project.id}>
     <nav class="case-breadcrumb" aria-label="Project navigation">
@@ -116,15 +116,26 @@ const links = [...data.links, ...(data.demo ? [{ label: 'View demo', url: data.d
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const invalidate = () => { needsMeasure = true; schedule(); };
+    let resizeObserver: ResizeObserver | undefined;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
       progress.hidden = false;
       window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('resize', invalidate, { passive: true });
-      if ('ResizeObserver' in window) new ResizeObserver(invalidate).observe(article);
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(invalidate);
+        resizeObserver.observe(article);
+      }
       schedule();
     }, { rootMargin: '240px 0px' });
     observer.observe(article);
+    window.addEventListener('pagehide', () => {
+      observer.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', invalidate);
+      if (frame) cancelAnimationFrame(frame);
+    }, { once: true });
   }
 </script>

@@ -201,7 +201,7 @@ const MediaFrame: React.FC<{
       <div
         style={{
           fontFamily: T.fonts.mono,
-          fontSize: 18,
+          fontSize: 21,
           color: T.colors.secondary,
           letterSpacing: '0.02em',
         }}
@@ -284,7 +284,7 @@ const SceneIdentity: React.FC = () => {
             style={{
               margin: '20px 0 0',
               fontFamily: T.fonts.mono,
-              fontSize: 19,
+              fontSize: 22,
               color: T.colors.secondary,
               whiteSpace: 'nowrap',
               opacity: subIn,
@@ -308,7 +308,6 @@ const SceneProject: React.FC<{
   title: string;
   summary: string;
   meta: string;
-  tags: readonly string[];
   primaryImage: string;
   secondaryImage?: string;
   caption: string;
@@ -320,7 +319,6 @@ const SceneProject: React.FC<{
   title,
   summary,
   meta,
-  tags,
   primaryImage,
   secondaryImage,
   caption,
@@ -344,7 +342,7 @@ const SceneProject: React.FC<{
             style={{
               margin: 0,
               fontFamily: T.fonts.mono,
-              fontSize: 19,
+              fontSize: 22,
               letterSpacing: '0.07em',
               textTransform: 'uppercase',
               color: T.colors.accent,
@@ -356,7 +354,7 @@ const SceneProject: React.FC<{
             style={{
               margin: '14px 0 18px',
               fontFamily: T.fonts.body,
-              fontSize: 64,
+              fontSize: 74,
               fontWeight: 600,
               lineHeight: 1.08,
               letterSpacing: '-0.025em',
@@ -369,7 +367,7 @@ const SceneProject: React.FC<{
             style={{
               margin: 0,
               fontFamily: T.fonts.body,
-              fontSize: 27,
+              fontSize: 38,
               lineHeight: 1.48,
               color: T.colors.secondary,
               maxWidth: '34ch',
@@ -422,7 +420,7 @@ const SceneProject: React.FC<{
                     {step}
                   </span>
                   {idx < pipeline.length - 1 && (
-                    <span style={{ fontFamily: T.fonts.mono, fontSize: 18, color: T.colors.controlLine }}>→</span>
+                    <span style={{ fontFamily: T.fonts.mono, fontSize: 21, color: T.colors.controlLine }}>→</span>
                   )}
                 </React.Fragment>
               ))}
@@ -433,31 +431,13 @@ const SceneProject: React.FC<{
             style={{
               margin: '24px 0 0',
               fontFamily: T.fonts.mono,
-              fontSize: 18,
+              fontSize: 21,
               color: T.colors.focus,
             }}
           >
             {meta}
           </p>
 
-          <div style={{ marginTop: 18, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {tags.map(tag => (
-              <span
-                key={tag}
-                style={{
-                  fontFamily: T.fonts.mono,
-                  fontSize: 16,
-                  padding: '6px 12px',
-                  borderRadius: 5,
-                  backgroundColor: T.colors.surface1,
-                  border: `1px solid ${T.colors.rule}`,
-                  color: T.colors.secondary,
-                }}
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
         </div>
 
         <MediaFrame
@@ -538,7 +518,7 @@ const SceneClosing: React.FC = () => {
           style={{
             margin: '32px 0 0',
             fontFamily: T.fonts.mono,
-            fontSize: 22,
+            fontSize: 29,
             color: T.colors.focus,
           }}
         >
@@ -573,12 +553,11 @@ export const ShowreelComposition: React.FC = () => {
           duration={90}
           eyebrow="01 / Applied AI · Developer tools"
           title="PromptDiet"
-          summary="Cut LLM prompt and build-log size without losing the failure trace, while flagging volatile prefixes that break KV-cache reuse."
-          highlightMetric={{ from: '401', to: '13', note: 'lines · Webpack + Jest fixture' }}
-          meta="Python deduplicator + local browser fallback"
-          tags={['React', 'Vite', 'FastAPI', 'Python', 'SQLite', 'Supabase']}
+          summary="Collapse repeated logs. Keep the traceback."
+          highlightMetric={{ from: '401', to: '13', note: 'lines · Python fixture' }}
+          meta="Webpack + Jest build log"
           primaryImage="media/promptdiet.webp"
-          caption="Split editor showing repeated Webpack log beside shorter diff and retained traceback"
+          caption="Browser fallback · 401 lines to 16"
         />
       </Sequence>
       <Sequence from={150} durationInFrames={90}>
@@ -586,12 +565,11 @@ export const ShowreelComposition: React.FC = () => {
           duration={90}
           eyebrow="02 / Education · Web"
           title="OpenPrep"
-          summary="Free entry-test preparation for Pakistani students with 12,100+ MCQs, timed mocks, and device-first attempt recovery."
+          summary="Resume a timed mock from answers saved on your device."
           meta="Co-founded with Mehdi Ali Qoli · openprep.com.pk"
-          tags={['React', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Vercel']}
           primaryImage="media/openprep.webp"
           secondaryImage="media/openprep-subjects.webp"
-          caption="Track selection (IBA Karachi & MDCAT) into subject-scoped timed practice"
+          caption="IBA Karachi and MDCAT · subject practice"
         />
       </Sequence>
       <Sequence from={228} durationInFrames={90}>
@@ -599,13 +577,12 @@ export const ShowreelComposition: React.FC = () => {
           duration={90}
           eyebrow="03 / Education · Applied AI"
           title="COMSATSPrepHub"
-          summary="Course past papers, GPA/CGPA and NAT aggregate calculators, and AI-generated practice quizzes validated before display."
+          summary="Check each generated quiz before students see it."
           pipeline={['Quiz setup', 'Auth & quota', 'Gemini JSON', 'Validation']}
           meta="comsatsprephub.vercel.app"
-          tags={['React', 'Gemini API', 'Supabase Auth', 'Tailwind CSS', 'Vercel']}
           primaryImage="media/comsatsprephub.webp"
           secondaryImage="media/comsats-nat.webp"
-          caption="Topic-scoped quiz generator and weighted NAT aggregate calculator"
+          caption="Quiz builder and NAT calculator"
         />
       </Sequence>
       <Sequence from={306} durationInFrames={90}>
@@ -613,12 +590,11 @@ export const ShowreelComposition: React.FC = () => {
           duration={90}
           eyebrow="04 / Commerce · Regional craft"
           title="ReGongches"
-          summary="Custom WordPress and WooCommerce storefront connecting artisans from Gilgit-Baltistan with regional craft buyers."
+          summary="Explore crafts from Gilgit-Baltistan by region and material."
           meta="regongches.store · Custom theme frontend"
-          tags={['WordPress', 'WooCommerce', 'HTML', 'CSS', 'JavaScript']}
           primaryImage="media/regongches.webp"
           secondaryImage="media/regongches-shop.webp"
-          caption="Editorial opening paired with region, craft, and material catalogue filters"
+          caption="WooCommerce · storefront and catalogue"
         />
       </Sequence>
       <Sequence from={384} durationInFrames={96}>
@@ -644,7 +620,7 @@ export const ShowreelComposition: React.FC = () => {
             justifyContent: 'space-between',
             alignItems: 'center',
             fontFamily: T.fonts.mono,
-            fontSize: 18,
+            fontSize: 21,
             color: T.colors.secondary,
           }}
         >
@@ -666,7 +642,8 @@ export const ShowreelComposition: React.FC = () => {
         >
           <div
             style={{
-              width: `${progress}%`,
+              transform: 'scaleX(' + progress / 100 + ')',
+              transformOrigin: 'left',
               height: '100%',
               backgroundColor: T.colors.accent,
             }}
