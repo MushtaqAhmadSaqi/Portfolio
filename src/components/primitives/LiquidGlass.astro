@@ -9,11 +9,11 @@ export interface Props {
 const { variant, href, class: className, ...rest } = Astro.props;
 ---
 {variant === 'lens' ? (
-  <div class:list={['mat-liquid-lens', className]} data-liquid-lens aria-hidden="true" {...rest}></div>
+  <div class:list={['inspection-lens', className]} data-liquid-lens aria-hidden="true" {...rest}></div>
 ) : href ? (
   <a
     href={href}
-    class:list={['button', 'mat-liquid-cta', className]}
+    class:list={['button', 'interactive-glass', className]}
     data-magnetic
     data-spotlight="liquid"
     {...rest}
@@ -23,7 +23,7 @@ const { variant, href, class: className, ...rest } = Astro.props;
 ) : (
   <button
     type="button"
-    class:list={['button', 'mat-liquid-cta', className]}
+    class:list={['button', 'interactive-glass', className]}
     data-magnetic
     data-spotlight="liquid"
     {...rest}

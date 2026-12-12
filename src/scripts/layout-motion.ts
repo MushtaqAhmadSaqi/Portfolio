@@ -21,37 +21,6 @@ function animate(item: HTMLElement, frames: Keyframe[], duration: number = durat
   });
 }
 
-export function flipRows(items: HTMLElement[], list: HTMLElement, mutate: () => void) {
-  if (reduce.matches || document.hidden) {
-    mutate();
-    return;
-  }
-  const viewport = list.getBoundingClientRect();
-  const footer = list.parentElement?.querySelector<HTMLElement>('.command-help');
-  const footerStart = footer?.getBoundingClientRect().top;
-  const before = measureTop(items);
-  const lastHeight = viewport.height;
-  mutate();
-  const nextHeight = list.getBoundingClientRect().height;
-  const after = measureTop(items);
-  const footerEnd = footer?.getBoundingClientRect().top;
-  for (const [item, end] of after) {
-    if (end > viewport.top + Math.max(lastHeight, nextHeight) + 46) continue;
-    const start = before.get(item);
-    const y = start === undefined ? 6 : Math.max(-48, Math.min(48, start - end));
-    if (Math.abs(y) < 2) continue;
-    animate(item, [{ transform: `translateY(${y}px)`, opacity: start === undefined ? .65 : 1 },
-      { transform: 'none', opacity: 1 }]);
-  }
-  if (nextHeight > lastHeight + 4) {
-    animate(list, [{ clipPath: `inset(0 0 ${nextHeight - lastHeight}px 0)` }, { clipPath: 'inset(0)' }]);
-  }
-  if (footer && footerStart !== undefined && footerEnd !== undefined && Math.abs(footerStart - footerEnd) > 4) {
-    const offset = Math.max(-48, Math.min(48, footerStart - footerEnd));
-    animate(footer, [{ transform: `translateY(${offset}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }]);
-  }
-}
-
 export function initDisclosureMotion() {
   const groups = document.querySelectorAll<HTMLElement>('[data-disclosure-group]');
   for (const group of groups) {

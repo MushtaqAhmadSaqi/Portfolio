@@ -46,12 +46,12 @@ export function enablePointerMotion() {
   const attentionFigure = document.querySelector<HTMLElement>('[data-attention]');
   const attentionGrid = attentionFigure?.querySelector<HTMLElement>('.attention-grid') ?? null;
   const lensEl = attentionFigure?.querySelector<HTMLElement>('[data-liquid-lens]') ?? null;
-  const captionLabel = attentionFigure?.querySelector<HTMLElement>('[data-attention-label]') ?? null;
-  const captionWeight = attentionFigure?.querySelector<HTMLElement>('[data-attention-weight]') ?? null;
+  const picker = attentionFigure?.querySelector<HTMLSelectElement>('[data-pick-token]');
+  const inspect = (index: number) => attentionFigure?.dispatchEvent(new CustomEvent('inspect-token', { detail: index }));
+  let savedIndex = 0;
   const tokenNodes = Array.from(attentionFigure?.querySelectorAll<SVGGElement>('[data-token-x]') ?? []).map(node => ({
     x: Number(node.dataset.tokenX ?? 0),
     label: node.dataset.tokenLabel ?? '',
-    weight: node.dataset.tokenWeight ?? '0.82',
   })).filter(t => t.label);
 
   if (!targets.length && !lensEl) return;
@@ -81,9 +81,9 @@ export function enablePointerMotion() {
               lensActive = false;
               delete lensEl.dataset.active;
               lensEl.removeAttribute('data-motion-moving');
-              delete attentionFigure?.dataset.activeToken;
-              if (captionLabel) captionLabel.textContent = 'tools → learn';
-              if (captionWeight) captionWeight.textContent = '0.82';
+
+              inspect(savedIndex);
+              lastToken = '';
             }
             continue;
           }
@@ -230,6 +230,7 @@ export function enablePointerMotion() {
         if (insideLens !== lensActive) {
           lensActive = insideLens;
           if (insideLens) {
+            savedIndex = picker?.selectedIndex ?? 0;
             lensEl.dataset.active = 'true';
             lensScale = 1;
             const half = (lensEl.offsetWidth || 104) / 2;
@@ -246,10 +247,8 @@ export function enablePointerMotion() {
             lensEl.removeAttribute('data-motion-moving');
             lensScale = 0.86;
             if (lastToken) {
+              inspect(savedIndex);
               lastToken = '';
-              delete attentionFigure.dataset.activeToken;
-              if (captionLabel) captionLabel.textContent = 'tools → learn';
-              if (captionWeight) captionWeight.textContent = '0.82';
             }
           }
         }
@@ -282,9 +281,7 @@ export function enablePointerMotion() {
               }
               if (nearest.label !== lastToken) {
                 lastToken = nearest.label;
-                attentionFigure.dataset.activeToken = nearest.label;
-                if (captionLabel) captionLabel.textContent = nearest.label === 'learn' ? 'learn (target)' : `${nearest.label} → learn`;
-                if (captionWeight) captionWeight.textContent = nearest.weight;
+                inspect(tokenNodes.indexOf(nearest));
               }
             }
           }
@@ -302,6 +299,13 @@ export function enablePointerMotion() {
 
   const reset = () => {
     pointer = previous = undefined;
+    if (lensActive && lensEl) {
+      lensActive = false;
+      delete lensEl.dataset.active;
+      lensEl.removeAttribute('data-motion-moving');
+      inspect(savedIndex);
+      lastToken = '';
+    }
     for (const target of targets) target.dirty = true;
     lensDirty = true;
     if (reduce.matches || !fine.matches || document.hidden) {
@@ -326,18 +330,14 @@ export function enablePointerMotion() {
         lensEl.removeAttribute('data-motion-moving');
         lensEl.style.removeProperty('transform');
       }
-      if (attentionFigure && lastToken) {
-        lastToken = '';
-        delete attentionFigure.dataset.activeToken;
-        if (captionLabel) captionLabel.textContent = 'tools → learn';
-        if (captionWeight) captionWeight.textContent = '0.82';
-      }
       return;
     }
     schedule();
   };
 
+  const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
   document.addEventListener('pointermove', event => {
+    if (dialog?.open) return;
     if (!fine.matches || reduce.matches || event.pointerType === 'touch') return;
     pointer = { x: event.clientX, y: event.clientY };
     newPoint = true;
@@ -345,6 +345,7 @@ export function enablePointerMotion() {
   }, { passive: true });
   document.addEventListener('pointerout', event => { if (!event.relatedTarget) reset(); });
   document.addEventListener('toggle', () => {
+    if (dialog?.open) { reset(); return; }
     for (const t of targets) t.dirty = true;
     lensDirty = true;
     if (pointer) schedule();

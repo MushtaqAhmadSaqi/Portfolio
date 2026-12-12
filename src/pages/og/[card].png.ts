@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import satori from 'satori';
 import sharp from 'sharp';
+import { ink } from '../../lib/themes';
 import { profile } from '../../data/profile';
 
 interface Card { title: string; label: string; note: string }
@@ -36,11 +37,10 @@ const make = (type: 'div' | 'span', style: Record<string, string | number>, chil
 export const GET: APIRoute<{ card: Card }> = async ({ props }) => {
   const { card } = props;
   const [serif, mono] = await fonts;
-  const text = '#161513';
-  const paper = '#f4f1ea';
-  const accent = '#a83121';
-  const rule = '#d9d4c8';
-  const detail = { fontFamily: 'Mono', fontSize: 21, color: '#6b675f' };
+  const text = ink['text-primary'];
+  const paper = ink['bg-canvas'];
+  const { accent, rule } = ink;
+  const detail = { fontFamily: 'Mono', fontSize: 21, color: ink['text-secondary'] };
   const block = make('div', {
     display: 'flex', height: '100%', width: '100%', flexDirection: 'column', justifyContent: 'space-between',
     padding: 67, backgroundColor: paper, color: text,

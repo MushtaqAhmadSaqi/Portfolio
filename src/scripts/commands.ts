@@ -1,10 +1,9 @@
 import { inkSpread } from './continuity';
-import { flipRows } from './layout-motion';
 
 const root = document.documentElement;
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
 const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-const currentTheme = () => root.dataset.theme ?? (systemTheme.matches ? 'ink' : 'paper');
+const currentTheme = () => root.dataset.theme ?? (systemTheme.matches ? 'paper' : 'ink');
 let pendingTheme: string | undefined;
 let themeRevision = 0;
 
@@ -15,11 +14,14 @@ function updateThemeControl() {
     themeButton.title = ink ? 'Switch to Paper theme' : 'Switch to Ink theme';
     themeButton.setAttribute('data-state', ink ? 'on' : 'off');
   }
-  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
-    if (root.dataset.theme) {
-      meta.content = ink ? '#0f0f0d' : '#f4f1ea';
-    }
-  });
+  if (root.dataset.theme) {
+    const color = ink
+      ? document.querySelector<HTMLMetaElement>('meta[data-ink]')?.dataset.ink
+      : document.querySelector<HTMLMetaElement>('meta[data-paper]')?.dataset.paper;
+    if (color) document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+      meta.content = color;
+    });
+  }
 }
 
 function toggleTheme() {
@@ -33,6 +35,7 @@ function toggleTheme() {
     try { localStorage.setItem('notebook-theme', theme); } catch { /* Session preference still applies. */ }
     updateThemeControl();
   });
+  return theme;
 }
 let toastTimer: number | undefined;
 let copyTimer: number | undefined;
@@ -97,7 +100,11 @@ export function initCommands() {
   let active = 0;
   let marked = options[0];
   let previousFocus: HTMLElement | null = null;
-  let glassFrame = 0;
+  const shortcut = trigger.querySelector('[data-shortcut]');
+  if (shortcut && /Mac|iPhone|iPad/.test(navigator.userAgent)) {
+    shortcut.textContent = '⌘ K';
+    trigger.setAttribute('aria-label', '⌘ K Open command palette');
+  }
 
   // Maintain links from the previous single-page portfolio.
   const handleLegacyHash = () => {
@@ -136,19 +143,15 @@ export function initCommands() {
     const query = input.value.trim().toLowerCase();
     const next = searchable.filter(item => item.text.includes(query)).map(item => item.option);
     if (next.length === visible.length && next.every((option, index) => option === visible[index])) return;
-    const sync = () => {
-      for (const option of options) {
-        const hidden = !next.includes(option);
-        if (option.hidden !== hidden) option.hidden = hidden;
-      }
-      visible = next;
-      empty.hidden = visible.length > 0;
-      input.setAttribute('aria-expanded', String(dialog.open && visible.length > 0));
-      mark(visible.length ? 0 : -1);
-      if (list) list.scrollTop = 0;
-    };
-    if (dialog.open && list) flipRows(options, list, sync);
-    else sync();
+    for (const option of options) {
+      const hidden = !next.includes(option);
+      if (option.hidden !== hidden) option.hidden = hidden;
+    }
+    visible = next;
+    empty.hidden = visible.length > 0;
+    input.setAttribute('aria-expanded', String(dialog.open && visible.length > 0));
+    mark(visible.length ? 0 : -1);
+    if (list && dialog.open) list.scrollTop = 0;
   };
 
   const showSearch = () => {
@@ -164,12 +167,6 @@ export function initCommands() {
       ? document.activeElement : trigger;
     input.setAttribute('aria-expanded', String(visible.length > 0));
     dialog.showModal();
-    cancelAnimationFrame(glassFrame);
-    glassFrame = requestAnimationFrame(() => {
-      glassFrame = requestAnimationFrame(() => {
-        if (dialog.open) dialog.setAttribute('data-glass-ready', '');
-      });
-    });
   };
 
   const navigate = (href: string) => {
@@ -207,8 +204,7 @@ export function initCommands() {
   dialog.querySelector('[data-command-close]')?.addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-terminal-back]')?.addEventListener('click', showSearch);
   dialog.addEventListener('close', () => {
-    cancelAnimationFrame(glassFrame);
-    dialog.removeAttribute('data-glass-ready');
+    if (dialog.open) return;
     if (input.value || !terminal.hidden) {
       input.value = '';
       terminal.hidden = true;
@@ -217,7 +213,7 @@ export function initCommands() {
     }
     mark(0);
     input.setAttribute('aria-expanded', 'false');
-    previousFocus?.focus();
+    if (previousFocus && document.activeElement !== previousFocus) previousFocus.focus({ preventScroll: true });
     previousFocus = null;
   });
   dialog.addEventListener('keydown', event => {
@@ -242,7 +238,7 @@ export function initCommands() {
   });
   input.addEventListener('input', filter);
   input.addEventListener('keydown', event => {
-    if (!visible.length) return;
+    if (event.isComposing || !visible.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
@@ -281,7 +277,7 @@ export function initCommands() {
         break;
       }
       case 'contact': reply = email; break;
-      case 'theme': toggleTheme(); reply = `Theme: ${currentTheme()}`; break;
+      case 'theme': reply = `Theme: ${toggleTheme()}`; break;
       case 'help': reply = 'whoami · ls · cat <slug> · contact · theme · clear · help'; break;
       default: reply = 'Unknown command. Try help.';
     }

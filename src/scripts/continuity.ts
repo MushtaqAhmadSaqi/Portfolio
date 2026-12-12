@@ -53,7 +53,10 @@ export function initProjectContinuity() {
   const native = 'onpageswap' in window && 'onpagereveal' in window;
   const slugOf = (url?: string) => url ? /^\/projects\/([a-z0-9-]+)\/?$/.exec(new URL(url, location.href).pathname)?.[1] : undefined;
   const forget = (photo: HTMLElement, change?: ViewTransition) => {
-    if (change) void change.finished.catch(() => {}).finally(() => photo.style.removeProperty('view-transition-name'));
+    if (!change) return;
+    // A quick second navigation may cancel the incoming transition before it is ready.
+    void change.ready.catch(() => {});
+    void change.finished.catch(() => {}).finally(() => photo.style.removeProperty('view-transition-name'));
   };
 
   if (native) {

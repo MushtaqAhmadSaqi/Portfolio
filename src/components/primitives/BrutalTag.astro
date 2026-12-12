@@ -11,10 +11,10 @@ const { variant, as = 'span', interactive = false, class: className, ...rest } =
 const Tag = as;
 const variantClass =
   variant === 'card'
-    ? 'mat-brutal-card'
+    ? 'note-item'
     : variant === 'index'
-      ? 'mat-brutal-index'
-      : 'mat-brutal-tag';
+      ? 'figure-index'
+      : 'tech-tag';
 ---
 <Tag
   class:list={[variantClass, className]}

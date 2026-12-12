@@ -3,4 +3,4 @@ interface Props { text: string; metric: string }
 const { text, metric } = Astro.props;
 const index = text.indexOf(metric);
 ---
-{index < 0 ? text : <>{text.slice(0, index)}<span class="notebook-count"><span class="sr-only">{metric}</span><span aria-hidden="true" data-count-size>{metric}</span><span aria-hidden="true" data-count-value>{metric}</span></span>{text.slice(index + metric.length)}</>}
+{index < 0 ? text : <>{text.slice(0, index)}<span class="notebook-count mono"><span class="sr-only">{metric}</span><span aria-hidden="true" data-count-size>{metric}</span><span aria-hidden="true" data-count-value>{metric}</span></span>{text.slice(index + metric.length)}</>}

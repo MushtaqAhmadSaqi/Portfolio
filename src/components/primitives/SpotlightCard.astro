@@ -9,7 +9,7 @@ export interface Props {
 const { as = 'figure', edgeLight = true, class: className, ...rest } = Astro.props;
 const Tag = as;
 ---
-<Tag class:list={[className]} data-spotlight="preview" {...rest}>
+<Tag class:list={["preview-frame", className]} data-spotlight="preview" {...rest}>
   <slot />
   {edgeLight && <span class="preview-edge" aria-hidden="true"><span class="edge-light"></span></span>}
 </Tag>

@@ -17,7 +17,7 @@
 
 .button, .icon-button {
   -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
-  transition: transform var(--dur-fast) var(--spring-press), opacity var(--dur-instant) var(--ease-out);
+  transition: transform var(--dur-fast) var(--spring-press), background-color var(--dur-fast) var(--ease-out), color var(--dur-instant) var(--ease-out);
 }
 .button, .magnetic-face, .icon-button { transform-origin: center; }
 .magnetic-face {
@@ -113,7 +113,9 @@
   }
 }
 
-.notebook-count {
+.notebook-count.mono {
+  font-size: .95em;
+  line-height: inherit;
   position: relative;
   display: inline-grid;
   font-variant-numeric: tabular-nums;
@@ -121,11 +123,10 @@
 .notebook-count > span { grid-area: 1 / 1; }
 .notebook-count [data-count-size] { visibility: hidden; }
 
-@keyframes notebook-line { from { transform: translateY(96%); } }
+@keyframes notebook-line { from { transform: translateY(var(--motion-reveal)); opacity: .85; } }
 @keyframes notebook-heading { from { opacity: .84; transform: translateY(var(--motion-reveal)); } }
-@keyframes notebook-toast { from { opacity: 0; transform: translateY(10px); } }
-@keyframes notebook-palette { from { opacity: .72; transform: scale(0.96); } }
-@keyframes notebook-photo { from { transform: translateY(-5px) scale(1.035); } to { transform: translateY(5px) scale(1.035); } }
+@keyframes notebook-toast { from { opacity: 0; transform: translateY(4px); } }
+@keyframes notebook-photo { from { transform: translateY(-3px) scale(1.035); } to { transform: translateY(3px) scale(1.035); } }
 @keyframes notebook-read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes notebook-spin { to { transform: rotate(360deg); } }
 
@@ -144,7 +145,6 @@
     animation: notebook-heading var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms) both;
   }
   .toast[data-visible] { animation: notebook-toast var(--dur-base) var(--spring-snappy) both; }
-  .command[open] .command-pane { animation: notebook-palette var(--dur-base) var(--spring-snappy) both; }
   .button[aria-busy='true'] .button-spinner { animation: notebook-spin 650ms linear infinite; }
 }
 
@@ -231,8 +231,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  .mat-liquid-lens { display: none !important; }
+  .inspection-lens { display: none !important; }
   .command[open] .command-pane, .toast[data-visible], [data-reveal-state='enter'], [data-reveal-state='scroll'] { animation: none; }
   .attention-highlight, .project-preview, .magnetic-face, .case-nav a::before, .ink-link::after, .entry-action::after { transition: none; }
   [data-spotlight='preview'][data-kinetic], .magnetic-face[data-kinetic] { transform: none !important; }

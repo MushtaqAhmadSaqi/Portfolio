@@ -1,535 +1,206 @@
-/* ==========================================================================
-   TACTILE MONOGRAPH — 6-MATERIAL SYSTEM RECIPES (src/styles/materials.css)
-   ========================================================================== */
-
-.svg-material-defs {
-  position: absolute;
-  inline-size: 0;
-  block-size: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-   1. FLAT / MINIMALISM (Base ~86%)
-   -------------------------------------------------------------------------- */
+/* Field Notes surfaces. Owners set placement and dimensions. */
 body {
-  background-color: var(--bg-canvas);
-  background-image: var(--flat-grain);
   color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse at 85% 0, color-mix(in srgb, var(--accent-cool) 6%, transparent), transparent 65%),
+    radial-gradient(ellipse at 0 30%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 65%);
+  background-size: 100% 36rem;
+  background-repeat: no-repeat;
 }
 
-.mat-flat-inset {
+.surface-inset,
+.preview-frame {
   background-color: var(--surface-1);
   border: var(--border-hairline) solid var(--rule);
   border-radius: var(--radius-flat);
 }
 
-.mat-flat-raised {
+.static-panel,
+.glass-surface {
   background-color: var(--surface-raised);
+  color: var(--text-primary);
   border: var(--border-hairline) solid var(--rule);
   border-radius: var(--radius-flat);
-  box-shadow: var(--elevation-1);
 }
 
-/* --------------------------------------------------------------------------
-   2. GLASSMORPHISM — FROSTED (Transient & Floating Layers)
-   Fallback chain: Solid tint -> Frosted backdrop-filter -> Reduced-transparency solid
-   -------------------------------------------------------------------------- */
-.mat-glass {
-  --text-muted: var(--glass-muted);
-  --accent: var(--glass-accent);
-  --control-line: var(--glass-border);
-  position: relative;
-  background-color: var(--glass-tint);
-  /* Solid fallback */
-  border: var(--border-hairline) solid var(--glass-border);
-  border-radius: var(--radius-glass);
-  box-shadow: inset 0 1px 0 var(--glass-rim), var(--elevation-3);
+.static-panel[data-variant="badge"] {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  color: var(--accent-cool);
+  background: var(--surface-1);
 }
 
-.mat-glass[data-variant='header'] {
-  position: sticky;
-  inset-block-start: 0;
+.glass-surface[data-variant="header"] {
   border-radius: 0;
-  border-inline: 0;
-  border-block-start: 0;
-  box-shadow: inset 0 -1px 0 var(--glass-rim), var(--elevation-2);
+  border-width: 0 0 1px;
 }
 
-.mat-glass[data-variant='chip'] {
-  border-radius: var(--radius-glass-sm);
-  box-shadow: inset 0 1px 0 var(--glass-rim), var(--elevation-2);
+.glass-surface:is([data-variant="toast"], [data-variant="modal"]) {
+  box-shadow: var(--elevation-overlay);
+  border-color: var(--control-line);
 }
 
-.mat-glass[data-variant='modal'] {
-  position: fixed;
-  box-shadow: inset 0 1px 0 var(--glass-rim), var(--elevation-5);
+.glass-surface[data-variant="modal"] {
+  border-radius: var(--radius-overlay);
   contain: layout style;
 }
 
+.glass-surface[data-specular],
+.glass-surface[data-variant="chip"],
+.glass-surface[data-scrolled] {
+  background-image: linear-gradient(115deg, var(--glass-rim), transparent 42%);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+}
+
+/* Frost is optional. The header and the active optical lens are mutually exclusive. */
 @supports (backdrop-filter: blur(1px)) {
-  @media (prefers-reduced-transparency: no-preference) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+    .glass-surface[data-variant="chip"],
+    .glass-surface[data-scrolled] {
+      background-color: var(--glass-bg);
+      box-shadow: var(--elevation-1);
+    }
 
-      .mat-glass:not([data-variant='modal']),
-      .mat-glass[data-variant='modal'][data-glass-ready] {
-        background-color: var(--glass-bg);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
+    .glass-surface[data-scrolled] {
+      backdrop-filter: var(--glass-blur);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .site-header:not([data-scrolled]) + main .inspection-lens[data-active] {
+        backdrop-filter: saturate(140%) contrast(1.08);
       }
-
-      .mat-glass[data-variant='chip'] {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-      }
-
-      @media (hover: hover) and (pointer: fine) {
-        .work-row:is(:hover, :focus-within) .mat-glass[data-variant='chip'] {
-          backdrop-filter: var(--glass-blur);
-          -webkit-backdrop-filter: var(--glass-blur);
+      @supports (backdrop-filter: url(#liquid-lens-filter)) {
+        .site-header:not([data-scrolled]) + main .inspection-lens[data-active] {
+          backdrop-filter: url(#liquid-lens-filter);
         }
       }
     }
   }
+}
 
-  .toast:not([data-visible]),
-  .mat-liquid-lens:not([data-active='true']) {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+.inspection-lens {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: var(--z-lens);
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--control-line);
+  background: radial-gradient(circle at var(--lx, 30%) var(--ly, 20%), var(--specular), transparent 50%);
+  box-shadow: inset 0 1px var(--glass-rim), var(--elevation-1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.inspection-lens[data-active] { opacity: 1; }
 
-  body:has(#command-palette[open]) :is(.mat-liquid-cta, .mat-liquid-lens, .preview-chip) {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+.button.interactive-glass {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset 0 1px var(--specular), var(--elevation-1);
+  /* Keep the glint on the rim, away from the label. */
+  background-image: radial-gradient(ellipse 50% 3px at var(--mx, 25%) 0%, var(--specular), transparent);
+}
 
-  @media (hover: none),
-  (pointer: coarse) {
-    .mat-glass[data-specular]::before {
-      display: none;
-    }
-  }
+.figure-index {
+  color: var(--accent);
+  font: var(--type-label)/1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.figure-index::before { content: ''; display: block; height: 2px; width: 1.25rem; background: currentColor; margin-bottom: var(--space-4); }
 
-  /* Cursor-tracked subtle specular rim on glass modal (pointer-fine only) */
-  .mat-glass[data-specular]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: radial-gradient(180px 120px at var(--mx, 50%) var(--my, 0%),
-        var(--glass-rim),
-        transparent 72%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: var(--spot-opacity, 0);
-    pointer-events: none;
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
+.tech-tag {
+  font: var(--type-micro)/1.5 var(--font-mono);
+  padding: var(--space-2) var(--space-8);
+  background-color: var(--surface-1);
+  color: var(--text-secondary);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-tag);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 
-  /* --------------------------------------------------------------------------
-   3. LIQUID GLASS (Max 2 Hero Elements: Optical Lens + Primary CTA Capsule)
-   Fallback chain: Solid -> Frosted Glass -> Chromium SVG feDisplacementMap
-   -------------------------------------------------------------------------- */
+.note-item { border-block-start: 1px solid var(--rule); }
 
-  /* 3a. Optical Inspection Lens (Signature Moment in Attention.astro) */
-  .mat-liquid-lens {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    z-index: var(--z-lens);
-    inline-size: 6.5rem;
-    /* 104px */
-    block-size: 6.5rem;
-    /* 104px */
-    border-radius: var(--radius-liquid);
-    border: var(--border-hairline) solid var(--liquid-lens-edge);
-    background: radial-gradient(circle at var(--lx, 32%) var(--ly, 28%),
-        var(--liquid-lens-rim) 0%,
-        var(--liquid-lens-bg) 48%,
-        transparent 100%);
-    box-shadow:
-      inset 0 1.5px 2px var(--liquid-lens-rim),
-      inset 0 -2px 4px hsl(var(--shadow-hue) / 0.18),
-      var(--elevation-3);
-    pointer-events: none;
-    opacity: 0;
-    transform: translate3d(var(--lens-x, 50%), var(--lens-y, 50%), 0) scale(0.86);
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
+.icon-toggle,
+.key-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-flat);
+}
 
-  .mat-liquid-lens[data-active='true'] {
-    opacity: 1;
-  }
+.icon-toggle {
+  min-inline-size: var(--target);
+  min-block-size: var(--target);
+  padding: 0;
+}
+.toggle-glyph { display: grid; place-items: center; }
+.icon-toggle[aria-pressed="true"] {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.key-hint {
+  min-height: 1.625rem;
+  padding: 0 var(--space-8);
+  font-size: var(--type-micro);
+  white-space: nowrap;
+}
 
-  /* Tier 2 Fallback (Safari / Firefox): Frosted lens */
-  @supports (backdrop-filter: blur(1px)) {
-    @media (prefers-reduced-transparency: no-preference) {
-      .mat-liquid-lens {
-        backdrop-filter: blur(2.5px) saturate(165%) contrast(1.06);
-        -webkit-backdrop-filter: blur(2.5px) saturate(165%) contrast(1.06);
-      }
-    }
-  }
-
-  /* Tier 1 Enhancement (Chromium + fine pointer): True optical SVG displacement */
-  @supports (backdrop-filter: url(#liquid-lens-filter)) {
-    @media (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: no-preference) {
-      .mat-liquid-lens {
-        backdrop-filter: url(#liquid-lens-filter) saturate(175%) contrast(1.08);
-        -webkit-backdrop-filter: url(#liquid-lens-filter) saturate(175%) contrast(1.08);
-      }
-    }
-  }
-
-  /* 3b. Liquid Glass Primary CTA Capsule (Home Hero only) */
-  .mat-liquid-cta {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    border-radius: var(--radius-liquid);
-    background-color: var(--accent);
-    /* Tier 3 solid fallback */
-    color: var(--on-accent);
-    border: var(--border-hairline) solid color-mix(in srgb, var(--on-accent) 26%, transparent);
-    box-shadow: var(--liquid-cta-shadow);
-    transition:
-      transform var(--dur-fast) var(--spring-press),
-      background-color var(--dur-fast) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
-  }
-
-  /* Specular light sweep tracking cursor (--mx, --my) */
-  .mat-liquid-cta::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background:
-      radial-gradient(120px 64px at var(--mx, 30%) var(--my, 15%), var(--liquid-cta-specular), transparent 70%),
-      linear-gradient(180deg, hsl(0 0% 100% / 0.18) 0%, transparent 48%);
-    opacity: 0.72;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
-
-  .mat-liquid-cta:hover {
-    background-color: var(--accent-hover);
-  }
-
-  .mat-liquid-cta:hover::before {
-    opacity: 1;
-  }
-
-  @supports (backdrop-filter: blur(1px)) {
-    @media (prefers-reduced-transparency: no-preference) {
-      .mat-liquid-cta {
-        background-color: var(--liquid-cta-bg);
-        backdrop-filter: blur(10px) saturate(155%);
-        -webkit-backdrop-filter: blur(10px) saturate(155%);
-      }
-    }
-  }
-
-  @supports (backdrop-filter: url(#liquid-cta-filter)) {
-    @media (hover: hover) and (pointer: fine) and (prefers-reduced-transparency: no-preference) {
-      .mat-liquid-cta {
-        backdrop-filter: url(#liquid-cta-filter) blur(6px) saturate(165%);
-        -webkit-backdrop-filter: url(#liquid-cta-filter) blur(6px) saturate(165%);
-      }
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-   4. NEUMORPHISM (Small Tactile Controls — WCAG 1.4.11 & 2.4.7 Compliant)
-   Always includes >= 4.4:1 structural border + non-shadow active cue
-   -------------------------------------------------------------------------- */
-  .mat-neu-keycap {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--neu-cap);
-    color: var(--text-primary);
-    border: var(--border-hairline) solid var(--neu-border);
-    border-radius: var(--radius-neu-key);
-    box-shadow: var(--neu-shadow-raised);
-    transition:
-      transform var(--dur-instant) var(--spring-press),
-      box-shadow var(--dur-instant) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .mat-neu-keycap:hover {
+@media (hover: hover) {
+  :is(.icon-toggle, .icon-button):enabled:hover,
+  .shortcut:hover .key-hint {
     border-color: var(--accent);
     color: var(--accent);
+    background-color: var(--state-selected);
   }
-
-  .mat-neu-keycap:active {
-    transform: translateY(1px) scale(var(--motion-press));
-    box-shadow: var(--neu-shadow-pressed);
+  .button:is(.interactive-glass, .button-solid):hover:not(:disabled) {
+    background-color: var(--accent-hover);
   }
+}
+.button:is(.interactive-glass, .button-solid):active:not(:disabled) { background-color: var(--accent-active); }
+:is(button, .button, .icon-toggle):is(:disabled,[aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .6;
+  transform: none;
+}
+button[aria-busy="true"]:disabled { cursor: wait; }
 
-  .mat-neu-switch {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    min-block-size: var(--target);
-    padding: var(--space-4) var(--space-8);
-    background-color: var(--neu-track);
-    color: var(--text-primary);
-    border: var(--border-hairline) solid var(--neu-border);
-    border-radius: var(--radius-liquid);
-    box-shadow: var(--neu-shadow-inset);
-    transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body, .glass-surface, .button.interactive-glass, .inspection-lens {
+    background-image: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
-
-  .mat-neu-switch .neu-thumb {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 50%;
-    background-color: var(--neu-cap);
-    border: var(--border-hairline) solid var(--neu-border);
-    box-shadow: var(--neu-shadow-raised);
-    transition:
-      transform var(--dur-base) var(--spring-snappy),
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out);
+  .inspection-lens { border: 2px solid var(--accent); }
+}
+@media (prefers-contrast: more) {
+  .glass-surface, .surface-inset, .icon-toggle, .key-hint, .tech-tag {
+    border-color: var(--text-primary);
   }
-
-  /* Explicit non-shadow active state (WCAG 1.4.11) */
-  .mat-neu-switch[aria-pressed='true'],
-  .mat-neu-switch[data-state='on'] {
-    border-color: var(--accent);
+}
+@media (forced-colors: active) {
+  .button, .icon-button, .icon-toggle, .key-hint, .glass-surface, .tech-tag {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid ButtonText;
   }
-
-  .mat-neu-switch[aria-pressed='true'] .neu-thumb,
-  .mat-neu-switch[data-state='on'] .neu-thumb {
-    background-color: var(--accent);
-    color: var(--on-accent);
-    border-color: var(--accent);
+  .icon-toggle[aria-pressed="true"], .command-list li[aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
   }
-
-  /* --------------------------------------------------------------------------
-   5. CLAYMORPHISM (404, Empty States, About Skill Medallions)
-   -------------------------------------------------------------------------- */
-  .mat-clay {
-    background-color: var(--clay-bg);
-    color: var(--clay-text);
-    border: var(--border-hairline) solid var(--clay-border);
-    border-radius: var(--radius-clay);
-    box-shadow: var(--clay-shadow);
-    transition: transform var(--dur-clay) var(--spring-clay);
+  .command-list li[aria-selected="true"] > span {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
   }
-
-  .mat-clay[data-variant='badge'] {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 3rem;
-    block-size: 3rem;
-    background-color: var(--clay-bg-accent);
-    border-radius: var(--radius-clay-sm);
-    box-shadow: var(--clay-shadow-sm);
-  }
-
-  .mat-clay[data-interactive='true']:hover {
-    transform: translateY(-2px) scale(1.025, 0.985);
-  }
-
-  .mat-clay[data-interactive='true']:active {
-    transform: scale(1.04, 0.94);
-    transition-duration: var(--dur-fast);
-  }
-
-  /* --------------------------------------------------------------------------
-   6. NEUBRUTALISM (Quarantined: Index Badges, Stack Tags, #lab-log Cards)
-   -------------------------------------------------------------------------- */
-  .mat-brutal-card {
-    background-color: var(--brutal-bg);
-    color: var(--text-primary);
-    border: var(--border-brutal) solid var(--brutal-border);
-    border-radius: var(--radius-brutal);
-    box-shadow: var(--brutal-shadow-card);
-    transition:
-      transform var(--dur-fast) var(--spring-snappy),
-      box-shadow var(--dur-fast) var(--spring-snappy);
-  }
-
-  .mat-brutal-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--space-2) var(--space-8);
-    font: var(--type-micro)/1.4 var(--font-mono);
-    background-color: var(--brutal-tag-bg);
-    color: var(--text-primary);
-    border: var(--border-brutal) solid var(--brutal-border);
-    border-radius: var(--radius-brutal);
-    box-shadow: var(--brutal-shadow-tag);
-    transition:
-      transform var(--dur-instant) var(--ease-out),
-      box-shadow var(--dur-instant) var(--ease-out),
-      background-color var(--dur-instant) var(--ease-out);
-  }
-
-  .mat-brutal-index {
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: 2.25rem;
-    min-block-size: 2.25rem;
-    font: var(--type-label)/1 var(--font-mono);
-    font-weight: var(--weight-semibold);
-    background-color: var(--accent);
-    color: var(--on-accent);
-    border: var(--border-brutal) solid var(--brutal-border);
-    border-radius: var(--radius-brutal);
-    box-shadow: var(--brutal-shadow-tag);
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .mat-brutal-card:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: var(--brutal-shadow-hover);
-    }
-
-    .mat-brutal-card:active {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0 0 var(--brutal-shadow-color);
-    }
-
-    .mat-brutal-tag[data-interactive='true']:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0 0 var(--brutal-shadow-color);
-      background-color: var(--brutal-bg);
-    }
-
-    .mat-brutal-tag[data-interactive='true']:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0 0 0 0 var(--brutal-shadow-color);
-    }
-  }
-
-  /* ==========================================================================
-   ACCESSIBILITY PREFERENCE OVERRIDES (All 6 Materials)
-   ========================================================================== */
-
-  /* 1. Reduced Transparency */
-  @media (prefers-reduced-transparency: reduce) {
-    body {
-      background-image: none;
-    }
-
-    .mat-glass,
-    .mat-liquid-cta {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-
-    .mat-glass {
-      background-color: var(--glass-tint);
-    }
-
-    .mat-liquid-cta {
-      background-color: var(--accent);
-    }
-
-    .mat-liquid-lens {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      background: transparent;
-      border: 2px solid var(--accent);
-      box-shadow: none;
-    }
-
-    .command::backdrop {
-      background: var(--ink-canvas);
-    }
-  }
-
-  /* 2. High Contrast (prefers-contrast: more) */
-  @media (prefers-contrast: more) {
-
-    .mat-glass,
-    .mat-liquid-cta {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-
-    .mat-glass {
-      background-color: var(--bg-canvas);
-      border: 2px solid var(--text-primary);
-      box-shadow: none;
-    }
-
-    .mat-neu-keycap,
-    .mat-neu-switch,
-    .mat-neu-switch .neu-thumb,
-    .mat-clay {
-      border: 2px solid var(--text-primary);
-      box-shadow: none;
-    }
-
-    .mat-flat-inset,
-    .mat-flat-raised {
-      border-color: var(--text-primary);
-    }
-  }
-
-  /* 3. Windows High Contrast / Forced Colors */
-  @media (forced-colors: active) {
-
-    .mat-glass,
-    .mat-liquid-cta,
-    .mat-liquid-lens,
-    .mat-clay,
-    .mat-brutal-card,
-    .mat-brutal-tag,
-    .mat-brutal-index,
-    .mat-neu-keycap,
-    .mat-neu-switch {
-      backdrop-filter: none !important;
-      box-shadow: none !important;
-      background-color: Canvas;
-      color: CanvasText;
-      border: 1px solid CanvasText;
-    }
-
-    .mat-liquid-cta,
-    .mat-neu-switch[aria-pressed='true'] .neu-thumb,
-    .command-list li[aria-selected='true'] {
-      background-color: Highlight;
-      color: HighlightText;
-      border-color: Highlight;
-    }
-  }
-
-  /* 4. Reduced Motion */
-  @media (prefers-reduced-motion: reduce) {
-
-    .mat-clay,
-    .mat-brutal-card,
-    .mat-brutal-tag,
-    .mat-neu-keycap,
-    .mat-neu-switch .neu-thumb,
-    .mat-liquid-cta,
-    .mat-liquid-lens {
-      transition: none !important;
-    }
-
-    .mat-clay:hover,
-    .mat-clay:active,
-    .mat-brutal-card:hover,
-    .mat-brutal-card:active,
-    .mat-brutal-tag:hover,
-    .mat-brutal-tag:active,
-    .mat-neu-keycap:active {
-      transform: none !important;
-    }
-  }
+  :focus-visible, .project-link:focus-visible::after { outline-color: Highlight; }
+}

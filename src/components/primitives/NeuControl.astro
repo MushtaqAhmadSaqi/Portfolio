@@ -15,26 +15,26 @@ const hasAfter = Astro.slots.has('after');
 {variant === 'switch' ? (
   <button
     type="button"
-    class:list={['mat-neu-switch', className]}
+    class:list={['icon-toggle', className]}
     aria-pressed={pressed === undefined ? undefined : pressed ? 'true' : 'false'}
     aria-label={label}
     {...rest}
   >
     {hasBefore && <slot name="before" />}
-    <span class="neu-thumb"><slot /></span>
+    <span class="toggle-glyph"><slot /></span>
     {hasAfter && <slot name="after" />}
   </button>
 ) : as === 'button' ? (
   <button
     type="button"
-    class:list={['icon-button', 'neu-keycap-trigger', className]}
+    class:list={['icon-button', className]}
     aria-label={label}
     {...rest}
   >
-    <kbd class="mat-neu-keycap"><slot /></kbd>
+    <kbd class="key-hint"><slot /></kbd>
   </button>
 ) : (
-  <kbd class:list={['mat-neu-keycap', className]} aria-label={label} {...rest}>
+  <kbd class:list={['key-hint', className]} aria-label={label} {...rest}>
     <slot />
   </kbd>
 )}

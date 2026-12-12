@@ -1,20 +1,18 @@
 import { spring } from 'motion-dom';
 import { durations, springs } from '../scripts/motion-tokens';
 
-type SpringName = keyof typeof springs;
+type SpringName = 'snappy' | 'smooth' | 'press';
 
 const springDurations: Record<SpringName, number> = {
   snappy: durations.base,
   smooth: durations.slow,
-  soft: durations.scene,
-  bouncy: durations.scene,
   press: durations.fast,
-  clay: durations.clay,
-  lens: durations.slow,
 };
 
-export const springStyles = (Object.entries(springs) as [SpringName, (typeof springs)[SpringName]][])
-  .map(([name, physics]) => {
+const timings = Object.entries(durations).map(([name, ms]) => `--dur-${name}:${ms}ms`).join(';');
+const curves = (Object.keys(springDurations) as SpringName[])
+  .map(name => {
+    const physics = springs[name];
     const duration = springDurations[name];
     const curve = spring({ ...physics, keyframes: [0, 1] });
     const samples = Array.from({ length: 21 }, (_, index) =>
@@ -23,3 +21,5 @@ export const springStyles = (Object.entries(springs) as [SpringName, (typeof spr
     return `--spring-${name}: linear(${samples.join(', ')})`;
   })
   .join(';');
+
+export const springStyles = `:root{${timings}}@supports(transition-timing-function:linear(0,1)){:root{${curves}}}`;
