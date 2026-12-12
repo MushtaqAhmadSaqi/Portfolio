@@ -25,6 +25,7 @@ const sections = headings.filter(heading => heading.depth === 2);
 const links = [...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])];
 ---
 <Notebook title={data.title} description={data.outcome} path={`/projects/${project.id}`} card={project.id} project>
+  <div class="case-progress-bar" aria-hidden="true"></div>
   <article class="shell case-study" data-case={project.id}>
     <nav class="case-breadcrumb" aria-label="Project navigation">
       <a href="/#work">← Selected work</a>

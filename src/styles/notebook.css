@@ -322,7 +322,7 @@ kbd {
   font-weight: var(--weight-semibold);
   line-height: var(--line-ui);
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .button.interactive-glass { padding-inline: var(--space-20); }
@@ -1022,6 +1022,202 @@ button.text-link {
   border-radius: var(--radius-flat);
 }
 
+.reel-stage {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  background: var(--ink-canvas);
+}
+
+.reel-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(16 22 25 / 72%), rgb(16 22 25 / 12%) 48%, transparent);
+}
+
+:root:not([data-enhanced]) .reel-stage {
+  display: none;
+}
+
+.reel-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .92;
+  transition: transform var(--dur-slow) var(--ease-editorial), opacity var(--dur-base) var(--ease-out);
+}
+
+.reel-stage:hover .reel-poster {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .reel-stage:hover .reel-poster {
+    transform: scale(1.015);
+  }
+}
+
+.reel-stage-badge {
+  position: absolute;
+  z-index: 1;
+  inset: var(--space-12) auto auto var(--space-12);
+  padding: 2px var(--space-8);
+  border-radius: var(--radius-tag);
+  background: color-mix(in srgb, var(--ink-canvas) 82%, transparent);
+  border: 1px solid color-mix(in srgb, #f5f3eb 18%, transparent);
+  color: #f5f3eb;
+  font-size: var(--type-micro);
+  pointer-events: none;
+}
+
+.reel-launch {
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 24px -6px rgb(5 14 19 / 45%);
+}
+
+.reel-launch:hover:not(:active) {
+  transform: translate(-50%, calc(-50% - var(--motion-lift)));
+}
+
+.reel-launch:active {
+  transform: translate(-50%, -50%) scale(var(--motion-press));
+}
+
+.reel-stage-chapters {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--space-12) var(--space-12) var(--space-12);
+  font-size: var(--type-micro);
+  color: #b5c3c5;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 65%);
+  pointer-events: none;
+}
+
+.reel-dialog {
+  position: fixed;
+  width: min(64rem, calc(100% - 2 * var(--gutter)));
+  max-height: 92dvh;
+  margin: max(var(--safe-top), min(5dvh, 2.5rem)) auto auto;
+  padding: var(--panel-padding);
+  color: var(--text-primary);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+:root[data-enhanced] .reel-dialog {
+  display: block;
+  inset-block: 0 auto;
+  inset-inline: 0;
+  z-index: var(--z-modal);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
+}
+
+:root[data-enhanced] .reel-dialog[open] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-editorial), visibility 0s;
+}
+
+.reel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-12);
+  margin-block-end: var(--space-12);
+}
+
+.reel-header h2 {
+  font-size: var(--type-subhead);
+}
+
+.reel-header .mono {
+  font-size: var(--type-label);
+}
+
+.reel-frame {
+  border-radius: var(--radius-flat);
+  overflow: clip;
+  background: var(--ink-canvas);
+  border: 1px solid var(--rule);
+}
+
+.reel-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--ink-canvas);
+}
+
+.reel-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-start: var(--space-12);
+}
+
+.reel-ctrl-btn {
+  border: 1px solid var(--rule);
+  background: var(--surface-1);
+}
+
+.reel-icon-pause,
+[data-playing='true'] .reel-icon-play,
+.reel-icon-muted,
+[data-muted='true'] .reel-icon-sound {
+  display: none;
+}
+
+[data-playing='true'] .reel-icon-pause,
+[data-muted='true'] .reel-icon-muted {
+  display: block;
+}
+
+.reel-seek {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: var(--target);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.reel-time {
+  font-size: var(--type-micro);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.reel-fallback {
+  margin-block-start: var(--space-12);
+  font-size: var(--type-small);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 34rem) {
+  .reel-stage-chapters {
+    display: none;
+  }
+  .reel-controls {
+    flex-wrap: wrap;
+  }
+  .reel-seek {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
 .reel-figure summary {
   display: list-item;
   min-height: var(--target);
@@ -1093,7 +1289,26 @@ button.text-link {
   background: var(--sample);
 }
 
-/* --- Command Palette & Terminal --- */
+/* --- Command Palette, Shared Modal Scrim & Terminal --- */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--glass-scrim);
+  contain: strict;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-instant) var(--ease-out), visibility 0s linear var(--dur-instant);
+}
+
+.modal-scrim[data-open] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--dur-instant) var(--ease-out), visibility 0s;
+}
+
 .command {
   position: fixed;
   overflow: auto;
@@ -1103,6 +1318,26 @@ button.text-link {
   padding: 0;
   color: var(--text-primary);
   overscroll-behavior: contain;
+}
+
+:root[data-enhanced] .command {
+  display: block;
+  inset-block: 0 auto;
+  inset-inline: 0;
+  z-index: var(--z-modal);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
+}
+
+:root[data-enhanced] .command[open] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-editorial), visibility 0s;
 }
 
 .command::backdrop {
@@ -1356,7 +1591,8 @@ button.text-link {
 
 /* --- Accessibility Preference Reinforcements --- */
 @media (prefers-reduced-transparency: reduce) {
-  .command::backdrop {
+  .command::backdrop,
+  .modal-scrim {
     background: var(--ink-canvas);
   }
 
@@ -1404,6 +1640,11 @@ button.text-link {
   .command-list li[aria-selected='true'] {
     border-inline-start-color: Highlight;
   }
+
+  .modal-scrim {
+    background: Canvas;
+    opacity: .72;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1414,6 +1655,11 @@ button.text-link {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  :root[data-enhanced] .command,
+  :root[data-enhanced] .reel-dialog {
+    transform: none !important;
   }
 
   ::view-transition-old(root),

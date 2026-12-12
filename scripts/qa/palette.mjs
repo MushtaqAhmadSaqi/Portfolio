@@ -1,6 +1,7 @@
 import { launch, url } from './browser.mjs';
 
 const samples = Number(process.env.QA_SAMPLES || 10);
+const cpuRate = Number(process.env.QA_CPU || 4);
 const percentile = (arr, p) => [...arr].sort((a,b) => a-b)[Math.ceil(arr.length * p) - 1];
 const browser = await launch();
 
@@ -37,7 +38,7 @@ try {
       colorScheme: 'light', isMobile: touch, hasTouch: touch,
     });
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions', {
       offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750, connectionType: 'cellular4g',
@@ -79,7 +80,7 @@ try {
       summary[key] = { measured: durations.length, p75: percentile(durations, .75), max: Math.max(...durations),
         medianFPS: percentile(list.map(r => r.fps), .5), worstGap: Math.max(...list.map(r => r.gap)) };
     }
-    console.log(JSON.stringify({ chrome: browser.version(), mode, summary, run }));
+    console.log(JSON.stringify({ chrome: browser.version(), cpuRate, mode, summary, run }));
     await page.context().close();
   }
 } finally {

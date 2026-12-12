@@ -24,12 +24,13 @@ const options = [
   { label: 'Open terminal', hint: '>_', action: 'terminal' },
 ];
 ---
+<div class="modal-scrim command-scrim" data-command-scrim aria-hidden="true"></div>
 <GlassSurface
   as="dialog"
   variant="modal"
-  specular
   id="command-palette"
   class="command"
+  inert
   aria-labelledby="command-title"
   data-email={profile.email}
   data-name={profile.name}
@@ -42,7 +43,7 @@ const options = [
     </header>
     <div data-command-search>
       <label for="command-query" class="sr-only">Search commands</label>
-      <input id="command-query" autofocus role="combobox" type="text" placeholder="Search commands…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="command-options" aria-expanded="false" aria-activedescendant="command-0" />
+      <input id="command-query" role="combobox" type="text" placeholder="Search commands…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="command-options" aria-expanded="false" aria-activedescendant="command-0" />
       <ul id="command-options" class="command-list" role="listbox" aria-label="Commands">
         {options.map((option, index) =>
           <li id={`command-${index}`} role="option" aria-selected={index === 0 ? 'true' : 'false'} data-command-option data-href={'href' in option ? option.href : undefined} data-action={'action' in option ? option.action : undefined}>

@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts DeveloperShowreel ../public/showreel.mp4 --codec h264 --crf 17 --overwrite && remotion still src/index.ts DeveloperShowreel ../public/showreel-poster.jpg --frame 24 --overwrite"
+    "render": "remotion render src/index.ts DeveloperShowreel ../public/showreel.mp4 --codec h264 --pixel-format yuv420p --crf 23 --scale 0.75 --overwrite && remotion still src/index.ts DeveloperShowreel ../public/showreel-poster.jpg --frame 42 --image-format jpeg --jpeg-quality 85 --scale 0.75 --overwrite"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.280",
+    "mushtaq-ahmad-lab-notebook": "file:..",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.280"

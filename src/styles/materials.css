@@ -45,7 +45,8 @@ body {
 
 .glass-surface[data-variant="modal"] {
   border-radius: var(--radius-overlay);
-  contain: layout style;
+  box-shadow: 0 12px 28px -6px rgb(5 14 19 / 30%);
+  contain: layout style paint;
 }
 
 .glass-surface[data-specular],
@@ -67,6 +68,10 @@ body {
 
     .glass-surface[data-scrolled] {
       backdrop-filter: var(--glass-blur);
+    }
+
+    .site-header[data-modal-open] {
+      backdrop-filter: none !important;
     }
 
     @media (hover: hover) and (pointer: fine) {

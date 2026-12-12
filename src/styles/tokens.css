@@ -103,7 +103,9 @@
   --focus-offset: 3px;
   --z-lens: 20;
   --z-sticky: 40;
-  --z-toast: 70;
+  --z-scrim: 80;
+  --z-modal: 85;
+  --z-toast: 90;
   --z-skip: 100;
 
   /* Durations and sampled spring curves are emitted once in Notebook. */
@@ -112,7 +114,9 @@
   --motion-reveal: 4px;
   --motion-press: .985;
   --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-editorial: cubic-bezier(.16, 1, .3, 1);
   --spring-snappy: var(--ease-out);
   --spring-smooth: var(--ease-out);
   --spring-press: var(--ease-out);

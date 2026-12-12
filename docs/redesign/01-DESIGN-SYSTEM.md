@@ -1,6 +1,6 @@
 # 01 · Design direction and system
 
-**Phase 3 homepage implemented · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md)
+**Phase 5 motion & showreel implemented · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md) · [Motion & showreel](06-MOTION-AND-SHOWREEL.md)
 
 ## A portfolio of engineering decisions
 
@@ -114,7 +114,7 @@ Use native elements in Astro. A layout owns position, width, stacking and respon
 | SpotlightCard | `.preview-frame` with optional edge light. Preserve the shared preview slug. A stretched project link covers the preview. Keep other controls outside this hit area. |
 | Buttons and links | Use `.button-solid`, `.button-quiet`, `.icon-button` and `.text-link` on native elements. Icon-only buttons require a name. Use disabled for unavailable buttons and aria-busy during submission. |
 | Sections and metrics | `.ruled-section` and `.section-heading` define section breaks. Use EvidenceCount for inline integers and ProjectEvidence for measured data with source/method. |
-| Navigation and dialog | Keep skip link, theme and commands visible without hover. Use a native dialog, focused query and listbox. Filter directly without row measurements. Never delay focus for animation. |
+| Navigation and dialog | Keep skip link, theme and commands visible without hover. Use `createModal` (`src/scripts/modal.ts`) with a pre-laid-out native `<dialog>` (`visibility: hidden`, `inert` when closed, `dialog.show()` + `.modal-scrim` when open), synchronous target focus, landmark `aria-hidden` scoping, and deferred closed-state reset. Filter directly without row measurements. |
 
 ### Story rules for later phases
 
@@ -131,7 +131,7 @@ Secondary work gets one decision each, such as seeking to a lecture note or comp
 
 ## Motion, accessibility and performance gates
 
-- `src/scripts/motion-tokens.ts` defines instant 100, fast 140, base 200, slow 240 and scene 400 ms. `src/lib/spring-css.ts` emits `--dur-*` and feature-gated sampled press, snappy and smooth curves. Use `--ease-out` as fallback. Entrances travel 4 px, stagger 35 ms, control lift 1 px. Keep existing optional pointer and shared-preview behaviors, respect reduced motion and avoid animation on static notes. Keep the homepage illustration static. Advanced motion belongs to Phase 5.
+- `src/scripts/motion-tokens.ts` defines `instant: 100`, `fast: 140`, `base: 200`, `slow: 280` and `scene: 420` ms. `src/lib/spring-css.ts` emits `--dur-*` and feature-gated sampled `press` (140 ms), `snappy` (200 ms) and `smooth` (280 ms) curves, paired with `--ease-out`, `--ease-in`, `--ease-in-out` and `--ease-editorial`. Entrances travel 4 px, stagger 35 ms, control lift 1 px. `HomeIntro` pairs the static `ridge-[theme].svg` with an idle-loaded `hero-ridge.ts` canvas probe/ripple that halts `rAF` at rest and honors reduced motion, forced colors and `saveData`. Keep the 16-second Showreel on demand via Theater Mode (`#showreel-dialog`). See [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md).
 - Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Normal text ≥4.5:1, large text and essential non-text ≥3:1. Aim for 44 × 44 CSS px interactive targets, visible 2 px offset focus, skip link, labels and status announcements. Test 320 px, 200% text and 400% zoom reflow, keyboard and screen reader, touch, forced colors, reduced motion/transparency, no JS and blocked storage. Preserve captions, alternatives and the reel description.
 - Keep paired 540/1080 AVIF and WebP with explicit dimensions, accurate sizes, descriptive alt and task-specific captions. Prefer legible crops. Load below-fold imagery lazily and prioritize only the real LCP candidate. Never recolor product UI to fit a theme. Reserve aspect ratios. Keep the 14 s video on demand. Regenerate OG from verified copy.
 

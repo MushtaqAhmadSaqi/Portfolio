@@ -60,7 +60,8 @@ try {
           assert.equal(await page.locator('#token-weight').innerText(), '0.27');
           await page.keyboard.press('Control+k');
           assert.ok(await page.locator('#command-query:focus').count());
-          assert.equal(await page.locator('dialog').evaluate(e => getComputedStyle(e).backdropFilter), 'none');
+          assert.equal(await page.locator('#command-palette').evaluate(e => getComputedStyle(e).backdropFilter), 'none');
+          assert.equal(await page.locator('#showreel-dialog').evaluate(e => getComputedStyle(e).backdropFilter), 'none');
           await capture(page, prefix + '-commands');
           await scan(page, prefix + ' commands');
           await page.keyboard.press('Tab');

@@ -186,9 +186,14 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         if (next === home) brand?.setAttribute('aria-current', 'page');
         else brand?.removeAttribute('aria-current');
       };
-      const observer = new IntersectionObserver(update, { threshold: Array.from({length: 101}, (_,i) => i / 100) });
+      const observer = new IntersectionObserver(update, { threshold: [0, .05, .15, .25, .4, .6, .85, 1] });
       observer.observe(work);
       observer.observe(contact);
+      window.addEventListener('hashchange', update);
+      window.addEventListener('pagehide', () => {
+        observer.disconnect();
+        window.removeEventListener('hashchange', update);
+      }, { once: true });
     }
   }
 </script>

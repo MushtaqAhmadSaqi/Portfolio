@@ -1,5 +1,6 @@
 import { spring } from 'motion-dom';
 import { springs, usePointerFine, useReducedMotion } from './motion-tokens';
+import { hasOpenModal } from './modal';
 
 type Axis = { value: number; goal: number; time: number; painted?: string; sample?: ReturnType<typeof spring> };
 type Target = {
@@ -42,7 +43,7 @@ export function enablePointerMotion() {
     };
   });
 
-  // Signature Moment: Hero Attention Optical Lens
+  // Signature Moment: Lab Attention Optical Lens
   const attentionFigure = document.querySelector<HTMLElement>('[data-attention]');
   const attentionGrid = attentionFigure?.querySelector<HTMLElement>('.attention-grid') ?? null;
   const lensEl = attentionFigure?.querySelector<HTMLElement>('[data-liquid-lens]') ?? null;
@@ -62,6 +63,7 @@ export function enablePointerMotion() {
   let newPoint = false;
 
   let lensRect: DOMRect | undefined;
+  let lensHalf = 52;
   let lensDirty = true;
   let lensInView = false;
   let lensActive = false;
@@ -81,7 +83,6 @@ export function enablePointerMotion() {
               lensActive = false;
               delete lensEl.dataset.active;
               lensEl.removeAttribute('data-motion-moving');
-
               inspect(savedIndex);
               lastToken = '';
             }
@@ -102,15 +103,18 @@ export function enablePointerMotion() {
       viewObserver?.observe(t.anchor.closest<HTMLElement>('[data-motion-row]') ?? t.anchor);
     }
   }
+
+  let resizeObserver: ResizeObserver | undefined;
   if (attentionGrid) {
     viewObserver?.observe(attentionGrid);
     attentionGrid.addEventListener('pointerenter', () => {
       lensDirty = true;
     }, { passive: true });
     if ('ResizeObserver' in window) {
-      new ResizeObserver(() => {
+      resizeObserver = new ResizeObserver(() => {
         lensDirty = true;
-      }).observe(attentionGrid);
+      });
+      resizeObserver.observe(attentionGrid);
     }
   }
 
@@ -144,19 +148,31 @@ export function enablePointerMotion() {
 
   const tick = (now: number) => {
     frame = 0;
-    if (document.hidden || reduce.matches || !fine.matches) return;
+    if (document.hidden || reduce.matches || !fine.matches || hasOpenModal()) return;
 
     const dx = pointer && previous ? clampSym(pointer.x - previous.x, 40) : 0;
     const dy = pointer && previous ? clampSym(pointer.y - previous.y, 40) : 0;
-    let unsettled = false;
 
-    for (const target of targets) {
-      if (!target.inView) continue;
-      if (target.dirty && pointer) {
+    // Phase 1: Batched DOM reads before any style mutations.
+    if (pointer) {
+      for (const target of targets) {
+        if (!target.inView || !target.dirty) continue;
         target.rect = (target.anchor.closest<HTMLElement>('[data-motion-row]') ?? target.anchor).getBoundingClientRect();
         if (target.drift) target.edgeWidth = target.anchor.clientWidth;
         target.dirty = false;
       }
+      if (attentionFigure && attentionGrid && lensEl && lensInView && lensDirty) {
+        lensRect = attentionGrid.getBoundingClientRect();
+        lensHalf = (lensEl.offsetWidth || 104) / 2;
+        lensDirty = false;
+      }
+    }
+
+    // Phase 2: Batched spring updates and DOM writes.
+    let unsettled = false;
+
+    for (const target of targets) {
+      if (!target.inView) continue;
 
       const { rect, anchor, face, light, pull, drift, axes } = target;
       const x = rect && pointer ? pointer.x - rect.left : Infinity;
@@ -217,76 +233,68 @@ export function enablePointerMotion() {
       unsettled ||= moving;
     }
 
-    if (attentionFigure && attentionGrid && lensEl && lensInView) {
-      if (lensDirty && pointer) {
-        lensRect = attentionGrid.getBoundingClientRect();
-        lensDirty = false;
-      }
-      if (lensRect && pointer && lensRect.width && lensRect.height) {
-        const px = pointer.x - lensRect.left;
-        const py = pointer.y - lensRect.top;
-        const insideLens = px >= 0 && px <= lensRect.width && py >= 0 && py <= lensRect.height;
+    if (attentionFigure && attentionGrid && lensEl && lensInView && lensRect && pointer && lensRect.width && lensRect.height) {
+      const px = pointer.x - lensRect.left;
+      const py = pointer.y - lensRect.top;
+      const insideLens = px >= 0 && px <= lensRect.width && py >= 0 && py <= lensRect.height;
 
-        if (insideLens !== lensActive) {
-          lensActive = insideLens;
-          if (insideLens) {
-            savedIndex = picker?.selectedIndex ?? 0;
-            lensEl.dataset.active = 'true';
-            lensScale = 1;
-            const half = (lensEl.offsetWidth || 104) / 2;
-            const margin = Math.min(12, Math.max(0, lensRect.width / 2 - half));
-            const lxInit = clamp(px, half + margin, lensRect.width - half - margin) - half;
-            const lyInit = clamp(py, half + margin, lensRect.height - half - margin) - half;
-            if (!lensAxes[0].sample && !lensAxes[1].sample) {
-              lensAxes[0].value = lensAxes[0].goal = lxInit;
-              lensAxes[1].value = lensAxes[1].goal = lyInit;
-              lensEl.style.transform = `translate3d(${lxInit.toFixed(1)}px, ${lyInit.toFixed(1)}px, 0) scale(1)`;
-            }
-          } else {
-            delete lensEl.dataset.active;
-            lensEl.removeAttribute('data-motion-moving');
-            lensScale = 0.86;
-            if (lastToken) {
-              inspect(savedIndex);
-              lastToken = '';
-            }
-          }
-        }
-
+      if (insideLens !== lensActive) {
+        lensActive = insideLens;
         if (insideLens) {
-          const half = (lensEl.offsetWidth || 104) / 2;
-          const margin = Math.min(12, Math.max(0, lensRect.width / 2 - half));
-          const goalX = clamp(px, half + margin, lensRect.width - half - margin) - half;
-          const goalY = clamp(py, half + margin, lensRect.height - half - margin) - half;
-          const m0 = stepAxis(lensAxes[0], goalX, now, springs.lens, 0.05);
-          const m1 = stepAxis(lensAxes[1], goalY, now, springs.lens, 0.05);
-          const movingLens = m0 || m1;
-          lensEl.toggleAttribute('data-motion-moving', movingLens);
-          lensEl.style.transform = `translate3d(${lensAxes[0].value.toFixed(1)}px, ${lensAxes[1].value.toFixed(1)}px, 0) scale(${lensScale})`;
+          savedIndex = picker?.selectedIndex ?? 0;
+          lensEl.dataset.active = 'true';
+          lensScale = 1;
+          const margin = Math.min(12, Math.max(0, lensRect.width / 2 - lensHalf));
+          const lxInit = clamp(px, lensHalf + margin, lensRect.width - lensHalf - margin) - lensHalf;
+          const lyInit = clamp(py, lensHalf + margin, lensRect.height - lensHalf - margin) - lensHalf;
+          if (!lensAxes[0].sample && !lensAxes[1].sample) {
+            lensAxes[0].value = lensAxes[0].goal = lxInit;
+            lensAxes[1].value = lensAxes[1].goal = lyInit;
+            lensEl.style.transform = `translate3d(${lxInit.toFixed(1)}px, ${lyInit.toFixed(1)}px, 0) scale(1)`;
+          }
+        } else {
+          delete lensEl.dataset.active;
+          lensEl.removeAttribute('data-motion-moving');
+          lensScale = 0.86;
+          if (lastToken) {
+            inspect(savedIndex);
+            lastToken = '';
+          }
+        }
+      }
 
-          if (newPoint) {
-            lensEl.style.setProperty('--lx', `${clamp(32 - dx * 0.45, 14, 50).toFixed(1)}%`);
-            lensEl.style.setProperty('--ly', `${clamp(28 - dy * 0.45, 10, 46).toFixed(1)}%`);
+      if (insideLens) {
+        const margin = Math.min(12, Math.max(0, lensRect.width / 2 - lensHalf));
+        const goalX = clamp(px, lensHalf + margin, lensRect.width - lensHalf - margin) - lensHalf;
+        const goalY = clamp(py, lensHalf + margin, lensRect.height - lensHalf - margin) - lensHalf;
+        const m0 = stepAxis(lensAxes[0], goalX, now, springs.lens, 0.05);
+        const m1 = stepAxis(lensAxes[1], goalY, now, springs.lens, 0.05);
+        const movingLens = m0 || m1;
+        lensEl.toggleAttribute('data-motion-moving', movingLens);
+        lensEl.style.transform = `translate3d(${lensAxes[0].value.toFixed(1)}px, ${lensAxes[1].value.toFixed(1)}px, 0) scale(${lensScale})`;
 
-            if (tokenNodes.length) {
-              const svgX = (px / lensRect.width) * 330;
-              let nearest = tokenNodes[0]!;
-              let bestDist = Math.abs(svgX - nearest.x);
-              for (const node of tokenNodes) {
-                const dist = Math.abs(svgX - node.x);
-                if (dist < bestDist) {
-                  bestDist = dist;
-                  nearest = node;
-                }
-              }
-              if (nearest.label !== lastToken) {
-                lastToken = nearest.label;
-                inspect(tokenNodes.indexOf(nearest));
+        if (newPoint) {
+          lensEl.style.setProperty('--lx', `${clamp(32 - dx * 0.45, 14, 50).toFixed(1)}%`);
+          lensEl.style.setProperty('--ly', `${clamp(28 - dy * 0.45, 10, 46).toFixed(1)}%`);
+
+          if (tokenNodes.length) {
+            const svgX = (px / lensRect.width) * 330;
+            let nearest = tokenNodes[0]!;
+            let bestDist = Math.abs(svgX - nearest.x);
+            for (const node of tokenNodes) {
+              const dist = Math.abs(svgX - node.x);
+              if (dist < bestDist) {
+                bestDist = dist;
+                nearest = node;
               }
             }
+            if (nearest.label !== lastToken) {
+              lastToken = nearest.label;
+              inspect(tokenNodes.indexOf(nearest));
+            }
           }
-          unsettled ||= movingLens;
         }
+        unsettled ||= movingLens;
       }
     }
 
@@ -295,7 +303,9 @@ export function enablePointerMotion() {
     if (unsettled) frame = requestAnimationFrame(tick);
   };
 
-  const schedule = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(tick); };
+  const schedule = () => {
+    if (!frame && !document.hidden && !hasOpenModal()) frame = requestAnimationFrame(tick);
+  };
 
   const reset = () => {
     pointer = previous = undefined;
@@ -308,7 +318,7 @@ export function enablePointerMotion() {
     }
     for (const target of targets) target.dirty = true;
     lensDirty = true;
-    if (reduce.matches || !fine.matches || document.hidden) {
+    if (reduce.matches || !fine.matches || document.hidden || hasOpenModal()) {
       cancelAnimationFrame(frame);
       frame = 0;
       for (const target of targets) {
@@ -335,30 +345,53 @@ export function enablePointerMotion() {
     schedule();
   };
 
-  const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
-  document.addEventListener('pointermove', event => {
-    if (dialog?.open) return;
-    if (!fine.matches || reduce.matches || event.pointerType === 'touch') return;
+  const onPointerMove = (event: PointerEvent) => {
+    if (hasOpenModal() || !fine.matches || reduce.matches || event.pointerType === 'touch') return;
     pointer = { x: event.clientX, y: event.clientY };
     newPoint = true;
     schedule();
-  }, { passive: true });
-  document.addEventListener('pointerout', event => { if (!event.relatedTarget) reset(); });
-  document.addEventListener('toggle', () => {
-    if (dialog?.open) { reset(); return; }
+  };
+
+  const onPointerOut = (event: PointerEvent) => {
+    if (!event.relatedTarget) reset();
+  };
+
+  const onModalChange = (event: Event) => {
+    const open = (event as CustomEvent<{ open: boolean }>).detail?.open ?? hasOpenModal();
+    if (open) {
+      reset();
+      return;
+    }
     for (const t of targets) t.dirty = true;
     lensDirty = true;
-    if (pointer) schedule();
-  }, true);
+  };
+
+  const markDirty = () => {
+    for (const t of targets) t.dirty = true;
+    lensDirty = true;
+  };
+
+  document.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerout', onPointerOut);
+  document.addEventListener('notebook:modal', onModalChange);
   document.addEventListener('visibilitychange', reset);
   fine.addEventListener('change', reset);
   reduce.addEventListener('change', reset);
-  window.addEventListener('resize', () => {
-    for (const t of targets) t.dirty = true;
-    lensDirty = true;
-  }, { passive: true });
-  window.addEventListener('scroll', () => {
-    for (const t of targets) t.dirty = true;
-    lensDirty = true;
-  }, { passive: true });
+  window.addEventListener('resize', markDirty, { passive: true });
+  window.addEventListener('scroll', markDirty, { passive: true });
+
+  window.addEventListener('pagehide', () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    viewObserver?.disconnect();
+    resizeObserver?.disconnect();
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerout', onPointerOut);
+    document.removeEventListener('notebook:modal', onModalChange);
+    document.removeEventListener('visibilitychange', reset);
+    fine.removeEventListener('change', reset);
+    reduce.removeEventListener('change', reset);
+    window.removeEventListener('resize', markDirty);
+    window.removeEventListener('scroll', markDirty);
+  }, { once: true });
 }

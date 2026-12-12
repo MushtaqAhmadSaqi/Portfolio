@@ -1,21 +1,21 @@
 # 03 · Redesign progress
 
-**12 December 2026 · Phase 3 implemented locally.** Phase 1 baseline 42ee838. Phase 2 files were present at the start and Git showed them tracked under 144cccd before the Phase 3 edits. No commit, push or deployment by this phase. See the [homepage guide](04-HOMEPAGE.md).
+**12 December 2026 · Phase 5 implemented locally.** Phase 1 baseline `42ee838`, Phase 4 commit `ae3155a`. No commit, push or deployment by this phase. See [motion and showreel](06-MOTION-AND-SHOWREEL.md).
 
 ## Start the next session here
 
 1. Check `git status --short --branch` and `git log -1 --oneline`. Respect any new user changes. Baseline evidence describes the revision above.
 2. Read the [system](01-DESIGN-SYSTEM.md), [roadmap](02-ROADMAP.md) and Phase 2 results below. Keep the [baseline](baseline/) separate from [Phase 2 captures](phase-2/).
-3. Stop after Phase 3. When Phase 4 is requested, expand the short notes and supporting pages using confirmed evidence. Leave new motion and palette performance work for Phase 5.
+3. Stop after Phase 5. Next is Phase 6 cross-browser, physical-device, screen-reader, 400% zoom, and fresh Lighthouse verification.
 
 | Phase | State | Next evidence required |
 |---|---|---|
 | 1 · Audit, concepts and plan | Complete | [Audit](00-AUDIT.md), [system](01-DESIGN-SYSTEM.md), [roadmap](02-ROADMAP.md) and this log |
 | 2 · Foundation and palette | Implemented with performance exceptions | Repeat latency and frame tests on target hardware and complete assistive technology checks |
 | 3 · Homepage and global experience | Implemented | [Structure and verification](04-HOMEPAGE.md) · [Screenshots](phase-3/) |
-| 4 · Cases and supporting pages | Pending | Dates, responsibilities, fixture and media provenance, detailed case decisions, About |
-| 5 · Motion and showreel | Pending | Palette traces, selective effects, reel content and player checks |
-| 6 · QA and handoff | Pending | Final comparison with explicit passes, misses and unavailable checks |
+| 4 · Cases and supporting pages | Implemented (`ae3155a`) | Case studies, archive, evidence and media committed in `ae3155a` |
+| 5 · Motion and showreel | Implemented | [Motion and showreel](06-MOTION-AND-SHOWREEL.md) · Chrome QA & before/after palette traces complete |
+| 6 · QA and handoff | Pending | Safari, Firefox, physical mobile devices, screen reader, 400% zoom, Lighthouse |
 
 ## Decisions to retain
 
@@ -90,13 +90,26 @@ To reproduce, build and run `npm run preview -- --host 127.0.0.1 --port 4330`. S
 
 No physical-device, Safari, Firefox, screen reader, 400% zoom, fresh Lighthouse, field performance, PDF-present or live delivery test. The Phase 2 palette exceptions remain open. Phase 3 did not rerun the stress test, render the video or deploy.
 
+## Phase 5 evidence log
+
+**12 December 2026 · Working tree over `ae3155a`.** Implemented the Phase 5 motion hierarchy, Command Palette optimization (`modal.ts`, pre-laid-out `dialog.show()` + `.modal-scrim`, single-element header blur suppression, delegated option clicks, deferred close reset), batched `pointer-motion.ts`, idle-loaded Skardu contour canvas (`ridge-math.ts` + `hero-ridge.ts`), scoped View Transitions with Home ↔ About portrait continuity (`continuity.ts`), CSS scroll-driven case progress bar and figure reveals, 6-scene 16-second Remotion showreel (`1440×810`, 3,116,150 B MP4, 85,604 B poster), and Showreel Theater Mode (`showreel.ts`, `Showreel.astro`). See [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md) for full details.
+
+| Check | Result |
+|---|---|
+| Build and types | `npm run typecheck` passed for 51 files with 0 errors, warnings or hints. `npm run build` produced 12 pages cleanly. `showreel` `tsc --noEmit` passed. |
+| Bundles | Initial Home JS 9,861 B gzip; conditional `pointer-motion.js` 4,527 B, `hero-ridge.js` 2,905 B, `showreel.js` 1,448 B, `webmcp.js` 616 B gzip; Home + shared CSS 12,457 B gzip. |
+| Browser & accessibility | `site.mjs` passed 52 axe-core scans with 0 failures (`light`/`dark`, `360`/`1440`, 320–1920 px reflow, 200% text, no-JS, reduced preferences, forced colors). `home.mjs`, `cases.mjs` (96 nodes, 7 projects), and `phase5.mjs` (hero ridge, theater controls, 404 fallback, route/back-forward transitions, WebMCP, reduced motion) all passed. |
+| Showreel | Remotion rendered 480 frames (`1440×810`, 16 s) using `@fontsource` WOFF2 fonts and verified `public/media/` screenshots. Zero `.mp4` network request before user intent verified in both `home.mjs` and `phase5.mjs`. |
+| Palette (4× CPU, top) | Open p75 improved 264 → 136 ms (tap), 336 → 120 ms (click), 272 → 88 ms (Ctrl+K); close p75 improved 152/200/168 → 64/64/72 ms. Warm open medians 80 / 64 / 64 ms. |
+| Palette (4× CPU, scrolled) | Open p75 improved 312 → 232 ms (tap), 296 → 192 ms (click), 224 → 128 ms (Ctrl+K); close p75 improved 144/136/152 → 80/112/88 ms. |
+| Palette (1× CPU, top) | Open p75 **32 ms** across tap, click, and Ctrl+K; tap cadence **60.0 FPS** (`16.8 ms` p95 frame interval, `17 ms` worst gap); close p75 **16 / 40 / 40 ms**. |
+
 ## Open issues
 
-- [ ] **P2 performance exception** Reduce opening cost at the top and after scrolling and frame gaps. Repeat with rapid multi-character input, physical touch and normal GPU rendering. No new Lighthouse or field measurements.
+- [x] **P2 performance exception (1× CPU & 4× CPU Ctrl+K)** Root cause fixed (`dialog.showModal()` 638-element inert cascade replaced by pre-laid-out `dialog.show()` + `createModal`); processing time dropped 72–75%. Under `--disable-gpu` 4× CPU throttling, synthetic tap/click input delay + post-scroll rasterization leaves first-open p75 at 120–232 ms (`42–49 FPS`) — verify on physical mobile GPU in Phase 6.
 - [x] **P2** Fixed terminal theme reply, 320 px Colophon overflow, keyboard token selection, shortcut help wrapping, attention control and chip positioning, preview hit area and contrast source.
-- [ ] **P4** Confirm missing project roles/dates, ledger name and link, NAT flow, CSP/GA4 details and any benchmark methods. Obtain approved artifacts or publish text-only evidence. Reconcile OpenPrep counts without adding rounded track totals.
-- [ ] **P4–5** Preserve hashes and native behavior as content moves. Verify Lab and skill states, new image readability and actual reel vs source before any re-render.
-- [ ] **P6** Measure fresh Lighthouse, actual devices, browser engines, assistive tech and zoom. Recheck mocked forms, PDF-present build and WebMCP availability separately. Record field data only if available.
+- [x] **P4–5** Preserved hashes and native behavior, verified updated 16-second showreel vs source, added Theater Mode with native fallback, and verified WebMCP registration.
+- [ ] **P6** Measure fresh Lighthouse, physical devices, Safari/WebKit, Firefox, screen reader, 400% zoom, PDF-present build and mocked/live contact. Record field data only if available.
 
 ## Update convention
 

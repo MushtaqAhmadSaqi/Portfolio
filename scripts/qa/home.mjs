@@ -62,13 +62,17 @@ try {
     assert.ok(await page.locator('.lab-notes details[open]').count());
     assert.equal(transfers, 0, 'Video requested before intent');
     await page.locator('.play-reel').press('Enter');
-    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    await page.waitForSelector('#showreel-dialog[open]');
+    await page.waitForFunction(() => document.querySelector('#showreel-dialog video').currentTime > 0);
     assert.ok(transfers > 0);
-    const dimensions = await page.locator('video').evaluate(v => {
+    const dimensions = await page.locator('#showreel-dialog video').evaluate(v => {
       v.pause();
       return [v.videoWidth, v.videoHeight, Math.round(v.duration)];
     });
-    assert.deepEqual(dimensions, [1280,720,14]);
+    assert.deepEqual(dimensions, [1440, 810, 16]);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#showreel-dialog:not([open])');
+    assert.ok(await page.locator('.play-reel:focus').count());
     await page.locator('.primary-nav [href="/about"]').click();
     await page.waitForSelector('.primary-nav [href="/about"][aria-current]');
     await page.locator('.wordmark').click();

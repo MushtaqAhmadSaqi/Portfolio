@@ -2,8 +2,8 @@ export const durations = {
   instant: 100,
   fast: 140,
   base: 200,
-  slow: 240,
-  scene: 400,
+  slow: 280,
+  scene: 420,
 } as const;
 
 export const springs = {

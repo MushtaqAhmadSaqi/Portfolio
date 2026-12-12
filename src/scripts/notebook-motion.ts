@@ -4,25 +4,30 @@ export function initNotebookMotion() {
   const root = document.documentElement;
   const reduce = useReducedMotion();
   const fine = usePointerFine();
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
   const visibility = () => root.toggleAttribute('data-foreground', !document.hidden);
   visibility();
   document.addEventListener('visibilitychange', visibility);
 
   const header = document.querySelector('.site-header');
   const sentinel = document.querySelector('.scroll-sentinel');
+  let glassObserver: IntersectionObserver | undefined;
   if (header && sentinel && 'IntersectionObserver' in window) {
-    const glass = new IntersectionObserver(([record]) => {
+    glassObserver = new IntersectionObserver(([record]) => {
       if (record) header.toggleAttribute('data-scrolled', !record.isIntersecting && record.boundingClientRect.bottom < 1);
     });
-    glass.observe(sentinel);
+    glassObserver.observe(sentinel);
   }
 
   const loadPointer = (event: PointerEvent) => {
-    if (event.pointerType === 'touch' || reduce.matches || !fine.matches) return;
+    if (event.pointerType === 'touch' || reduce.matches || !fine.matches || saveData) return;
     document.removeEventListener('pointermove', loadPointer);
     void import('./pointer-motion').then(({ enablePointerMotion }) => enablePointerMotion());
   };
-  document.addEventListener('pointermove', loadPointer, { passive: true });
+  if (!saveData) {
+    document.addEventListener('pointermove', loadPointer, { passive: true });
+  }
 
   const hero = document.querySelector('[data-hero-title]');
   if (!reduce.matches && window.scrollY < 40 && !document.hidden) hero?.setAttribute('data-hero-ready', '');
@@ -47,7 +52,11 @@ export function initNotebookMotion() {
       if (item.dataset.revealState === 'scroll') item.dataset.revealState = 'done';
     }
   }, { threshold: .75 });
-  const headings = new Set(document.querySelectorAll<HTMLElement>('[data-reveal], .section-heading h2, #contact-title, .page-intro h1'));
+  const headings = new Set(
+    document.querySelectorAll<HTMLElement>(
+      '[data-reveal], .section-heading h2, #contact-title, .page-intro h1, .chapter > h2, .chapter > div > h2, .story h2, #showreel-title, #lab-title, #approach-title',
+    ),
+  );
   for (const heading of headings) {
     reveal.observe(heading);
     if (timeline) settle.observe(heading);
@@ -76,6 +85,8 @@ export function initNotebookMotion() {
   }, { threshold: .65 });
   for (const number of document.querySelectorAll('[data-count-value]')) count.observe(number);
 
+  let photoObserver: IntersectionObserver | undefined;
+  let photoSchedule: (() => void) | undefined;
   if (!timeline) {
     const photo = document.querySelector<HTMLElement>('[data-case-preview]');
     if (photo) {
@@ -91,15 +102,30 @@ export function initNotebookMotion() {
         const progress = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
         photo.style.setProperty('--photo-travel', `${(progress * 10 - 5).toFixed(2)}px`);
       };
-      const schedule = () => { if (inView && !frame) frame = requestAnimationFrame(update); };
-      const observer = new IntersectionObserver(([entry]) => {
+      photoSchedule = () => { if (inView && !frame) frame = requestAnimationFrame(update); };
+      photoObserver = new IntersectionObserver(([entry]) => {
         inView = entry?.isIntersecting ?? false;
-        schedule();
+        photoSchedule?.();
       });
-      observer.observe(photo);
-      window.addEventListener('scroll', schedule, { passive: true });
-      document.addEventListener('visibilitychange', schedule);
-      reduce.addEventListener('change', schedule);
+      photoObserver.observe(photo);
+      window.addEventListener('scroll', photoSchedule, { passive: true });
+      document.addEventListener('visibilitychange', photoSchedule);
+      reduce.addEventListener('change', photoSchedule);
     }
   }
+
+  window.addEventListener('pagehide', () => {
+    document.removeEventListener('visibilitychange', visibility);
+    document.removeEventListener('pointermove', loadPointer);
+    glassObserver?.disconnect();
+    reveal.disconnect();
+    settle.disconnect();
+    count.disconnect();
+    photoObserver?.disconnect();
+    if (photoSchedule) {
+      window.removeEventListener('scroll', photoSchedule);
+      document.removeEventListener('visibilitychange', photoSchedule);
+      reduce.removeEventListener('change', photoSchedule);
+    }
+  }, { once: true });
 }

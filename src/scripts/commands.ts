@@ -1,4 +1,5 @@
 import { inkSpread } from './continuity';
+import { createModal } from './modal';
 
 const root = document.documentElement;
 const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
@@ -37,6 +38,7 @@ function toggleTheme() {
   });
   return theme;
 }
+
 let toastTimer: number | undefined;
 let copyTimer: number | undefined;
 function notify(message: string) {
@@ -67,6 +69,7 @@ async function copyEmail(email: string, control?: HTMLButtonElement) {
 
 export function initCommands() {
   const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
+  const scrim = document.querySelector<HTMLElement>('[data-command-scrim]');
   const trigger = document.querySelector<HTMLButtonElement>('[data-command-open]');
   const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
   if (themeButton) {
@@ -74,7 +77,7 @@ export function initCommands() {
     systemTheme.addEventListener('change', updateThemeControl);
     updateThemeControl();
   }
-  if (!dialog) return;
+  if (!dialog || !scrim) return;
   const email = dialog.dataset.email ?? '';
   if (copyButton) {
     copyButton.hidden = false;
@@ -99,7 +102,9 @@ export function initCommands() {
   let visible = options;
   let active = 0;
   let marked = options[0];
-  let previousFocus: HTMLElement | null = null;
+  let lastQuery = '';
+  let resetTimer: number | undefined;
+
   const shortcut = trigger.querySelector('[data-shortcut]');
   if (shortcut && /Mac|iPhone|iPad/.test(navigator.userAgent)) {
     shortcut.textContent = '⌘ K';
@@ -141,11 +146,13 @@ export function initCommands() {
 
   const filter = () => {
     const query = input.value.trim().toLowerCase();
-    const next = searchable.filter(item => item.text.includes(query)).map(item => item.option);
-    if (next.length === visible.length && next.every((option, index) => option === visible[index])) return;
-    for (const option of options) {
-      const hidden = !next.includes(option);
-      if (option.hidden !== hidden) option.hidden = hidden;
+    if (query === lastQuery) return;
+    lastQuery = query;
+    const next: HTMLElement[] = [];
+    for (const item of searchable) {
+      const match = query === '' || item.text.includes(query);
+      if (item.option.hidden === match) item.option.hidden = !match;
+      if (match) next.push(item.option);
     }
     visible = next;
     empty.hidden = visible.length > 0;
@@ -154,19 +161,41 @@ export function initCommands() {
     if (list && dialog.open) list.scrollTop = 0;
   };
 
+  const flushReset = () => {
+    resetTimer = undefined;
+    if (input.value || !terminal.hidden) {
+      input.value = '';
+      terminal.hidden = true;
+      search.hidden = false;
+      filter();
+    }
+    mark(0);
+  };
+
+  const modal = createModal(dialog, scrim, {
+    focusTarget: () => (terminal.hidden ? input : terminalInput),
+    onBeforeOpen: () => {
+      if (resetTimer !== undefined) {
+        window.clearTimeout(resetTimer);
+        flushReset();
+      }
+      input.setAttribute('aria-expanded', String(visible.length > 0));
+    },
+    onAfterClose: () => {
+      input.setAttribute('aria-expanded', 'false');
+      if (input.value || !terminal.hidden || active !== 0) {
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(flushReset, 170);
+      }
+    },
+  });
+
   const showSearch = () => {
     terminal.hidden = true;
     search.hidden = false;
     input.value = '';
     filter();
     input.focus();
-  };
-
-  const open = () => {
-    previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
-      ? document.activeElement : trigger;
-    input.setAttribute('aria-expanded', String(visible.length > 0));
-    dialog.showModal();
   };
 
   const navigate = (href: string) => {
@@ -179,7 +208,7 @@ export function initCommands() {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
         section?.scrollIntoView({ block: 'start' });
-        previousFocus = null;
+        modal.clearPreviousFocus();
       }
     } else {
       location.assign(url);
@@ -194,48 +223,24 @@ export function initCommands() {
       terminalInput.focus();
       return;
     }
-    dialog.close();
+    modal.close();
     if (option.dataset.href) navigate(option.dataset.href);
     if (option.dataset.action === 'copy') void copyEmail(email);
     if (option.dataset.action === 'theme') toggleTheme();
   };
 
-  trigger.addEventListener('click', open);
-  dialog.querySelector('[data-command-close]')?.addEventListener('click', () => dialog.close());
+  trigger.addEventListener('click', () => modal.open(trigger));
+  dialog.querySelector('[data-command-close]')?.addEventListener('click', () => modal.close());
   dialog.querySelector('[data-terminal-back]')?.addEventListener('click', showSearch);
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
-    if (input.value || !terminal.hidden) {
-      input.value = '';
-      terminal.hidden = true;
-      search.hidden = false;
-      filter();
-    }
-    mark(0);
-    input.setAttribute('aria-expanded', 'false');
-    if (previousFocus && document.activeElement !== previousFocus) previousFocus.focus({ preventScroll: true });
-    previousFocus = null;
-  });
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const controls = [...dialog.querySelectorAll<HTMLElement>('button, input')]
-      .filter(control => control.getClientRects().length > 0);
-    const first = controls[0];
-    const last = controls.at(-1);
-    const from = event.shiftKey ? first : last;
-    const to = event.shiftKey ? last : first;
-    if (to && document.activeElement === from) {
-      event.preventDefault();
-      to.focus();
-    }
-  });
+
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
       event.preventDefault();
-      if (dialog.open) dialog.close();
-      else open();
+      if (modal.isOpen()) modal.close();
+      else modal.open(trigger);
     }
   });
+
   input.addEventListener('input', filter);
   input.addEventListener('keydown', event => {
     if (event.isComposing || !visible.length) return;
@@ -250,7 +255,13 @@ export function initCommands() {
       if (option) run(option);
     }
   });
-  for (const option of options) option.addEventListener('click', () => run(option));
+
+  list?.addEventListener('click', event => {
+    const option = event.target instanceof Element
+      ? event.target.closest<HTMLElement>('[data-command-option]')
+      : null;
+    if (option) run(option);
+  });
 
   terminalForm?.addEventListener('submit', event => {
     event.preventDefault();
@@ -269,7 +280,7 @@ export function initCommands() {
       case 'cat': {
         const project = projectOptions.find(option => option.dataset.href?.split('/').pop() === arg);
         if (project) {
-          dialog.close();
+          modal.close();
           navigate(project.dataset.href ?? '/#work');
           return;
         }

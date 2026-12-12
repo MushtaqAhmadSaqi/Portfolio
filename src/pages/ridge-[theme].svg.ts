@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { ink, paper, type Palette } from '../lib/themes';
+import { section } from '../lib/ridge-math';
 
 export const getStaticPaths = () => [
   { params: { theme: 'ink' }, props: { colors: ink } },
@@ -8,17 +9,7 @@ export const getStaticPaths = () => [
 
 // An imaginary relief study, built once per theme. Each section hides the
 // lines behind it. The changing slope and spacing describe depth at rest.
-const { sin, cos, exp, abs, round } = Math;
-function section(x: number, t: number) {
-  const ridge = (center: number, width: number, height: number) =>
-    height * exp(-Math.pow(abs((x - center) / width), 1.22));
-  const peak = ridge(358 - 99*t + 26*sin(7*t), 75 + t*65, 213);
-  const east = ridge(516 + 74*t, 61, 100 + 29*sin(t*8));
-  const west = ridge(164 - 66*t, 63, 79);
-  const folds = 10*sin(x/27 + 5*t) + 5*cos(x/11 - t*8) + 3*sin(x/6 + t*9);
-  return 267 + t*137 - (peak + east + west + folds) * Math.pow(1-t, 1.38)
-    + 17*sin(x/67 - 7*t) * t;
-}
+const { round } = Math;
 export const GET: APIRoute<{colors: Palette}> = ({props: {colors}}) => {
   const paperMode = colors['bg-canvas'] === paper['bg-canvas'];
   const line = colors.focus;

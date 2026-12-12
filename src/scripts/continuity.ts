@@ -9,6 +9,11 @@ const fine = usePointerFine();
 let themeTransition: ViewTransition | undefined;
 reduce.addEventListener('change', () => { if (reduce.matches) themeTransition?.skipTransition(); });
 
+function isNearViewport(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0 && rect.bottom > -80 && rect.top < innerHeight + 80;
+}
+
 export function inkSpread(origin: HTMLElement | null, apply: () => void) {
   if (reduce.matches || !fine.matches || typeof document.startViewTransition !== 'function' ||
     !('Animation' in window) || !('animate' in document.documentElement) ||
@@ -35,7 +40,7 @@ export function inkSpread(origin: HTMLElement | null, apply: () => void) {
       return;
     }
     root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, {
-      duration: durations.slow,
+      duration: durations.scene,
       easing: 'cubic-bezier(.2,0,0,1)',
       pseudoElement: '::view-transition-new(root)',
     });
@@ -48,37 +53,75 @@ export function inkSpread(origin: HTMLElement | null, apply: () => void) {
 
 export function initProjectContinuity() {
   const previews = Array.from(document.querySelectorAll<HTMLElement>('[data-shared-preview]'));
-  if (!previews.length) return;
+  const portrait = document.querySelector<HTMLElement>('[data-shared-portrait]');
   const casePhoto = previews.find(item => item.hasAttribute('data-case-preview'));
   const native = 'onpageswap' in window && 'onpagereveal' in window;
   const slugOf = (url?: string) => url ? /^\/projects\/([a-z0-9-]+)\/?$/.exec(new URL(url, location.href).pathname)?.[1] : undefined;
-  const forget = (photo: HTMLElement, change?: ViewTransition) => {
+  const pathOf = (url?: string) => url ? new URL(url, location.href).pathname : undefined;
+  const isHomeAboutPair = (a?: string, b?: string) => (a === '/' && b === '/about') || (a === '/about' && b === '/');
+
+  const forget = (el: HTMLElement, change?: ViewTransition) => {
     if (!change) return;
     // A quick second navigation may cancel the incoming transition before it is ready.
     void change.ready.catch(() => {});
-    void change.finished.catch(() => {}).finally(() => photo.style.removeProperty('view-transition-name'));
+    void change.finished.catch(() => {}).finally(() => el.style.removeProperty('view-transition-name'));
   };
+
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    delete document.documentElement.dataset.inkSpread;
+    for (const el of previews) el.style.removeProperty('view-transition-name');
+    portrait?.style.removeProperty('view-transition-name');
+  });
+
+  if (!previews.length && !portrait) return;
 
   if (native) {
     window.addEventListener('pageswap', event => {
       const { activation, viewTransition } = event as NavigationEvent;
       if (!viewTransition || reduce.matches) return;
-      const slug = slugOf(activation?.entry?.url) ?? casePhoto?.dataset.sharedPreview;
+      const targetUrl = activation?.entry?.url;
+      const targetSlug = slugOf(targetUrl);
+      const currentSlug = casePhoto?.dataset.sharedPreview;
+      if (currentSlug && targetSlug && currentSlug !== targetSlug) return;
+
+      const slug = targetSlug ?? currentSlug;
       const photo = previews.find(item => item.dataset.sharedPreview === slug);
-      if (!photo || !slug) return;
-      photo.style.viewTransitionName = `notebook-preview-${slug}`;
-      forget(photo, viewTransition);
+      if (photo && slug && isNearViewport(photo)) {
+        photo.style.viewTransitionName = `notebook-preview-${slug}`;
+        forget(photo, viewTransition);
+        return;
+      }
+
+      if (portrait && isHomeAboutPair(location.pathname, pathOf(targetUrl)) && isNearViewport(portrait)) {
+        portrait.style.viewTransitionName = 'notebook-portrait';
+        forget(portrait, viewTransition);
+      }
     });
+
     window.addEventListener('pagereveal', event => {
       const { viewTransition } = event as NavigationEvent;
       if (!viewTransition || reduce.matches) return;
       const activation = (window as Window & { navigation?: { activation?: { from?: { url?: string } } } }).navigation?.activation;
       const from = activation?.from?.url || document.referrer;
-      const slug = casePhoto?.dataset.sharedPreview ?? slugOf(from);
+      if (!from || new URL(from).origin !== location.origin) return;
+
+      const fromSlug = slugOf(from);
+      const currentSlug = casePhoto?.dataset.sharedPreview;
+      if (currentSlug && fromSlug && currentSlug !== fromSlug) return;
+
+      const slug = currentSlug ?? fromSlug;
       const photo = previews.find(item => item.dataset.sharedPreview === slug);
-      if (!photo || !slug || !from || new URL(from).origin !== location.origin) return;
-      photo.style.viewTransitionName = `notebook-preview-${slug}`;
-      forget(photo, viewTransition);
+      if (photo && slug && isNearViewport(photo)) {
+        photo.style.viewTransitionName = `notebook-preview-${slug}`;
+        forget(photo, viewTransition);
+        return;
+      }
+
+      if (portrait && isHomeAboutPair(pathOf(from), location.pathname) && isNearViewport(portrait)) {
+        portrait.style.viewTransitionName = 'notebook-portrait';
+        forget(portrait, viewTransition);
+      }
     });
     return;
   }
@@ -98,7 +141,7 @@ export function initProjectContinuity() {
       casePhoto.animate([
         { transform: `translate(${receipt.x - box.left}px, ${receipt.y - box.top}px) scale(${sx}, ${sy})`, opacity: .64 },
         { transform: 'none', opacity: 1 },
-      ], { duration: durations.slow, easing: smooth });
+      ], { duration: durations.scene, easing: smooth });
     } catch { /* A blocked or expired receipt leaves native navigation intact. */ }
     return;
   }
@@ -106,8 +149,8 @@ export function initProjectContinuity() {
   document.addEventListener('click', event => {
     if (reduce.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey ||
       !(event.target instanceof Element)) return;
-    const link = event.target.closest<HTMLAnchorElement>('.project-link');
-    if (!link || link.target && link.target !== '_self') return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href^="/projects/"]');
+    if (!link || (link.target && link.target !== '_self')) return;
     const url = new URL(link.href);
     const slug = slugOf(url.href);
     const photo = previews.find(item => item.dataset.sharedPreview === slug);

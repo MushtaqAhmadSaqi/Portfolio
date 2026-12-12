@@ -77,7 +77,7 @@ Update `src/pages/projects/[slug].astro`, `src/components/Architecture.astro`, `
 
 ## Phase 5 · Motion and showreel
 
-Start with the Phase 2 palette traces and repeat measurements on the new Home. Test first and warm native dialog activation at the top and after scrolling. Keep keyboard focus synchronous. Evaluate each added effect independently with CPU slowdown and reduced preferences. Preserve the static relief and readable no-script experience. Review actual reel content, dimensions, credits, poster, playback and accessible description before changing the composition or player. Retain a no-preload fallback.
+Implemented in [06-MOTION-AND-SHOWREEL.md](06-MOTION-AND-SHOWREEL.md). Includes the refined motion token scale, shared `createModal` controller fixing Command Palette style/layout cascades, batched pointer tracking, idle-loaded interactive Skardu contour canvas over the static relief SVG, scoped View Transitions + portrait continuity, CSS scroll-driven case progress and figure reveals, rebuilt 16-second Remotion showreel (`1440×810`), and accessible Theater Mode dialog player.
 
 ## Phase 6 · QA and handoff
 
