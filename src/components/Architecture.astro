@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   title: string;
-  diagram: CollectionEntry<'projects'>['data']['diagram'];
+  diagram: NonNullable<CollectionEntry<'projects'>['data']['diagram']>;
 }
 const { title, diagram } = Astro.props;
 const points = new Map(diagram.nodes.map((node, index) => [node.id, 125 + index * 250]));

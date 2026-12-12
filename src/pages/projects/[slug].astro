@@ -1,12 +1,13 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { orderedProjects } from '../../lib/projects';
 import Notebook from '../../layouts/Notebook.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import EvidenceCount from '../../components/EvidenceCount.astro';
 import BrutalTag from '../../components/primitives/BrutalTag.astro';
 
 export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.no.localeCompare(b.data.no));
+  const projects = await orderedProjects();
   return projects.map((project, index) => ({
     params: { slug: project.id },
     props: { project, next: projects[(index + 1) % projects.length] },
@@ -29,12 +30,12 @@ const sections = headings.filter(heading => heading.depth === 2);
     <div class="case-overview">
       <dl class="case-meta">
         <div><dt>Role</dt><dd>{data.role}</dd></div>
-        <div><dt>Timeline</dt><dd>{data.term}</dd></div>
+        {data.term && <div><dt>Timeline</dt><dd>{data.term}</dd></div>}
         {data.team && <div><dt>Team</dt><dd>{data.team}</dd></div>}
         <div><dt>Stack</dt><dd><ul class="case-stack" aria-label="Technology stack">{data.stack.map(tech => <BrutalTag variant="tag" as="li">{tech}</BrutalTag>)}</ul></dd></div>
         <div><dt>Links</dt><dd>{[...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])].map(link => <a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}</dd></div>
       </dl>
-      {data.preview ? <ProjectPreview {...data.preview} slug={project.id} eager /> : <p class="case-proof"><EvidenceCount text={data.proof} metric="1,001" /></p>}
+      {data.preview ? <ProjectPreview {...data.preview} slug={project.id} eager /> : <p class="case-proof">{data.count ? <EvidenceCount text={data.proof} metric={data.count} /> : data.proof}</p>}
     </div>
     <div class="case-body case-story">
       <aside class="case-rail">

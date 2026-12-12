@@ -35,7 +35,7 @@ export const glassOpacity = 0.94;
 
 function declarations(colors: Palette, scheme: 'dark' | 'light') {
   const values = Object.entries(colors).map(([key, value]) => `--${key}:${value}`);
-  return [`color-scheme:${scheme}`, ...values].join(';');
+  return [`color-scheme:${scheme}`, `--ridge:url(/ridge-${scheme === "dark" ? "ink" : "paper"}.svg)`, ...values].join(';');
 }
 
 const light = declarations(paper, 'light');

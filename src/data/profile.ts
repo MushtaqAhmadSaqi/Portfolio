@@ -7,8 +7,8 @@ const resume = existsSync('public/resume.pdf')
 export const profile = {
   name: 'Mushtaq Ahmad',
   fullName: 'Mushtaq Ahmad Saqi',
-  role: 'AI undergraduate and frontend developer',
-  description: 'I build web tools for how we learn. I study AI at COMSATS Islamabad and co-founded OpenPrep, a free exam-prep platform.',
+  role: 'Frontend Engineer and Applied AI Developer',
+  description: 'I study AI at COMSATS University Islamabad, build tools for developers and co-founded OpenPrep for students preparing for entrance exams.',
   email: 'mushtaqahmedsaqi1234@gmail.com',
   location: 'Islamabad, Pakistan',
   timezone: 'PKT / UTC+5',
@@ -67,10 +67,11 @@ export const lab = [
 ];
 
 export const timeline = [
-  { date: 'Oct 2026', title: 'GCI World AI course', place: 'University of Tokyo · Matsuo & Iwasawa Lab', note: 'Python, data preprocessing and classical ML baselines.' },
-  { date: 'Aug–Sep 2026', title: 'Frontend engineering intern', place: 'Horquva LLC', note: 'Built reusable React components and client-side data flows during an eight-week remote internship.' },
-  { date: 'Aug–Sep 2026', title: 'Backend internship track', place: 'FlyRank', note: 'Worked on backend automation and context engineering tasks.' },
-  { date: 'Mar 2026–present', title: 'Co-founder and frontend developer', place: 'OpenPrep', note: 'Co-built free timed practice and question review for Pakistani entry-test students.' },
+  { date: 'Oct 2026', title: 'GCI World AI Course', place: 'University of Tokyo · Matsuo & Iwasawa Lab', note: 'Python, data preprocessing and classical ML baselines.' },
+  { date: 'Aug–Sep 2026', title: 'Frontend Engineering Intern', place: 'Horquva LLC', note: 'Built reusable React components and client-side data flows during an eight-week remote internship.' },
+  { date: 'Aug–Sep 2026', title: 'Backend Internship Track', place: 'FlyRank', note: 'Worked on backend automation and context engineering tasks.' },
+  { date: 'Mar 2026–present', title: 'Co-founder and Frontend Developer', place: 'OpenPrep', note: 'Co-built free timed practice and question review for Pakistani entry-test students.' },
+  { date: 'Leadership', title: 'Graphics Co-Head', place: 'COMSATS Innovation Society', note: 'Graphic design for the student society.' },
   { date: 'Undergraduate', title: 'BS Artificial Intelligence', place: 'COMSATS University Islamabad', note: 'CGPA 3.60 / 4.00.' },
 ];
 

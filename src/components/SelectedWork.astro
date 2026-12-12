@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectPreview from './ProjectPreview.astro';
+import EvidenceCount from './EvidenceCount.astro';
+
+interface Props { projects: CollectionEntry<'projects'>[] }
+const { projects } = Astro.props;
+const featured = projects.filter(({ data }) => data.home);
+const more = projects.filter(({ data }) => !data.home);
+---
+<section class="shell work-section" id="work" aria-labelledby="work-title">
+  <header class="section-heading">
+    <h2 id="work-title">Selected work</h2>
+    <span class="mono muted">{String(featured.length).padStart(2, '0')} projects</span>
+  </header>
+  <ol class="work-index">
+    {featured.map(({ id, data }) => (
+      <li class="work-row" data-motion-row data-project={id}>
+        <div class="entry-copy">
+          <p class="eyebrow"><span class="index">{data.no} /</span>{data.domain}</p>
+          <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
+          <p class="summary">{data.count ? <EvidenceCount text={data.outcome} metric={data.count} /> : data.outcome}</p>
+          <div class="project-actions">
+            <span class="entry-action" aria-hidden="true">{data.term ? 'Read case study' : 'Project notes'} →</span>
+            {data.links.map(link => (
+              <a class="text-link external" href={link.url}>
+                {link.url.startsWith('https://github.com/') ? 'Source code' : 'Live site'}
+                <span class="sr-only"> for {data.title}</span><span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        {data.preview && <ProjectPreview {...data.preview} slug={id} domain={data.domain} year={data.year} />}
+        {id === 'promptdiet' && (
+          <figure class="fixture" aria-label="PromptDiet repository benchmark, Webpack and Jest build log">
+            <figcaption class="mono">Build log <span>Webpack + Jest</span></figcaption>
+            <div class="compression">
+              <div><strong>401</strong><span class="mono">input lines</span></div>
+              <svg viewBox="0 0 240 136" aria-hidden="true" preserveAspectRatio="none" fill="none">
+                {Array.from({ length: 35 }, (_, i) => (
+                  <path d={`M0 ${2 + i * 3.87} C115 ${2 + i * 3.87} 110 ${53 + i * .88} 240 ${53 + i * .88}`} stroke="url(#stream)" />
+                ))}
+                <defs><linearGradient id="stream">
+                  <stop stop-color="var(--accent-cool)" stop-opacity=".45" />
+                  <stop offset="1" stop-color="var(--accent)" />
+                </linearGradient></defs>
+              </svg>
+              <div><strong>13</strong><span class="mono">output lines</span></div>
+            </div>
+            <p class="mono">Benchmark fixture <span>Stack trace retained</span></p>
+          </figure>
+        )}
+      </li>
+    ))}
+  </ol>
+  <div class="more-work">
+    <h3>Other projects</h3>
+    {more.map(({id, data}) => (
+      <a href={`/projects/${id}`}>{data.title} <span aria-hidden="true">↗</span></a>
+    ))}
+  </div>
+</section>

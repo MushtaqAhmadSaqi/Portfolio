@@ -86,7 +86,7 @@
 }
 .attention:is(:focus-within, [data-highlighted]) .attention-highlight { clip-path: inset(0); }
 @media (hover: hover) and (pointer: fine) {
-  .hero-grid:has([data-attention-token]:hover) .attention-highlight,
+  .lab-demo:has([data-attention-token]:hover) .attention-highlight,
   .attention:hover .attention-highlight { clip-path: inset(0); }
 }
 .attention-highlight path { fill: none; stroke: var(--accent); stroke-width: 1.9; opacity: var(--weight); }

@@ -11,7 +11,7 @@ interface Props {
   year?: string;
 }
 const { name, alt, eager = false, slug, domain, year } = Astro.props;
-const sizes = eager ? '(max-width: 767px) 90vw, 850px' : '(max-width: 767px) 82vw, 600px';
+const sizes = eager ? '(max-width: 767px) 90vw, 850px' : '(max-width: 767px) 94vw, (max-width: 1200px) 51vw, 690px';
 ---
 {eager ? (
   <figure class="project-preview" data-shared-preview={slug} data-case-preview="">

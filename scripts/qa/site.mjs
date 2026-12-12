@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { launch, url, axePath } from './browser.mjs';
 
 const browser = await launch();
-const routes = ['/', '/about', '/colophon', '/projects/openprep', '/projects/comsatsprephub',
+const routes = ['/', '/about', '/colophon', '/projects/promptdiet', '/projects/openprep', '/projects/comsatsprephub', '/projects/regongches',
   '/projects/edulearn', '/projects/hotel-management-system', '/missing-page'];
 const failures = [];
 let scans = 0;
@@ -77,10 +77,19 @@ try {
           await page.locator('#work').evaluate(e => e.scrollIntoView());
           await page.waitForTimeout(500);
           await capture(page, prefix + '-work');
-          const filters = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e =>
-            getComputedStyle(e).backdropFilter !== 'none').length);
-          assert.ok(filters <= 1);
-          await page.locator('.project-preview').first().click({force: true});
+          const filters = await page.evaluate(() => [...document.querySelectorAll('*')].flatMap(e => {
+            // Native video fallback children can report an empty computed value.
+            const value = getComputedStyle(e).backdropFilter;
+            return value && value !== 'none' ? [[e.nodeName, value]] : [];
+          }));
+          assert.ok(filters.length <= 1, JSON.stringify(filters));
+          const preview = page.locator('[data-project="openprep"] .project-preview');
+          await preview.scrollIntoViewIfNeeded();
+          assert.equal(await preview.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            return document.elementFromPoint(box.x + box.width/2,box.y + box.height/2)?.closest('a')?.pathname;
+          }), '/projects/openprep');
+          await preview.click({force:true});
           await page.waitForURL('**/projects/openprep');
           await page.waitForTimeout(400);
           await page.goto(url);
@@ -94,7 +103,7 @@ try {
         if (path === '/about' || path === '/projects/openprep') await capture(page, prefix + '-' + path.split('/').pop());
         await scan(page, prefix + path);
         if (!touch) {
-          for (const w of [320,390,640,768,1024]) {
+          for (const w of [320,390,640,768,1024,1920]) {
             await page.setViewportSize({width:w, height:800});
             await reflow(page, colorScheme + ' ' + w + path);
             if (path === '/' && w === 320) {

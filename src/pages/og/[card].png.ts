@@ -9,7 +9,7 @@ import { profile } from '../../data/profile';
 
 interface Card { title: string; label: string; note: string }
 const cards: Record<string, Card> = {
-  home: { title: 'I build tools for how we learn.', label: 'AI undergraduate / Frontend developer', note: 'Mushtaq Ahmad · Islamabad, Pakistan' },
+  home: { title: profile.name, label: profile.role, note: 'BS Artificial Intelligence · COMSATS University Islamabad' },
   about: { title: 'From Skardu to Islamabad.', label: 'About Mushtaq', note: profile.role },
   colophon: { title: 'Colophon', label: 'Design and engineering', note: 'Type, themes and the build behind The Lab Notebook.' },
 };

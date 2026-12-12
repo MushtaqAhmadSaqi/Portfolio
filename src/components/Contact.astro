@@ -9,8 +9,9 @@ const emailLink = `mailto:${profile.email}`;
 ---
 <section class="shell ruled-section contact-section" id="contact" aria-labelledby="contact-title">
   <div class="contact-intro">
-    <h2 id="contact-title">Let’s talk.</h2>
-    <p>I’m looking for frontend, full-stack and applied AI internships. Tell me what you’re building.</p>
+    <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> {profile.location} · UTC+5</p>
+    <h2 id="contact-title">Let’s work <em>together.</em></h2>
+    <p>I’m open to frontend, full-stack and applied AI internships in Islamabad or remotely. Tell me about your team and what you’re building.</p>
     <div class="email-line">
       <a href={emailLink} class="email-link ink-link">{profile.email}</a>
       <button type="button" class="icon-button" data-copy-email hidden aria-label="Copy email address">

@@ -1,101 +1,87 @@
 ---
-import { getCollection } from 'astro:content';
 import Notebook from '../layouts/Notebook.astro';
+import HomeIntro from '../components/HomeIntro.astro';
+import SelectedWork from '../components/SelectedWork.astro';
 import Attention from '../components/Attention.astro';
-import ProjectPreview from '../components/ProjectPreview.astro';
 import Contact from '../components/Contact.astro';
-import EvidenceCount from '../components/EvidenceCount.astro';
-import LiquidGlass from '../components/primitives/LiquidGlass.astro';
-import BrutalTag from '../components/primitives/BrutalTag.astro';
-import Reveal from '../components/primitives/Reveal.astro';
+import Showreel from '../components/Showreel.astro';
 import { approach, lab, profile, timeline } from '../data/profile';
+import { orderedProjects } from '../lib/projects';
+import '../styles/home.css';
 
-const projects = (await getCollection('projects', ({ data }) => data.home)).sort((a, b) => a.data.no.localeCompare(b.data.no));
+const projects = await orderedProjects();
 ---
-<Notebook title="Mushtaq Ahmad · AI Undergraduate & Frontend Developer" description={profile.description} path="/">
-  <section class="shell hero-grid" id="top" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow hero-role">AI undergraduate <span aria-hidden="true">/</span> Frontend developer</p>
-      <h1 class="hero-heading" id="hero-title" data-hero-title><span class="hero-mask"><span>I build tools</span></span>{' '}<span class="hero-mask hero-line"><span>for how we <em data-attention-token>learn.</em></span></span></h1>
-      <p class="hero-description">I’m Mushtaq Ahmad. I study AI at COMSATS Islamabad and co-founded OpenPrep to make exam practice free.</p>
-      <div class="hero-actions">
-        <LiquidGlass variant="cta" href="#work">Selected work <span aria-hidden="true">↓</span></LiquidGlass>
-        <a class="button button-quiet" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
-      </div>
+<Notebook title={`${profile.name} · ${profile.role}`} description={profile.description} path="/">
+  <HomeIntro />
+  <SelectedWork projects={projects} />
+
+  <section id="showreel" class="shell ruled-section split-feature" aria-labelledby="showreel-title">
+    <div>
+      <p class="eyebrow">Showreel / 00:14</p>
+      <h2 id="showreel-title">Work in motion</h2>
+      <p>A quick look at OpenPrep, my student projects and the tests behind them.</p>
+      <a class="text-link" href="/showreel.mp4">Open video <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="hero-figure">
-      <Attention />
-      <div class="availability mono">
-        <span><span class="status-dot" aria-hidden="true"></span> {profile.availability}</span>
-        <span>{profile.location} <span aria-hidden="true">/</span> {profile.timezone}</span>
-      </div>
-    </div>
+    <Showreel />
   </section>
 
-  <section class="shell work-section ruled-section" id="work" aria-labelledby="work-title">
-    <header class="section-heading">
-      <Reveal as="h2" id="work-title">Selected work</Reveal>
-      <p class="mono muted work-range">2026 <span aria-hidden="true">/</span> Three case studies</p>
-    </header>
-    <ol class="work-index">
-      {projects.map(({ id, data }) => (
-        <li class="work-entry work-row" data-motion-row>
-          <BrutalTag variant="index" class="entry-no">{data.no}</BrutalTag>
-          <div class="entry-copy">
-            <p class="mono entry-domain">{data.domain} <span aria-hidden="true">/</span> {data.year}</p>
-            <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
-            <p>{id === 'openprep' ? <EvidenceCount text={data.outcome} metric="12,100" /> : data.outcome}</p>
-            <p class="mono entry-role">{data.role}</p>
-            <ul class="entry-stack" aria-label="Technology stack">
-              {data.stack.slice(0, 5).map(tech => <BrutalTag variant="tag" as="li">{tech}</BrutalTag>)}
-            </ul>
-            <span class="entry-action" aria-hidden="true">Read case study ↗</span>
-          </div>
-          {data.preview && <ProjectPreview {...data.preview} slug={id} domain={data.domain} year={data.year} />}
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="shell ruled-section" id="approach" aria-labelledby="approach-title">
-    <header class="section-heading">
-      <Reveal as="h2" id="approach-title">How I work</Reveal>
-    </header>
-    <div class="approach-grid">
-      {approach.map(item => (
-        <article><h3>{item.title}</h3><p>{item.text}</p><a class="text-link ink-link" href={item.project}>{item.link} <span aria-hidden="true">↗</span></a></article>
-      ))}
-    </div>
-  </section>
-
-  <section class="shell ruled-section" id="lab-log" aria-labelledby="lab-title">
-    <header class="section-heading">
-      <Reveal as="h2" id="lab-title">The lab</Reveal>
-    </header>
-    <div class="lab-grid">
-      {lab.map(item => (
-        <BrutalTag variant="card" as="article">
-          <p class="mono entry-domain">{item.date} <span aria-hidden="true">/</span> {item.topic}</p>
-          <h3>{item.title}</h3>
-          <p><strong>Hypothesis.</strong> {item.hypothesis}</p>
-          <p><strong>Result.</strong> {item.result}</p>
-          {item.href && <a class="text-link ink-link" href={item.href}>See the case study <span aria-hidden="true">↗</span><span class="sr-only"> for {item.title}</span></a>}
-        </BrutalTag>
-      ))}
+  <section class="shell ruled-section story" aria-labelledby="story-title">
+    <picture>
+      <source srcset="/media/mushtaq.avif" type="image/avif" />
+      <img src="/media/mushtaq.webp" width="800" height="800" alt="Mushtaq Ahmad" loading="lazy" decoding="async" />
+    </picture>
+    <div>
+      <p class="eyebrow">Skardu → Karachi → Islamabad</p>
+      <h2 id="story-title">It started with scattered PDFs.</h2>
+      <p>I grew up in Skardu, Gilgit-Baltistan, finished my intermediate studies in Karachi and moved to Islamabad to study AI.</p>
+      <p>When I was preparing for MDCAT, I had to piece together practice material from PDFs scattered across group chats. That’s why I co-founded OpenPrep with Mehdi Ali Qoli.</p>
+      <p>Today I work across frontend engineering, applied AI and graphic design. Away from the screen, I play table tennis and trek when I’m back home.</p>
+      <a class="text-link" href="/about">More about me <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
   <section class="shell ruled-section" id="experience" aria-labelledby="experience-title">
     <header class="section-heading">
-      <Reveal as="h2" id="experience-title">Experience &amp; education</Reveal>
-      <a class="text-link ink-link" href="/about">More about me <span aria-hidden="true">↗</span></a>
+      <h2 id="experience-title">Experience &amp; education</h2>
+      <a class="text-link" href={profile.resume.href}>{profile.resume.label} <span aria-hidden="true">↗</span></a>
     </header>
     <ol class="timeline">
       {timeline.map(item => (
-        <li><p class="mono">{item.date}</p><div><h3>{item.title}</h3><p class="timeline-place">{item.place}</p><p>{item.note}</p></div></li>
+        <li><p class="mono">{item.date}</p><div><h3>{item.title}</h3><p class="timeline-place">{item.place}</p></div><p>{item.note}</p></li>
       ))}
     </ol>
   </section>
 
+  <section class="shell ruled-section split-feature" id="approach" aria-labelledby="approach-title">
+    <div>
+      <p class="eyebrow">Engineering decisions</p>
+      <h2 id="approach-title">How I work</h2>
+    </div>
+    <div class="approach-notes">
+      {approach.map(item => (
+        <article><h3>{item.title}</h3><p>{item.text}</p><a class="text-link" href={item.project}>{item.link} <span aria-hidden="true">↗</span></a></article>
+      ))}
+    </div>
+  </section>
+
+  <section class="shell ruled-section split-feature" id="lab-log" aria-labelledby="lab-title">
+    <div class="lab-demo">
+      <p class="eyebrow">Experiments</p>
+      <h2 id="lab-title">The lab</h2>
+      <p>I build tools for how we <em data-attention-token>learn.</em></p>
+      <Attention />
+      <p class="demo-note">Choose a word to see its connection to “learn”. The weights illustrate attention using example values.</p>
+    </div>
+    <div class="lab-notes">
+      {lab.map(item => (
+        <details>
+          <summary><span class="mono">{item.date} · {item.topic}</span>{item.title}</summary>
+          <p><strong>Hypothesis.</strong> {item.hypothesis}</p>
+          <p><strong>Result.</strong> {item.result}</p>
+          {item.href && <a class="text-link" href={item.href}>Read case study <span aria-hidden="true">↗</span></a>}
+        </details>
+      ))}
+    </div>
+  </section>
   <Contact />
 </Notebook>

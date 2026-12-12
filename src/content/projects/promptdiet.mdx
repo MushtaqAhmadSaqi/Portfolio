@@ -1,0 +1,23 @@
+---
+title: "PromptDiet"
+no: "01"
+domain: "Applied AI · Developer tools"
+role: "Applied AI development"
+outcome: "I cut log size without losing the trace. PromptDiet restructures LLM prompts to save tokens and flags changes that disrupt KV-cache reuse."
+proof: "Build-log fixture · 401 lines to 13"
+stack: ["Python", "FastAPI", "React", "Vite"]
+home: true
+links:
+  - label: "View source"
+    url: "https://github.com/MushtaqAhmadSaqi/PromptDiet"
+---
+
+## What to keep
+
+A developer needs the trace that explains a build failure. PromptDiet groups repeated log messages while keeping error lines and the context around them. It also trims tool schemas and rewrites long instructions as short constraints.
+
+## What to measure
+
+The [repository benchmark](https://github.com/MushtaqAhmadSaqi/PromptDiet) reports 401 lines reduced to 13 for its Webpack and Jest fixture. This example measures line count on one input. Token savings vary by input and tokenizer.
+
+A separate check locates changing values such as timestamps near the start of a prompt. Moving them after stable instructions can keep a longer prefix aligned for KV-cache reuse.

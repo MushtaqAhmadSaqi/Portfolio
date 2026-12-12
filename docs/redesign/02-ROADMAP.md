@@ -2,18 +2,20 @@
 
 [Audit and baseline](00-AUDIT.md) · [Field Notes specification](01-DESIGN-SYSTEM.md) · [Session tracker](03-PROGRESS.md)
 
-**Planning document. Only Phase 1 is complete.** Paths are repository-relative. Proposed filenames describe future work. Start each phase with Git status and the tracker, protect user edits and record changes, verification, unresolved failures and the next boundary. Keep each phase reviewable in isolation. No remote writes or deployment are implied.
+**Revised 12 December 2026. The Phase 3 owner brief moves the homepage and global shell into Phase 3, detail pages into Phase 4 and advanced motion into Phase 5.** See [Home](04-HOMEPAGE.md) and [progress](03-PROGRESS.md). Paths are repository-relative. Proposed filenames describe future work. Start each phase with Git status and the tracker, protect user edits and record changes, verification, unresolved failures and the next boundary. Keep each phase reviewable in isolation. No remote writes or deployment are implied.
 
 | Phase | Depends on | Deliverable | Exit condition |
 |---|---|---|---|
 | 1 · Discovery | Current checkout and owner brief | This folder, baseline images, diagnosis and specification | Findings separated from proposals, production tree untouched |
 | 2 · Foundation and palette | 1 | Repeatable checks, fast commands, semantic tokens, compatible primitives | Functional parity, measured performance and stable theme contracts |
-| 3 · Portfolio content | 2 | Verified projects, profile and collection contracts | Valid content graph with no fabricated case or proof |
-| 4 · Home and navigation | 2–3 | New hierarchy, navigation, work, demo placement and contact | First-screen proof and keyboard/touch parity in both themes |
-| 5 · Detail experience | 3–4 | Case studies, About, Colophon, 404, share imagery | Complete route and content parity, consistent media |
+| 3 · Homepage and global experience | 2 | Four flagships, two secondary links, shared navigation, story, experience, reel and contact | First-screen hierarchy, working media and routes, responsive checks |
+| 4 · Case studies and supporting pages | 3 | Detailed cases and About with verified evidence | Existing anchors, credits, metadata, fallbacks and story intact |
+| 5 · Motion and showreel | 4 | Selective enhancements, palette optimization and player | Measured benefit within budgets, preference parity and on-demand playback |
 | 6 · Verification | 2–5 | Cross-browser, accessibility, performance and regression report | Results recorded and issues resolved or explicitly left open |
 
 ## Phase 2 · Exact sequence
+
+Historical plan. See the progress log for the actual implementation and remaining performance gates.
 
 Keep existing project copy, order, routes, media and homepage composition. Introduce the foundation behind existing interfaces. Do not start Phase 3 content or Phase 4 layout during this phase.
 
@@ -59,26 +61,23 @@ Compare one variable at a time, starting with native open and focus, style inval
 
 **Phase 2 acceptance** · Repeat 2.1 after all foundation changes. Typecheck and production build clean. All current eight HTML outputs, seven canonical destinations and seven cards, four notebook cases and working no-script paths remain. Test both themes at 320/360/390/640/768/1024/1440, keyboard and touch, reduced preferences, forced colors, 200% text and a screen reader. Recheck contact fallback, WebMCP stub, hashes, diagrams, read progress, terminal, native transitions and fallback. Compare new screenshots to Phase 1 in a separate folder. Record unresolved gates honestly. End here for Phase 2.
 
-## Phase 3 · Evidence and content
+## Phase 3 · Homepage and global experience
 
-- Update `src/data/profile.ts` and role consumers including `src/pages/index.astro`, `about.astro`, `src/layouts/Notebook.astro` and `src/pages/og/[card].png.ts`. Follow [voice and order](01-DESIGN-SYSTEM.md#voice-and-information-architecture). Retain the exact contact values and résumé selection. Keep private editorial notes out of JSON.
-- In `src/content.config.ts` preserve existing MDX compatibility. Keep `home` as the featured flag, validate unique two-digit order across entries in a shared build helper such as `src/lib/projects.ts`, and decouple optional diagrams from mandatory case content. Validate preview files, nonempty alt, supported link schemes, evidence method and safe slugs. Keep four-node validation for existing diagrams. Check actual IDs and cross-references.
-- Add `src/content/projects/promptdiet.mdx` and `regongches.mdx` only with verified contributions, dates and links. Retain `openprep.mdx` and `comsatsprephub.mdx`, move `edulearn.mdx` to secondary with a direct link, and keep `hotel-management-system.mdx`. Confirm ledger name and scope before creating a slug. If details remain incomplete, use a verified short mention without a fabricated route.
-- Align sorting and derived counts in index, layout, `projects/[slug].astro` and `notebook.json.ts`. Keep sitemap, OG, palette, terminal and next-case generation collection-driven. Review `ProjectEvidence.astro` and `EvidenceCount.astro` for missing proof and metric-free layouts.
+Implemented in the [homepage guide](04-HOMEPAGE.md). The common sorted collection includes six entries. Two concise new project notes support the four featured rows. New dates and full four-node diagrams are optional. All prior slugs and Home hashes remain. Keep the two public-source links distinct from authored notes, retain explicit units for benchmark fixtures and avoid unsupported performance claims.
 
-**Exit** · For N published case studies expect N+4 HTML pages including 404, N+3 canonical/sitemap/OG destinations and N notebook projects. Check all anchors and disclosures. No invented numbers, imagery, authorship or dead links. Missing proof remains a documented gap.
+**Exit** · Inspect responsive Ink and Paper views. Verify no horizontal overflow, direct links, active states, media behavior, contact fallback, résumé, keyboard and command access. Save separate captures and record checks and limitations.
 
-## Phase 4 · Home, navigation and contact
+## Phase 4 · Cases and supporting pages
 
-Implement the specified composition in `src/pages/index.astro`, `src/layouts/Notebook.astro`, `src/components/ProjectPreview.astro`, `Attention.astro`, `Contact.astro`, `MorphIcon.astro` and scoped styles. Introduce a dedicated project list item only if it reduces duplication. Retain stable IDs and move the attention demo and original sentence together. Keep the four primary links and a visible secondary list. Use actual paired media from `public/media/` or honest text alternatives. Scope decorative SVG definitions to pages that need them.
-
-**Exit** · At 360 × 800 the first featured name and decision are visible. At 1440 × 900 its evidence is visible. A visitor can reach work, contact, résumé, and all cases without palette or JS. No mobile clipping, accidental stacked click targets or decorative movement on inert items. Exercise both contact branches with mocks only.
-
-## Phase 5 · Cases and supporting pages
+Begin by confirming PromptDiet and ReGongches dates, ownership, fixture revision and attribution. Check COMSATSPrepHub NAT details, OpenPrep track totals, storefront credit and any proposed analytics or policy claims. Obtain approved media before introducing any additional project. Keep unverified ledger and benchmark claims unpublished. Preserve the six current slugs and case navigation.
 
 Update `src/pages/projects/[slug].astro`, `src/components/Architecture.astro`, `ProjectEvidence.astro`, `ProjectPreview.astro`, `src/pages/about.astro`, `colophon.astro` and `404.astro`. Bring role, decision and artifact forward. Preserve H2 hashes, contents, progress, native details, next link, credits and evidence fallback. Align `src/pages/og/[card].png.ts`, metadata and `public/favicon.svg` with the new design. Check longest names for overflow. Keep the existing video by default. Compare source, footage, poster, description and dimensions before proposing edits to `showreel/src/theme.ts` or `ShowreelComposition.tsx`. Use a separate output path for an approved future render.
 
 **Exit** · Every page supports both themes, keyboard, no-JS reading, reduced effects and narrow screens. Verify cropped media and alt text. No autoplay or unsolicited video transfer. OG cards are distinct, legible and correctly sized. The 404 returns 404.
+
+## Phase 5 · Motion and showreel
+
+Start with the Phase 2 palette traces and repeat measurements on the new Home. Test first and warm native dialog activation at the top and after scrolling. Keep keyboard focus synchronous. Evaluate each added effect independently with CPU slowdown and reduced preferences. Preserve the static relief and readable no-script experience. Review actual reel content, dimensions, credits, poster, playback and accessible description before changing the composition or player. Retain a no-preload fallback.
 
 ## Phase 6 · QA and handoff
 

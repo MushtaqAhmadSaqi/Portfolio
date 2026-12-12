@@ -8,9 +8,11 @@ import ClayCard from './primitives/ClayCard.astro';
 interface Props { projects: CollectionEntry<'projects'>[] }
 const { projects } = Astro.props;
 const options = [
+  { label: 'Home', hint: 'Page', href: '/' },
   { label: 'Selected work', hint: 'Section', href: '/#work' },
   { label: 'About', hint: 'Page', href: '/about' },
   { label: 'Contact', hint: 'Section', href: '/#contact' },
+  { label: 'Showreel', hint: 'Section', href: '/#showreel' },
   { label: 'Experiments', hint: 'Section', href: '/#lab-log' },
   { label: 'Experience and education', hint: 'Section', href: '/#experience' },
   { label: 'Colophon', hint: 'Page', href: '/colophon' },

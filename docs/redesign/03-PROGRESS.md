@@ -1,27 +1,27 @@
 # 03 · Redesign progress
 
-**12 December 2026 · Phase 2 implemented. Command latency and frame cadence remain open.** The audit baseline is `main` at `42ee838`. Phase 3 has not started. Changes are local. No commit, push or deployment.
+**12 December 2026 · Phase 3 implemented locally.** Phase 1 baseline 42ee838. Phase 2 files were present at the start and Git showed them tracked under 144cccd before the Phase 3 edits. No commit, push or deployment by this phase. See the [homepage guide](04-HOMEPAGE.md).
 
 ## Start the next session here
 
 1. Check `git status --short --branch` and `git log -1 --oneline`. Respect any new user changes. Baseline evidence describes the revision above.
 2. Read the [system](01-DESIGN-SYSTEM.md), [roadmap](02-ROADMAP.md) and Phase 2 results below. Keep the [baseline](baseline/) separate from [Phase 2 captures](phase-2/).
-3. Stop at the shared foundation. When Phase 3 is requested, start with project evidence, role and date confirmation. Keep performance exceptions visible through final QA.
+3. Stop after Phase 3. When Phase 4 is requested, expand the short notes and supporting pages using confirmed evidence. Leave new motion and palette performance work for Phase 5.
 
 | Phase | State | Next evidence required |
 |---|---|---|
 | 1 · Audit, concepts and plan | Complete | [Audit](00-AUDIT.md), [system](01-DESIGN-SYSTEM.md), [roadmap](02-ROADMAP.md) and this log |
 | 2 · Foundation and palette | Implemented with performance exceptions | Repeat latency and frame tests on target hardware and complete assistive technology checks |
-| 3 · Identity and project content | Pending | Sourced copy, role/date verification, collection and route counts |
-| 4 · Home and navigation | Pending | Both themes, early project discovery and working links |
-| 5 · Cases and supporting pages | Pending | Story, media, anchor, OG and fallback review |
+| 3 · Homepage and global experience | Implemented | [Structure and verification](04-HOMEPAGE.md) · [Screenshots](phase-3/) |
+| 4 · Cases and supporting pages | Pending | Dates, responsibilities, fixture and media provenance, detailed case decisions, About |
+| 5 · Motion and showreel | Pending | Palette traces, selective effects, reel content and player checks |
 | 6 · QA and handoff | Pending | Final comparison with explicit passes, misses and unavailable checks |
 
 ## Decisions to retain
 
 - Field Notes combines a dark-first slate and apricot identity with a complete light edition. Respect saved preference and OS. The optional glass layer belongs to controls. The reading surface remains solid. Inter and Instrument Serif carry the design.
 - Public positioning is **Mushtaq Ahmad · Frontend Engineer and Applied AI Developer**, with undergraduate status nearby. Preserve the personal MDCAT motivation, Skardu–Karachi–Islamabad path, collaborator credit and internship scope. The [content brief](01-DESIGN-SYSTEM.md#voice-and-information-architecture) records the intended copy and history.
-- Target PromptDiet, OpenPrep, COMSATSPrepHub and ReGongches as featured studies. Keep EduLearn, ledger work and Hotel as secondary. Current production still has four cases total and three on Home. Never invent proof to fill a slot.
+- Home features PromptDiet, OpenPrep, COMSATSPrepHub and ReGongches. EduLearn and Hotel are linked as secondary projects. Leave the ledger out until its name, scope and destination are confirmed.
 - Retain static Astro, strict TypeScript, MDX, build-time SEO, native navigation, theme persistence, command palette, terminal, optional WebMCP, real contact fallbacks, original résumé selection and on-demand reel. Keep the attention demonstration with its illustrative label and original sentence. Consolidate materials without dropping functions.
 
 ## Phase 1 evidence log
@@ -71,13 +71,32 @@ A separate run starting immediately after scrolling to Work returned opening p75
 
 To reproduce, build and run `npm run preview -- --host 127.0.0.1 --port 4330`. Set `CHROME_PATH` to the executable and `QA_MODULES` to the package directory containing Playwright Core and axe-core under node_modules if installed externally. Set `QA_URL` for a different port and optionally `QA_OUTPUT` to a separate screenshot directory. Run `node scripts/qa/site.mjs` and `node scripts/qa/palette.mjs` separately. The latter defaults to ten samples per profile. Use `QA_SAMPLES` to adjust this count and `QA_SCROLL=1` to repeat at Work.
 
+## Phase 3 evidence log
+
+**12 December 2026 · Working tree against 144cccd.** The new owner brief supersedes the original phase sequence. The Phase 2 preflight passed type checking for 39 files and built eight HTML pages. The homepage now leads with Mushtaq’s name, student status and role, the original Skardu-inspired drawing, internship availability, Work, résumé and reel. The first project title moved from y=844 in the [360 px baseline](baseline/mobile-dark-home.jpg) to y=710 in [Phase 3](phase-3/dark-360.jpg). The first decision starts at y=751. At [1440 px](phase-3/dark-1440.jpg) the fixture begins at y=697. See the [full mobile](phase-3/light-360-full.jpg) and [full desktop](phase-3/dark-1440-full.jpg) captures.
+
+- Changed Home, Notebook, shared styles and themes, Contact, CommandPalette, ProjectPreview, profile and OG content. Added HomeIntro, SelectedWork, shared Showreel, themed SVG endpoint and home.css. About reuses the current video and accessible description. Retained the optional Formspree branch and actual résumé selection.
+- Updated collection validation, ordering, existing MDX numbers, case metadata guards, Architecture and notebook JSON. Added short PromptDiet and ReGongches entries and four responsive derivatives of the actual storefront. No full case or supporting-page redesign. See [project evidence](04-HOMEPAGE.md#editorial-decisions).
+- Updated scripts/qa/site.mjs and added scripts/qa/home.mjs. The first test incorrectly treated an empty computed backdrop-filter on hidden video fallback children as a second filter. Inspection found just the scrolled header at 8 px. The corrected check counts only actual filter values.
+
+| Check | Result |
+|---|---|
+| Build and types | npm run typecheck passed for 44 files with zero errors, warnings or hints. npm run build produced ten HTML pages, nine canonical destinations, nine sitemap entries, nine share cards and six notebook projects. Built HTML had no duplicate IDs or broken local hrefs and fragments. |
+| Browser | Local production preview in headless Chrome. Both schemes inspected at 360, 390, 768, 1024, 1440 and 1920 px. No horizontal page overflow at these widths, 320 or 640 px, or with 200% root text at 640 px. No-JS headings and hidden palette triggers checked on all ten routes. |
+| Accessibility | Axe-core returned zero violations in 44 scans across ten routes plus the palette, both schemes and touch/desktop profiles. Exercised skip link, palette search, keyboard focus and return, attention selector, lab disclosure, theme persistence, reduced preferences and the forced-colors palette. Automated checks alone do not establish conformance. |
+| Destinations | Four external project URLs opened with HTTP 200. Local checks covered the six internal destinations and ordering, Work and Contact active states, About, the home wordmark, keyboard project navigation, next link, preview hit area and the working résumé image. |
+| Media and contact | No MP4 request before intent. Keyboard activation played the 1280 × 720, 14-second reel. Confirmed mailto and draft label, then tested JS recovery and success on intercepted local 503 and 200 responses. No real submission, mail client or live backend test. |
+| Size | Initial JS 8,704 B gzip, Home and shared CSS together 11,304 B gzip. Ink SVG 20,118 B gzip. The new static drawing requires no runtime animation. No new dependency. |
+
+No physical-device, Safari, Firefox, screen reader, 400% zoom, fresh Lighthouse, field performance, PDF-present or live delivery test. The Phase 2 palette exceptions remain open. Phase 3 did not rerun the stress test, render the video or deploy.
+
 ## Open issues
 
 - [ ] **P2 performance exception** Reduce opening cost at the top and after scrolling and frame gaps. Repeat with rapid multi-character input, physical touch and normal GPU rendering. No new Lighthouse or field measurements.
 - [x] **P2** Fixed terminal theme reply, 320 px Colophon overflow, keyboard token selection, shortcut help wrapping, attention control and chip positioning, preview hit area and contrast source.
-- [ ] **P3** Confirm missing project roles/dates, ledger name and link, NAT flow, CSP/GA4 details and any benchmark methods. Obtain approved artifacts or publish text-only evidence. Reconcile OpenPrep counts without adding rounded track totals.
+- [ ] **P4** Confirm missing project roles/dates, ledger name and link, NAT flow, CSP/GA4 details and any benchmark methods. Obtain approved artifacts or publish text-only evidence. Reconcile OpenPrep counts without adding rounded track totals.
 - [ ] **P4–5** Preserve hashes and native behavior as content moves. Verify Lab and skill states, new image readability and actual reel vs source before any re-render.
-- [ ] **P6** Measure fresh Lighthouse, actual devices, browser engines, assistive tech and zoom. Verify mocked forms, PDF-present build and WebMCP availability separately. Record field data only if available.
+- [ ] **P6** Measure fresh Lighthouse, actual devices, browser engines, assistive tech and zoom. Recheck mocked forms, PDF-present build and WebMCP availability separately. Record field data only if available.
 
 ## Update convention
 

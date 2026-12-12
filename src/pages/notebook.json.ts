@@ -1,9 +1,9 @@
-import { getCollection } from 'astro:content';
+import { orderedProjects } from '../lib/projects';
 import type { APIRoute } from 'astro';
 import { profile } from '../data/profile';
 
 export const GET: APIRoute = async ({ site }) => {
-  const entries = (await getCollection('projects')).sort((a, b) => a.data.no.localeCompare(b.data.no));
+  const entries = await orderedProjects();
   const projects = entries.map(({ id, data: { title, domain, outcome, stack } }) => ({
     title, domain, outcome, stack, url: new URL(`/projects/${id}`, site).href,
   }));

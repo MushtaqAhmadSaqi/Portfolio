@@ -1,6 +1,6 @@
 # 01 · Design direction and system
 
-**Phase 2 foundation implemented · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md)
+**Phase 3 homepage implemented · 12 December 2026.** [Evidence](00-AUDIT.md) · [Implementation](02-ROADMAP.md) · [Progress](03-PROGRESS.md)
 
 ## A portfolio of engineering decisions
 
@@ -23,27 +23,18 @@ A recruiter should find Mushtaq’s name, role, student status, availability and
 
 ## Voice and information architecture
 
-The following copy, project order and page compositions are proposals for later phases. The current Home sections, text, routes, case data and demonstration placement remain in place.
+Phase 3 applies Field Notes to the shared shell and Home. See the [homepage guide](04-HOMEPAGE.md) for the source map, constraints and captures. The case-study proposals below remain for Phase 4.
 
 Use “Mushtaq Ahmad” publicly and “Mushtaq Ahmad Saqi” for full attribution. Primary role **Frontend Engineer and Applied AI Developer**. Pair it with “BS Artificial Intelligence undergraduate at COMSATS University Islamabad.” Keep the 3.60/4.00 CGPA with education. Use first person for individual decisions and “we” for team outcomes. Keep lab hypotheses separate from results. Avoid superlatives and unsourced impact.
 
-**Draft opening**
-
-> Mushtaq Ahmad  
-> Frontend Engineer and Applied AI Developer  
-> I study AI at COMSATS Islamabad. I co-founded OpenPrep after preparing for MDCAT with PDFs scattered across group chats.
-
-Follow with a concise availability line for frontend, full-stack and applied AI internships, remote or Islamabad. Offer Work and Résumé with Contact in the header. Omit repeated CTAs when the first project is already in view.
-
 **Homepage reading order**
 
-1. Small MA mark and name, Work, About, Contact, theme and Commands. On narrow screens keep the mark, core links and labeled icon buttons. Put the full name in the main heading. Show Ctrl K or ⌘ K only where useful. Preserve skip link and the footer Colophon link.
-2. Short identity and availability. On wide screens align the supporting text with the project image column. On phones use one reading column. No full-viewport intro. At 360 × 800 show the first project title and decision without scrolling. At 1440 × 900 reveal its main visual or meaningful technical example.
-3. Four featured studies ordered PromptDiet, OpenPrep, COMSATSPrepHub, ReGongches. Each has a plain ordinal, title, first-person contribution, one decision and a captioned artifact or text proof. Avoid five stack labels before the image. Put full stack and team details inside. Until a new case is supported, keep the existing real entries and derive the count.
-4. Compact secondary list for EduLearn, Vagacoin/Vagafund once identified, and Hotel. Preserve existing detail routes. Do not publish guessed links or empty case pages.
-5. “How I work” links decision excerpts to sections. Lab keeps experiments and the original attention sentence, explicitly labeled illustrative weights. Use real HTML token controls, visible selected value and an explanation of what the example cannot establish.
-6. Experience and education as dated rows. Oct 2026 GCI World AI Course, University of Tokyo, Matsuo & Iwasawa Lab. Aug–Sep 2026 Horquva LLC Frontend Engineering Intern and FlyRank Backend Internship Track as separate entries. Mar 2026–present OpenPrep Co-founder and Frontend Developer with Mehdi Ali Qoli. Include COMSATS degree and Graphics Co-Head at COMSATS Innovation Society without inventing dates.
-7. Contact with direct email, copy, GitHub, LinkedIn, résumé and existing optional form. About expands the intermediate studies in Karachi, move to Islamabad, free interruption-tolerant software, portrait and on-demand reel. Include table tennis, trekking, Franz Kafka and One Piece as personal details.
+1. Sticky MA wordmark, Home, Work, About, Contact, theme and commands. At 42rem and below the monogram is the Home link. Preserve an underline as well as a color change for the current destination. The command shortcut becomes a named icon on small screens and touch devices.
+2. Set the name in Instrument Serif with an apricot italic surname. Use Inter for the role and a first-person introduction. Keep student status and internships visible. Use Selected work and the real résumé, with a showreel link and Islamabad time below the contour drawing. Each theme has a static ridge drawing generated from the same curves. This abstract reference to Skardu has no geographic data.
+3. Order six projects once by their two-digit MDX number. Feature PromptDiet, OpenPrep, COMSATSPrepHub and ReGongches, then link EduLearn and Hotel. Each primary title covers its row with a separate focusable source or live link. The build-log figure is a repository fixture. Keep units, source and example scope explicit. Use the actual website captures unchanged in both themes.
+4. Present the on-demand reel with its description. Follow with the portrait, Skardu → Karachi → Islamabad story and the experience list. Include course, internship, track, founding work, student leadership and degree. Link to About for the longer story.
+5. How I work links to specific case decisions. The lab retains the original attention sentence, labeled example weights, keyboard selection and a disclosure per experiment. Keep the distinction between hypotheses and results.
+6. End with internship scope, email and copy button, GitHub, LinkedIn, résumé and the working contact form. Preserve build-time Formspree selection and email draft recovery. The footer provides navigation, external profiles, Colophon and a return link.
 
 Keep [email](mailto:mushtaqahmedsaqi1234@gmail.com), [GitHub](https://github.com/MushtaqAhmadSaqi) and [LinkedIn](https://www.linkedin.com/in/mushtaqahmad12/) in profile data. Maintain the current build-time résumé fallback in every location.
 
@@ -88,9 +79,9 @@ Instrument Serif 400 regular and italic for editorial headings, Inter variable 4
 
 | Role | Phone → desktop | Line height | Treatment |
 |---|---|---|---|
-| Intro headline | 42 → 76 px | 1.06 | Serif, −0.02em, natural wrapping |
+| Home name | 48 → 101.6 px | 1 | Serif, −0.035em, italic surname |
 | Section | 30 → 44 px | 1.12 | Serif, −0.01em |
-| Project name | 24 → 34 px | 1.18 | Inter 600, −0.015em |
+| Featured project | 27.2 → 38 px | 1.18 | Inter 600, −0.015em |
 | Page lead | 19 → 24 px | 1.6 | Inter 400 |
 | Prose | 17 → 18 px | 1.6 | Inter 400, 60–68ch |
 | UI / figure notes | 15–16 / 13–14 px | 1.45 / 1.6 | Inter and JetBrains Mono |
@@ -101,9 +92,9 @@ The reusable `.editorial-grid` uses `--columns` and `--grid-gap`. Existing page-
 
 | Width | Grid and gutters | Current composition |
 |---|---|---|
-| 320–639 | 4 columns, 16 px outer, 12 px gaps | Stacked reading. Mobile work copy keeps a small ordinal column, preview spans both columns. Search icon replaces key hint. |
-| 640–1023 | 8 columns, 24 px outer, 20 px gaps | Intro stacks below 768 px, otherwise 7+5 on the existing 12-track hero. Case contents become inline below 768 px. |
-| ≥1024 | 12 columns in max 1200 px, ≥32 px outer, 24 px gaps | Existing intro 8+4. Work uses ordinal plus 5:6 copy-to-image ratio. Cases use a 1:3 rail and story. |
+| 320–639 | 4 columns, 16 px outer, 12 px gaps | Stacked reading. Mobile work uses the full width for the ordinal, introduction and figure. Search icon replaces key hint. |
+| 640–1023 | 8 columns, 24 px outer, 20 px gaps | Intro stacks below 768 px, then uses adjacent text and relief columns. Case contents become inline below 768 px. |
+| ≥1024 | 12 columns in max 1200 px, ≥32 px outer, 24 px gaps | Intro uses two equal columns. Work alternates 5:7 and 7:5. Cases use a 1:3 rail and story. |
 
 Keep visual and DOM order aligned. If the navigation exceeds its space, move secondary tools to a second row or accessible disclosure before shrinking targets. Avoid hover-only routes. Keep focus rings clear of sticky boundaries and status messages.
 
@@ -140,7 +131,7 @@ Secondary work gets one decision each, such as seeking to a lecture note or comp
 
 ## Motion, accessibility and performance gates
 
-- `src/scripts/motion-tokens.ts` defines instant 100, fast 140, base 200, slow 240 and scene 400 ms. `src/lib/spring-css.ts` emits `--dur-*` and feature-gated sampled press, snappy and smooth curves. Use `--ease-out` as fallback. Entrances travel 4 px, stagger 35 ms, control lift 1 px. Keep existing optional pointer and shared-preview behaviors, respect reduced motion and avoid animation on static notes. No advanced homepage choreography in this phase.
+- `src/scripts/motion-tokens.ts` defines instant 100, fast 140, base 200, slow 240 and scene 400 ms. `src/lib/spring-css.ts` emits `--dur-*` and feature-gated sampled press, snappy and smooth curves. Use `--ease-out` as fallback. Entrances travel 4 px, stagger 35 ms, control lift 1 px. Keep existing optional pointer and shared-preview behaviors, respect reduced motion and avoid animation on static notes. Keep the homepage illustration static. Advanced motion belongs to Phase 5.
 - Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Normal text ≥4.5:1, large text and essential non-text ≥3:1. Aim for 44 × 44 CSS px interactive targets, visible 2 px offset focus, skip link, labels and status announcements. Test 320 px, 200% text and 400% zoom reflow, keyboard and screen reader, touch, forced colors, reduced motion/transparency, no JS and blocked storage. Preserve captions, alternatives and the reel description.
 - Keep paired 540/1080 AVIF and WebP with explicit dimensions, accurate sizes, descriptive alt and task-specific captions. Prefer legible crops. Load below-fold imagery lazily and prioritize only the real LCP candidate. Never recolor product UI to fit a theme. Reserve aspect ratios. Keep the 14 s video on demand. Regenerate OG from verified copy.
 
