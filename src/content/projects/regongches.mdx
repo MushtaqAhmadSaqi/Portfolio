@@ -1,24 +1,90 @@
 ---
-title: "ReGongches"
+title: ReGongches
 no: "04"
-domain: "Commerce · Regional craft"
-role: "Frontend development"
-outcome: "I built a custom WordPress storefront for artisans from Gilgit-Baltistan. Visitors can follow a shawl from its maker’s story to the WooCommerce shop."
-proof: "Regional craft · Custom WordPress storefront"
-stack: ["WordPress", "WooCommerce", "HTML", "CSS", "JavaScript"]
+domain: Commerce · Regional craft
+status: Live site
+role: Custom theme frontend
+outcome: I built a custom WordPress storefront for artisans from Gilgit-Baltistan. Visitors can follow a shawl from its maker’s story to the WooCommerce shop.
+proof: Regional craft · Custom WordPress storefront
+stack:
+  - WordPress
+  - WooCommerce
+  - HTML
+  - CSS
+  - JavaScript
 home: true
 links:
-  - label: "Visit ReGongches"
-    url: "https://regongches.store/"
+  - label: Visit ReGongches
+    url: https://regongches.store/
 preview:
-  name: "regongches"
-  alt: "ReGongches homepage featuring woven textiles, links to the shop and a film about the makers."
+  name: regongches
+  alt: ReGongches storefront with woven textiles in front of a mountain landscape.
+  caption: The storefront pairs the collection with a route to the makers’ stories.
+detail:
+  name: regongches-shop
+  alt: ReGongches catalogue with filters and products from Gilgit and Hunza including caps and a woven shawl.
+  caption: Shop catalogue · A visitor can narrow the collection by region, craft or material.
+diagram:
+  nodes:
+    - id: rg-story
+      label: Editorial pages
+      sublabel: Stories and makers
+      layer: WordPress
+      detail: The home page and maker stories introduce regional crafts and link into the shopping catalogue.
+    - id: rg-theme
+      label: Theme
+      sublabel: Layout and type
+      layer: Frontend
+      detail: HTML provides the headings and links. CSS arranges the imagery and product information at different widths.
+    - id: rg-catalogue
+      label: Catalogue
+      sublabel: Products and filters
+      layer: Store
+      detail: Category, material and place help a visitor narrow the selection. Each listing links to the product and available choices.
+    - id: rg-bag
+      label: Bag
+      sublabel: Order summary
+      layer: Commerce
+      detail: WooCommerce owns the shopping cart and checkout. The custom frontend presents the steps leading to them.
+  edges:
+    - from: rg-story
+      to: rg-theme
+      label: Page content
+    - from: rg-theme
+      to: rg-catalogue
+      label: Collection links
+    - from: rg-catalogue
+      to: rg-bag
+      label: Product selection
 ---
+
+import Architecture from '../../components/Architecture.astro';
+import CaseFigure from '../../components/CaseFigure.astro';
 
 ## A place for the makers
 
-I grew up in Skardu. For ReGongches, the people behind the shawls, caps and pattu outerwear are part of how a visitor discovers the collection. The storefront gives the makers and their stories a place in the main navigation alongside the shop.
+I grew up in Skardu. A cap from Hunza and a shawl from Gilgit carry information that a generic product name can hide. For ReGongches, I wanted someone who knows a place or a craft to have a way into the collection.
+
+The opening photograph gives the textiles room. A visitor can head straight to the shop or follow the makers’ stories. Once inside the shop, the priorities change. The visitor needs to compare pieces quickly.
+
+## Browsing by origin
+
+<CaseFigure image={props.project.detail} />
+
+The catalogue puts the region beside the product name and price. A shopper can start with a valley, narrow the list by category and inspect one piece. The size guide distinguishes a cap measurement from the dimensions of a shawl.
 
 ## From collection to checkout
 
-I worked on the custom theme with HTML, CSS and JavaScript. WordPress holds the editorial content and WooCommerce handles the catalogue, cart and checkout.
+I worked on the HTML, CSS and JavaScript of the custom WordPress theme. WordPress manages editorial material, and WooCommerce provides the product, cart and checkout model.
+
+<Architecture title={props.project.title} diagram={props.project.diagram} />
+
+On a wide screen, filters sit beside the product grid. On a phone, the products need the width. The filter control gives those choices their own space while the product links and prices stay in the reading order.
+
+## What the page exposes
+
+The public homepage includes a canonical link, a social title and structured data. These give search engines and link previews a consistent way to identify the page. A useful next check is whether individual product pages describe their own material and origin just as clearly.
+
+## What I learned
+
+A large photograph works at the entrance. Inside the catalogue, a consistent crop and a short place label do more to help comparison. I’d next ask shoppers to find a piece by region on a phone and watch where they lose their place when they return from a product.

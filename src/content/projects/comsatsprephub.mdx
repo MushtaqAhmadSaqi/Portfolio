@@ -1,87 +1,107 @@
 ---
-title: "COMSATSPrepHub"
+title: COMSATSPrepHub
 no: "03"
-domain: "Education · Applied AI"
-role: "Creator · Lead developer"
+domain: Education · Applied AI
+status: Live site
+role: Creator · Lead developer
 year: "2026"
 term: "2026"
-outcome: "I brought past papers, GPA, CGPA and NAT calculators together with Gemini practice quizzes. The app checks each response before showing the questions."
-proof: "Course papers · GPA tools · AI quizzes"
+outcome: I brought past papers, GPA, CGPA and NAT calculators together with Gemini practice quizzes. The app checks each response before showing the questions.
+proof: Course papers · GPA tools · AI quizzes
 stack:
-  - "JavaScript"
-  - "Google Gemini API"
-  - "Supabase Auth"
-  - "Tailwind CSS"
-  - "Vercel"
+  - React
+  - JavaScript
+  - Gemini API
+  - Supabase Auth
+  - Tailwind CSS
+  - Vercel
 home: true
 links:
-  - label: "Visit COMSATSPrepHub"
-    url: "https://comsatsprephub.vercel.app"
+  - label: Visit COMSATSPrepHub
+    url: https://comsatsprephub.vercel.app
+  - label: View source
+    url: https://github.com/MushtaqAhmadSaqi/COMSATSPrepHub
 preview:
-  name: "comsatsprephub"
-  alt: "COMSATSPrepHub study interface with navigation for past papers, AI quizzes and GPA tools."
+  name: comsatsprephub
+  alt: COMSATSPrepHub quiz setup with subject, topic and practice controls.
+  caption: Practice setup · The topic, difficulty and question count shape the request.
+detail:
+  name: comsats-nat
+  alt: NAT aggregate calculator with separate obtained and total marks for SSC, HSSC and the test.
+  caption: Academic tools · The aggregate tab shows the weight of each score before entry.
 diagram:
   nodes:
-    - id: "cp-ui"
-      label: "Course Selector"
-      sublabel: "Topic & Difficulty"
-      layer: "client"
-      detail: "Unifies COMSATS past papers, exact COMSATS GPA/CGPA calculators, and custom quiz configuration."
-    - id: "cp-auth"
-      label: "Supabase Auth"
-      sublabel: "Per-User Quota"
-      layer: "edge"
-      detail: "Enforces authenticated per-user usage limits so no single student or bot can exhaust Gemini API credits."
-    - id: "cp-ai"
-      label: "Google Gemini API"
-      sublabel: "Structured Prompt"
-      layer: "ai"
-      detail: "Generates syllabus-aligned multiple-choice questions with per-option explanations under strict schema constraints."
-    - id: "cp-val"
-      label: "Schema Validator"
-      sublabel: "Sanitize + Retry"
-      layer: "client"
-      detail: "Strips stray markdown fences, validates required fields, and triggers fallback retries before rendering."
+    - id: cp-ui
+      label: Quiz setup
+      sublabel: Topic and count
+      layer: React
+      detail: The student chooses a subject, topic, difficulty and question count. The service sends those fields with the signed-in session.
+    - id: cp-auth
+      label: Access check
+      sublabel: Account and quota
+      layer: Server
+      detail: The endpoint verifies the account with Supabase and reserves a generation for that user. A failed reservation stops the request.
+    - id: cp-ai
+      label: Generation
+      sublabel: Question format
+      layer: Model
+      detail: The endpoint asks the configured provider for a JSON object with questions, four choices and an answer index. Gemini is first when configured.
+    - id: cp-val
+      label: Validation
+      sublabel: Check each item
+      layer: Server
+      detail: The parser checks count, question text, distinct options and answer range. A rejected payload can be tried with another configured provider.
   edges:
-    - from: "cp-ui"
-      to: "cp-auth"
-      label: "JWT"
-    - from: "cp-auth"
-      to: "cp-ai"
-      label: "Prompt"
-    - from: "cp-ai"
-      to: "cp-val"
-      label: "JSON"
+    - from: cp-ui
+      to: cp-auth
+      label: Quiz request
+    - from: cp-auth
+      to: cp-ai
+      label: Validated settings
+    - from: cp-ai
+      to: cp-val
+      label: Candidate JSON
 ---
 
 import Architecture from '../../components/Architecture.astro';
-import ProjectEvidence from '../../components/ProjectEvidence.astro';
+import CaseFigure from '../../components/CaseFigure.astro';
 
 ## Problem
 
-My classmates searched separate group chats for sessional and final papers. The papers gave them examples, but they still needed a way to practice a particular lecture topic and see explanations.
+My classmates could find a past paper in a group chat, but it was harder to find another one for the same course or practise just the topic they had missed. I built a workspace for both tasks.
+
+## Finding the right tool
+
+Students can look up a paper by course code, teacher or exam type. If a paper exposes a weak topic, they can take that topic to the quiz generator and choose a difficulty and question count.
+
+The GPA calculator combines grades and course credits. The CGPA planner works across semesters. For the NTS NAT planning estimate, I show each component before adding the weighted scores.
+
+<CaseFigure image={props.project.detail} />
+
+The calculator normalizes obtained marks against total marks. Its displayed formula weights SSC at 10%, HSSC at 40% and NAT at 50%. The interface excludes Architecture and Design from this estimate.
 
 ## Constraints
 
-The quiz had to handle malformed model responses and protect a shared API quota. I also needed the grade calculator to follow the COMSATS scale.
+A model can return a plausible question with two identical choices. That looks like a normal quiz until someone tries to answer. I also needed to limit how often each account could use the shared generation service.
 
 ## Approach
 
-I built an archive of course papers, semester and cumulative GPA calculators, and a Gemini quiz generator. Students choose a subject, topic, difficulty and question count. The generator asks for per-option explanations alongside the answers.
+The React client submits settings to a server endpoint. The server checks the Supabase session and requests a per-user quota reservation before calling a provider. If the reservation cannot be verified, generation stops.
 
 <Architecture title={props.project.title} diagram={props.project.diagram} />
 
 ## Key decisions
 
-- **Validate model output before rendering.** I strip markdown fences and check fields such as options and explanations. A retry handles an invalid reply before it can break the quiz screen.
-- **Tie generation to an account.** I use Supabase Auth and per-user quotas to control access. Public study tools can stay accessible while quiz generation uses the protected path.
+**Validate the shape before display.** The parser strips Markdown fences and reads the JSON object. It rejects a short question set, blank question text, missing or duplicate options and answer indexes outside zero through three. It trims extra questions to the requested count.
+
+**Treat a malformed response as a failed attempt.** The server tries Gemini first when configured. If a provider fails or its response cannot be parsed, the next configured provider can try. If none succeeds, the endpoint reports failure and the interface can offer curated practice.
+
+**Keep the limits visible.** Four distinct choices and an in-range index make a question renderable. They cannot establish that the chosen answer is correct. Students still need lecture notes and past papers for comparison.
 
 ## Results
 
-I shipped the archive, GPA tools and quiz generator together. COMSATS peers used the hub during exams. The renderer now gets validated question data and handles invalid replies through the recovery path.
-
-<ProjectEvidence project={props.project} />
+I shipped the paper library, planning tools and practice flow together. The most useful change was moving the format checks to the boundary between model output and quiz data. The question screen no longer needs to interpret arbitrary generated text.
 
 ## What I’d do next
 
-I would save quiz history and use spaced repetition to bring missed questions back after a few days.
+I would review a small set of generated questions alongside course material, recording ambiguous wording separately from incorrect answer keys. Those failures need a different test from a JSON parser.

@@ -28,7 +28,7 @@ export const approach = [
   },
   {
     title: 'Check the model’s work.',
-    text: 'I validate Gemini’s output before the quiz renders. I added quotas and a retry path for malformed responses.',
+    text: 'I check four distinct choices and a valid answer index before a generated question reaches the screen.',
     project: '/projects/comsatsprephub#key-decisions',
     link: 'COMSATSPrepHub validation',
   },
@@ -49,7 +49,7 @@ export const lab = [
   {
     date: 'Jun–Jul 2026', topic: 'Applied AI', title: 'Can a model reply drive a quiz?',
     hypothesis: 'A schema could give the quiz UI predictable data.',
-    result: 'I shipped a parser and a retry path for responses with missing fields or markdown fences.',
+    result: 'I added a parser for fenced JSON and a fallback path for malformed questions.',
     href: '/projects/comsatsprephub#approach',
   },
   {

@@ -122,7 +122,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
         </a>
         <nav class="primary-nav" aria-label="Primary">
           <a class="ink-link nav-home" href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
-          <a class="ink-link" href="/#work" aria-current={project ? 'location' : undefined}>Work</a>
+          <a class="ink-link" href={path === "/" ? "/#work" : "/work"} aria-current={project ? 'location' : path === '/work' ? 'page' : undefined}>Work</a>
           <a class="ink-link" href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
           <a class="ink-link" href="/#contact">Contact</a>
         </nav>
@@ -145,7 +145,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       <div class="shell footer-inner">
         <p class="mono">© {new Date().getFullYear()} {profile.name} <span aria-hidden="true">  /  </span> Islamabad, PK</p>
         <nav aria-label="Footer">
-          <a class="ink-link" href="/#work">Work</a>
+          <a class="ink-link" href="/work">Work archive</a>
           <a class="ink-link" href="/about">About</a>
           <a class="ink-link" href="/colophon" aria-current={path === '/colophon' ? 'page' : undefined}>Colophon</a>
           <Magnetic as="a" class="ink-link" href={profile.github}>GitHub</Magnetic>

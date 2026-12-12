@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { launch, url } from './browser.mjs';
 
 const browser = await launch();
-const projects = ['promptdiet', 'openprep', 'comsatsprephub', 'regongches', 'edulearn', 'hotel-management-system'];
+const projects = ['promptdiet', 'openprep', 'comsatsprephub', 'regongches', 'edulearn', 'hotel-management-system', 'vagafund'];
 const failures = [];
 try {
   for (const colorScheme of ['light', 'dark']) {
@@ -15,7 +15,7 @@ try {
     page.on('pageerror', err => failures.push(err.message));
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
-    const paths = await page.locator('.project-link, .more-work a').evaluateAll(nodes => nodes.map(a => a.pathname));
+    const paths = await page.locator('.project-link, .more-work > a').evaluateAll(nodes => nodes.map(a => a.pathname));
     assert.deepEqual(paths, projects.map(id => '/projects/' + id));
     assert.equal(await page.locator('.project-actions a').count(), 4);
     assert.equal(await page.locator('.project-link').first().evaluate(e => e.getBoundingClientRect().bottom <= innerHeight), true);

@@ -1,57 +1,59 @@
 ---
-title: "EduLearn"
+title: EduLearn
 no: "05"
-domain: "Education · Web"
-role: "Solo designer and developer"
+domain: Education · Web
+status: Source available
+role: Solo designer and developer
 year: "2026"
 term: "2026"
-outcome: "I turned YouTube playlists into a study workspace with timestamped notes and a built-in focus timer."
-proof: "Timestamped notes · Pomodoro"
+outcome: I turned YouTube playlists into a study workspace with timestamped notes and a built-in focus timer.
+proof: Timestamped notes · Pomodoro
 stack:
-  - "HTML5"
-  - "CSS3"
-  - "Vanilla JavaScript"
-  - "YouTube IFrame API"
-  - "localStorage"
+  - HTML5
+  - CSS3
+  - Vanilla JavaScript
+  - YouTube IFrame API
+  - localStorage
 home: false
 links:
-  - label: "View source"
-    url: "https://github.com/MushtaqAhmadSaqi/EduLearn"
+  - label: View source
+    url: https://github.com/MushtaqAhmadSaqi/EduLearn
 preview:
-  name: "edulearn"
-  alt: "EduLearn interface for organizing educational video playlists."
+  name: edulearn
+  alt: EduLearn interface for organizing educational video playlists.
+  caption: Study workspace · A saved lecture belongs to a playlist and its own set of notes.
 diagram:
   nodes:
-    - id: "el-yt"
-      label: "YouTube IFrame API"
-      sublabel: "Feed-Free Player"
-      layer: "client"
-      detail: "Wraps YouTube lecture playlists while stripping sidebar recommendations and comments."
-    - id: "el-notes"
-      label: "Timestamped Notes"
-      sublabel: "Clock-Synced Jump"
-      layer: "client"
-      detail: "Captures playback seconds on each note; clicking any timestamp badge seeks directly to that moment."
-    - id: "el-pomo"
-      label: "Pomodoro Engine"
-      sublabel: "Event-Driven JS"
-      layer: "edge"
-      detail: "Custom event-driven state synchronization across player, countdown timer, and daily study goals with zero frameworks."
-    - id: "el-store"
-      label: "localStorage Layer"
-      sublabel: "Zero-Server State"
-      layer: "data"
-      detail: "Versioned client-side serialization persisting playlists, notes, and focus logs without account sign-up."
+    - id: el-yt
+      label: YouTube IFrame API
+      sublabel: Feed-Free Player
+      layer: client
+      detail: The embedded player exposes the current playback time for the lecture.
+    - id: el-notes
+      label: Timestamped Notes
+      sublabel: Clock-Synced Jump
+      layer: client
+      detail: Capture the position with each note. A timestamp button seeks to that point.
+    - id: el-pomo
+      label: Pomodoro Engine
+      sublabel: Event-Driven JS
+      layer: client
+      detail: A separate countdown tracks study and break intervals while the lecture remains available.
+    - id: el-store
+      label: localStorage Layer
+      sublabel: Zero-Server State
+      layer: data
+      detail: Playlists, notes and focus history stay in the current browser by default.
   edges:
-    - from: "el-yt"
-      to: "el-notes"
-      label: "getCurrentTime()"
-    - from: "el-notes"
-      to: "el-pomo"
-      label: "Events"
-    - from: "el-pomo"
-      to: "el-store"
-      label: "Serialize"
+    - from: el-yt
+      to: el-notes
+      label: Playback time
+    - from: el-notes
+      to: el-store
+      label: Note and timestamp
+    - from: el-pomo
+      to: el-store
+      label: Focus history
 ---
 
 import Architecture from '../../components/Architecture.astro';
@@ -74,7 +76,7 @@ I wrapped the YouTube IFrame player in a playlist workspace. Notes store the pla
 ## Key decisions
 
 - **Use the video clock in the notes.** I record the player's timestamp at capture, so one click returns to the explanation.
-- **Store study state locally.** I versioned the serialized playlists, notes and focus logs. This keeps the workspace simple to start and leaves device-to-device sync for a later version.
+- **Store study state locally.** I versioned the serialized playlists, notes and focus logs. A student can start immediately on one device. Clearing that browser’s data can also clear the notes.
 - **Coordinate through events.** I used plain JavaScript events to update the player, timer and notes independently.
 
 ## Results

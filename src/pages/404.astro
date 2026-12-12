@@ -1,24 +1,18 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
-import ClayCard from '../components/primitives/ClayCard.astro';
-import Magnetic from '../components/primitives/Magnetic.astro';
+import '../styles/editorial.css';
 ---
-<Notebook title="Page not found" description="This page is missing from Mushtaq Ahmad’s Lab Notebook." path="/404" noindex>
-  <section class="shell page-body">
-    <ClayCard variant="empty" as="header" interactive class="page-intro not-found-card">
-      <ClayCard variant="badge" as="span" class="not-found-emblem" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
-          <path d="m14.8 9.2-1.8 4.6-4.6 1.8 1.8-4.6 4.6-1.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-      </ClayCard>
-      <p class="eyebrow"><span class="index">404</span> Lab notebook</p>
-      <h1>Page not found.</h1>
-      <p>Try the work index or return to the first page.</p>
-    </ClayCard>
-    <div class="hero-actions">
-      <Magnetic as="a" class="button button-solid" href="/#work">Selected work <span aria-hidden="true">↗</span></Magnetic>
-      <a class="button button-quiet" href="/">Home</a>
-    </div>
+<Notebook title="Page not found" description="Find Mushtaq Ahmad’s project archive or return to the homepage." path="/404" noindex>
+  <section class="shell page-body missing">
+    <header class="edition-head">
+      <p class="eyebrow">Error 404 / Page not found</p>
+      <h1>This page is <em>missing.</em></h1>
+      <p>The link may be out of date. You can find every published project in the work archive.</p>
+      <div class="hero-actions">
+        <a class="button button-solid" href="/work">Work archive →</a>
+        <a class="text-link" href="/">Back home</a>
+      </div>
+    </header>
+    <span class="missing-number" aria-hidden="true">404</span>
   </section>
 </Notebook>

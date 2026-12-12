@@ -66,16 +66,17 @@ const projects = await orderedProjects();
 
   <section class="shell ruled-section split-feature" id="lab-log" aria-labelledby="lab-title">
     <div class="lab-demo">
-      <p class="eyebrow">Experiments</p>
+      <p class="eyebrow">Notebook / Experiments</p>
       <h2 id="lab-title">The lab</h2>
       <p>I build tools for how we <em data-attention-token>learn.</em></p>
       <Attention />
       <p class="demo-note">Choose a word to see its connection to “learn”. The weights illustrate attention using example values.</p>
     </div>
     <div class="lab-notes">
-      {lab.map(item => (
+      <p class="eyebrow">Experiment log</p>
+      {lab.map((item, index) => (
         <details>
-          <summary><span class="mono">{item.date} · {item.topic}</span>{item.title}</summary>
+          <summary><span class="mono"><span class="index">{String(index + 1).padStart(2, "0")}</span>{item.date} · {item.topic}</span>{item.title}</summary>
           <p><strong>Hypothesis.</strong> {item.hypothesis}</p>
           <p><strong>Result.</strong> {item.result}</p>
           {item.href && <a class="text-link" href={item.href}>Read case study <span aria-hidden="true">↗</span></a>}

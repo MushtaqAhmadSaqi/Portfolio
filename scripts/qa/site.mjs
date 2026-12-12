@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { launch, url, axePath } from './browser.mjs';
 
 const browser = await launch();
-const routes = ['/', '/about', '/colophon', '/projects/promptdiet', '/projects/openprep', '/projects/comsatsprephub', '/projects/regongches',
-  '/projects/edulearn', '/projects/hotel-management-system', '/missing-page'];
+const routes = ['/', '/work', '/about', '/colophon', '/projects/promptdiet', '/projects/openprep', '/projects/comsatsprephub', '/projects/regongches',
+  '/projects/edulearn', '/projects/hotel-management-system', '/projects/vagafund', '/missing-page'];
 const failures = [];
 let scans = 0;
 async function scan(page, label) {

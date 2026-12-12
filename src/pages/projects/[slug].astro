@@ -2,57 +2,74 @@
 import { render } from 'astro:content';
 import { orderedProjects } from '../../lib/projects';
 import Notebook from '../../layouts/Notebook.astro';
-import ProjectPreview from '../../components/ProjectPreview.astro';
+import CaseFigure from '../../components/CaseFigure.astro';
 import EvidenceCount from '../../components/EvidenceCount.astro';
-import BrutalTag from '../../components/primitives/BrutalTag.astro';
+import '../../styles/editorial.css';
 
 export async function getStaticPaths() {
   const projects = await orderedProjects();
   return projects.map((project, index) => ({
     params: { slug: project.id },
-    props: { project, next: projects[(index + 1) % projects.length] },
+    props: {
+      project,
+      previous: projects.at(index - 1),
+      next: projects[(index + 1) % projects.length],
+    },
   }));
 }
 
-const { project, next } = Astro.props;
+const { project, previous, next } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
 const sections = headings.filter(heading => heading.depth === 2);
+const links = [...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])];
 ---
 <Notebook title={data.title} description={data.outcome} path={`/projects/${project.id}`} card={project.id} project>
-  <article class="shell case-study">
-    <header class="case-header">
-      <a class="text-link back-link" href="/#work"><span aria-hidden="true">←</span> Selected work</a>
-      <p class="eyebrow case-eyebrow"><BrutalTag variant="index">{data.no}</BrutalTag> <span>{data.domain}</span></p>
-      <h1>{data.title}</h1>
-      <p class="case-outcome">{data.outcome}</p>
-    </header>
-    <div class="case-overview">
-      <dl class="case-meta">
-        <div><dt>Role</dt><dd>{data.role}</dd></div>
-        {data.term && <div><dt>Timeline</dt><dd>{data.term}</dd></div>}
-        {data.team && <div><dt>Team</dt><dd>{data.team}</dd></div>}
-        <div><dt>Stack</dt><dd><ul class="case-stack" aria-label="Technology stack">{data.stack.map(tech => <BrutalTag variant="tag" as="li">{tech}</BrutalTag>)}</ul></dd></div>
-        <div><dt>Links</dt><dd>{[...data.links, ...(data.demo ? [{ label: 'View demo', url: data.demo }] : [])].map(link => <a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}</dd></div>
+  <article class="shell case-study" data-case={project.id}>
+    <nav class="case-breadcrumb" aria-label="Project navigation">
+      <a href="/#work">← Selected work</a>
+      <a href="/work">Work archive <span aria-hidden="true">↗</span></a>
+    </nav>
+    <header class:list={['case-lead', { 'case-text': !data.preview }]}>
+      <div class="case-intro">
+        <p class="eyebrow"><span class="index">{data.no} /</span>{data.domain}</p>
+        <h1>{data.title}</h1>
+        <p class="case-outcome">{data.outcome}</p>
+        <div class="case-actions">
+          {links.map((link, i) => <a class:list={['button', i === 0 ? 'button-solid' : 'button-quiet']} href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}
+        </div>
+      </div>
+      {data.preview ? <CaseFigure image={data.preview} cover={project.id} /> :
+        <div class="case-finding">
+          <p class="eyebrow">Project scope</p>
+          <p>{data.count ? <EvidenceCount text={data.proof} metric={data.count} /> : data.proof}</p>
+        </div>}
+      <dl class="case-facts">
+        <div><dt>My role</dt><dd>{data.role}{data.team && <span>{data.team}</span>}</dd></div>
+        <div><dt>Status</dt><dd>{data.status}{data.term && <span>{data.term}</span>}</dd></div>
+        <div><dt>Built with</dt><dd>{data.stack.join(' · ')}</dd></div>
       </dl>
-      {data.preview ? <ProjectPreview {...data.preview} slug={project.id} eager /> : <p class="case-proof">{data.count ? <EvidenceCount text={data.proof} metric={data.count} /> : data.proof}</p>}
-    </div>
+    </header>
     <div class="case-body case-story">
       <aside class="case-rail">
         <nav class="case-nav" aria-labelledby="contents-title">
           <p id="contents-title" class="eyebrow">On this page</p>
           <div class="reading-track" data-reading-track><progress max="100" value="0" aria-label="Case study reading progress" data-read-progress hidden></progress></div>
-          <ol>{sections.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+          <ol>{sections.map((heading, i) => <li><a href={`#${heading.slug}`}><span class="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{heading.text}</a></li>)}</ol>
         </nav>
       </aside>
       <div class="prose case-prose" data-story>
         <Content project={data} />
       </div>
     </div>
-    {next && <a class="next-case" href={`/projects/${next.id}`}>
-      <span class="eyebrow">Next case study</span>
-      <span class="next-title">{next.data.title} <span aria-hidden="true">↗</span></span>
-    </a>}
+    <nav class="case-turn" aria-label="Continue reading">
+      {previous && <a class="previous-case" href={`/projects/${previous.id}`}>
+        <span class="eyebrow">← Previous</span>{previous.data.title}
+      </a>}
+      {next && <a class="next-case" href={`/projects/${next.id}`}>
+        <span class="eyebrow">Next →</span>{next.data.title}
+      </a>}
+    </nav>
   </article>
 </Notebook>
 <script>

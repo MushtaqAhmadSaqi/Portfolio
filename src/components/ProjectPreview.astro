@@ -1,35 +1,22 @@
 ---
 import SpotlightCard from './primitives/SpotlightCard.astro';
 import GlassSurface from './primitives/GlassSurface.astro';
+import ProjectPicture from './ProjectPicture.astro';
 
 interface Props {
   name: string;
   alt: string;
-  eager?: boolean;
   slug: string;
   domain?: string;
   year?: string;
 }
-const { name, alt, eager = false, slug, domain, year } = Astro.props;
-const sizes = eager ? '(max-width: 767px) 90vw, 850px' : '(max-width: 767px) 94vw, (max-width: 1200px) 51vw, 690px';
+const { name, alt, slug, domain, year } = Astro.props;
 ---
-{eager ? (
-  <figure class="project-preview" data-shared-preview={slug} data-case-preview="">
-    <picture>
-      <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
-      <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading="eager" decoding="async" />
-    </picture>
-  </figure>
-) : (
-  <SpotlightCard class="project-preview" data-shared-preview={slug}>
-    <picture>
-      <source srcset={`/media/${name}-540.avif 540w, /media/${name}.avif 1080w`} sizes={sizes} type="image/avif" width="1080" height="680" />
-      <img src={`/media/${name}.webp`} srcset={`/media/${name}-540.webp 540w, /media/${name}.webp 1080w`} sizes={sizes} width="1080" height="680" alt={alt} loading="lazy" decoding="async" />
-    </picture>
-    {domain && year && (
-      <GlassSurface as="span" variant="chip" class="preview-chip mono" aria-hidden="true">
-        {domain} <span aria-hidden="true">/</span> {year}
-      </GlassSurface>
-    )}
-  </SpotlightCard>
-)}
+<SpotlightCard class="project-preview" data-shared-preview={slug}>
+  <ProjectPicture {name} {alt} sizes="(max-width: 767px) 94vw, (max-width: 1200px) 51vw, 690px" />
+  {domain && year && (
+    <GlassSurface as="span" variant="chip" class="preview-chip mono" aria-hidden="true">
+      {domain} <span aria-hidden="true">/</span> {year}
+    </GlassSurface>
+  )}
+</SpotlightCard>

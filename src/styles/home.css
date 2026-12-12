@@ -157,6 +157,8 @@
   padding-block: var(--space-32);
 }
 .more-work h3 { margin-inline-end: auto; font-size: var(--type-subhead); }
+.more-work .archive-link { font-size: var(--type-subhead); color: var(--text-primary); text-decoration: none; }
+.more-work .archive-link:hover { text-decoration: underline; }
 .more-work a { gap: var(--space-8); min-height: var(--target); }
 
 /* Supporting sections */

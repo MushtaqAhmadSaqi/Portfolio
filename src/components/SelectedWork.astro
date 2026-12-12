@@ -21,8 +21,8 @@ const more = projects.filter(({ data }) => !data.home);
           <h3><a class="project-link" href={`/projects/${id}`}>{data.title}</a></h3>
           <p class="summary">{data.count ? <EvidenceCount text={data.outcome} metric={data.count} /> : data.outcome}</p>
           <div class="project-actions">
-            <span class="entry-action" aria-hidden="true">{data.term ? 'Read case study' : 'Project notes'} →</span>
-            {data.links.map(link => (
+            <span class="entry-action" aria-hidden="true">Read case study →</span>
+            {data.links.slice(0, 1).map(link => (
               <a class="text-link external" href={link.url}>
                 {link.url.startsWith('https://github.com/') ? 'Source code' : 'Live site'}
                 <span class="sr-only"> for {data.title}</span><span aria-hidden="true">↗</span>
@@ -30,7 +30,7 @@ const more = projects.filter(({ data }) => !data.home);
             ))}
           </div>
         </div>
-        {data.preview && <ProjectPreview {...data.preview} slug={id} domain={data.domain} year={data.year} />}
+        {data.preview && id !== 'promptdiet' && <ProjectPreview {...data.preview} slug={id} domain={data.domain} year={data.year} />}
         {id === 'promptdiet' && (
           <figure class="fixture" aria-label="PromptDiet repository benchmark, Webpack and Jest build log">
             <figcaption class="mono">Build log <span>Webpack + Jest</span></figcaption>
@@ -47,14 +47,14 @@ const more = projects.filter(({ data }) => !data.home);
               </svg>
               <div><strong>13</strong><span class="mono">output lines</span></div>
             </div>
-            <p class="mono">Benchmark fixture <span>Stack trace retained</span></p>
+            <p class="mono">Python fixture <span>Stack trace retained</span></p>
           </figure>
         )}
       </li>
     ))}
   </ol>
   <div class="more-work">
-    <h3>Other projects</h3>
+    <h3><a href="/work" class="archive-link">Work archive <span aria-hidden="true">→</span></a></h3>
     {more.map(({id, data}) => (
       <a href={`/projects/${id}`}>{data.title} <span aria-hidden="true">↗</span></a>
     ))}

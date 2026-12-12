@@ -1,0 +1,57 @@
+---
+import Notebook from '../layouts/Notebook.astro';
+import ProjectPicture from '../components/ProjectPicture.astro';
+import { orderedProjects } from '../lib/projects';
+import '../styles/editorial.css';
+
+const projects = await orderedProjects();
+const featured = projects.filter(p => p.data.home);
+const other = projects.filter(p => !p.data.home);
+---
+<Notebook title="Work archive" path="/work" card="work" description="Mushtaq Ahmad’s engineering projects, from language model tooling and exam preparation to regional commerce, ledger software and coursework.">
+  <article class="shell page-body archive">
+    <header class="edition-head">
+      <p class="eyebrow">Project index / {String(projects.length).padStart(2, '0')} entries</p>
+      <h1>Work <em>archive</em></h1>
+      <p>My work in applied AI, educational software and regional commerce, alongside smaller tools and coursework.</p>
+      <a class="text-link" href="#other-work">Jump to other projects ↓</a>
+    </header>
+    <section aria-labelledby="featured-title">
+      <h2 id="featured-title">Selected work</h2>
+      <ol class="archive-list">
+        {featured.map(({id, data}) => (
+          <li>
+            <a href={`/projects/${id}`}>
+              <span class="index mono">{data.no}</span>
+              {data.preview && <span class="archive-image" data-shared-preview={id}>
+                <ProjectPicture {...data.preview} alt="" sizes="(max-width: 767px) 90vw, 240px" />
+              </span>}
+              <span class="archive-copy">
+                <span class="eyebrow">{data.domain}</span>
+                <strong>{data.title}</strong>
+                <span>{data.outcome}</span>
+              </span>
+              <span class="archive-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section id="other-work" aria-labelledby="other-title">
+      <h2 id="other-title">Other projects</h2>
+      <ol class="archive-list short-list">
+        {other.map(({id, data}) => (
+          <li>
+            <a href={`/projects/${id}`}>
+              <span class="index mono">{data.no}</span>
+              <strong>{data.title}</strong>
+              <span>{data.outcome}</span>
+              <span class="archive-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <a class="text-link" href="/#lab-log">Read the experiment log →</a>
+  </article>
+</Notebook>

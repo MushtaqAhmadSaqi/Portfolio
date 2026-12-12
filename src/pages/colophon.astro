@@ -1,4 +1,5 @@
 ---
+import '../styles/editorial.css';
 import Notebook from '../layouts/Notebook.astro';
 import { contrast, composite } from '../lib/contrast';
 import { ink, paper, glassOpacity, type Palette } from '../lib/themes';
@@ -29,22 +30,27 @@ function minimum(theme: Palette, key: keyof Palette, glass: boolean) {
 }
 ---
 <Notebook title="Colophon" description="Type, color, materials and engineering behind Mushtaq Ahmad’s Lab Notebook." path="/colophon" card="colophon">
-  <article class="shell page-body">
-    <header class="page-intro">
+  <article class="shell page-body colophon">
+    <header class="edition-head">
       <p class="eyebrow">Design and engineering</p>
-      <h1>Colophon</h1>
+      <h1>Colophon<em>.</em></h1>
       <p>I borrowed the cool shade of Skardu’s mountains and the warmth of apricots for this notebook.</p>
     </header>
-    <div class="prose">
-      <h2>Type and rhythm</h2>
+    <section class="chapter">
+      <div><h2>Type and rhythm</h2><div class="specimen" aria-hidden="true">Aa <em>Aa</em><small>0123456789</small></div></div>
+      <div class="prose">
       <dl class="token-list">
-        <div><dt>Headlines</dt><dd>Instrument Serif sets the editorial titles. The opening line scales from 42 to 76 px.</dd></div>
+        <div><dt>Headlines</dt><dd>Instrument Serif sets the editorial titles. The italic surname on the homepage gives the name a second rhythm.</dd></div>
         <div><dt>Reading and navigation</dt><dd>Inter sets the project names and body text. Prose runs at 17–18 px with 1.6 line spacing and a maximum measure of 66ch.</dd></div>
         <div><dt>Technical notes</dt><dd>JetBrains Mono sets dates, figures, code and keyboard hints. All three families are self-hosted.</dd></div>
         <div><dt>Grid</dt><dd>The page uses a 4 px spacing unit and a 1200 px maximum width. Text and figures share a common margin.</dd></div>
       </dl>
 
+      </div>
+    </section>
+    <section class="chapter">
       <h2>Paper and Ink</h2>
+      <div class="prose">
       <p>Frosted Alabaster and Obsidian Glass follow your system appearance until you choose a theme.</p>
       <table class="token-table">
         <caption>Palette tokens</caption>
@@ -79,24 +85,41 @@ function minimum(theme: Palette, key: keyof Palette, glass: boolean) {
         </table>
       ))}
 
-      <h2>Motion</h2>
+      </div>
+    </section>
+    <section class="chapter">
+      <h2>Access and motion</h2>
+      <div class="prose">
+      <p>Keyboard users can skip to the main content, open diagram stages as disclosures and choose words in the attention example. Plain links lead to every project. The contrast tables measure color pairs, one part of checking accessibility.</p>
       <dl class="token-list">
         <div><dt>Durations</dt><dd>{Object.entries(durations).map(([name, ms]) => [name, ms, 'ms'].join(' ')).join(' · ')}.</dd></div>
         <div><dt>Springs</dt><dd>Each set lists stiffness, damping and mass. {Object.entries(springs).map(([name, p]) => [name, [p.stiffness,p.damping,p.mass].join('/')].join(' ')).join(' · ')}.</dd></div>
         <div><dt>Reduced motion</dt><dd>Pointer travel, parallax, shape changes and page transitions switch off. The figure, feedback and reading progress remain available.</dd></div>
       </dl>
 
-      <h2>Build</h2>
+      </div>
+    </section>
+    <section class="chapter">
+      <h2>Build and delivery</h2>
+      <div class="prose">
       <p>Astro generates the HTML from MDX and typed collections. Small TypeScript modules handle the command palette, theme, attention optical lens and reading position. Native links take care of navigation and enable same-origin View Transitions where the browser supports them.</p>
       <p>The project sheets use screenshots from the actual interfaces. Case-study share cards are generated at build time. The showreel was made in Remotion and plays on demand.</p>
 
-      <h2>References</h2>
+      <p>Each case has an MDX file with a stable filename, project order, source or site status, role and a short description. A schema checks fields and diagram references. The archive, command list, project navigation and public notebook use the same order.</p>
+      <p>The interface captures use AVIF with WebP fallbacks at 540 and 1080 pixels. The home illustration is a pair of static SVGs drawn with the two palettes. Satori and Sharp produce social cards. The static build targets Vercel with clean URLs.</p>
+      </div>
+    </section>
+    <section class="chapter">
+      <h2>Credits</h2>
+      <div class="prose">
+      <p>Instrument Serif by Instrument, Inter by Rasmus Andersson and JetBrains Mono by JetBrains are self-hosted through Fontsource. The storefront images show ReGongches products in their original catalogue context.</p>
       <ul>
         <li><a href="https://distill.pub/">Distill</a> for research figures and text that explain the same idea together.</li>
         <li><a href="https://brittanychiang.com/">Brittany Chiang</a> for immediate role and project discovery.</li>
         <li><a href="https://emilkowal.ski/">Emil Kowalski</a> for motion that follows the interaction.</li>
         <li><a href="https://github.com/google/fonts">Google Fonts</a> hosts the three open-source font families.</li>
       </ul>
-    </div>
+      </div>
+    </section>
   </article>
 </Notebook>

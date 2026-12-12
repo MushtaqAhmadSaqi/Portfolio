@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectPicture from './ProjectPicture.astro';
+
+interface Props {
+  image: NonNullable<CollectionEntry<'projects'>['data']['preview']>;
+  cover?: string;
+}
+const { image, cover } = Astro.props;
+---
+<figure class:list={['case-figure', { 'case-cover': cover }]}>
+  <a class="case-image" href={`/media/${image.name}.webp`}
+    data-shared-preview={cover} data-case-preview={cover ? '' : undefined}>
+    <ProjectPicture {...image} eager={Boolean(cover)} />
+    <span class="sr-only">Open full image</span>
+  </a>
+  <figcaption>{image.caption}</figcaption>
+</figure>

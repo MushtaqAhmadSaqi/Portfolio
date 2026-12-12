@@ -1,0 +1,35 @@
+---
+title: VAGAFund
+no: "07"
+domain: Group ledger · Web app
+status: Private project
+role: Application development
+outcome: I worked on a private group ledger for contributions, shared expenses and member statements. VagaCoin is the unit in the ledger.
+proof: Member shares · Approval history · PDF statements
+stack:
+  - React
+  - TypeScript
+  - Supabase
+  - PostgreSQL
+  - jsPDF
+home: false
+links: []
+---
+
+## Following a contribution
+
+I wanted a member to be able to follow a balance back to its entries. VAGAFund is a private group bookkeeping project. VagaCoin represents units recorded inside the group. This walkthrough offers no public payment or custody service.
+
+## Transfers and shared expenses
+
+A member can record a contribution for review. The approval step separates reporting a payment from crediting the ledger. Sharing existing VagaCoin with another member is a different operation. The sender chooses the recipient and quantity and sees the transfer before confirming.
+
+For a group expense, an administrator can divide the amount equally or assign individual shares. Each member can review their portion. A single total would hide who agreed to which share.
+
+## How the ledger is built
+
+The React and TypeScript frontend uses Supabase for accounts and PostgreSQL for group records. A web app manifest supplies installation metadata. The history screen uses jsPDF to put the opening balance, entries and closing balance in a downloadable statement.
+
+## What I learned
+
+I had to distinguish a request from a posted entry in the interface. A pending contribution can appear in history without implying that the balance is already available. I would test statement boundaries next, especially requests submitted in one month and approved in another.
