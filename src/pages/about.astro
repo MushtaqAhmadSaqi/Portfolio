@@ -1,19 +1,25 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
 import Showreel from '../components/Showreel.astro';
+import JourneyMap from '../components/JourneyMap.astro';
 import { profile, skills, timeline } from '../data/profile';
 import '../styles/editorial.css';
 ---
-<Notebook title="About" description="Mushtaq Ahmad’s route from Skardu through Karachi to COMSATS Islamabad, building educational software, studying AI and designing for a student society." path="/about" card="about">
+<Notebook
+  title="About"
+  description="Mushtaq Ahmad’s route from Skardu through Karachi to COMSATS Islamabad, building educational software, studying AI and designing for a student society."
+  path="/about"
+  card="about"
+>
   <article class="shell page-body biography">
     <header class="bio-intro">
       <div class="edition-head">
-        <p class="eyebrow">About / {profile.name}</p>
-        <h1>From Skardu<br /> to <em>Islamabad.</em></h1>
+        <p class="section-kicker"><span class="kicker-num">About /</span> {profile.name}</p>
+        <h1>From Skardu<br />to <em>Islamabad.</em></h1>
         <p>I’m Mushtaq, an AI undergraduate who came to frontend engineering through a medical entrance exam.</p>
         <div class="hero-actions">
-          <a class="button button-solid" href={profile.resume.href}>{profile.resume.label} ↗</a>
-          <a class="text-link" href="/#contact">Get in touch →</a>
+          <a class="button button-solid" href={profile.resume.href} target="_blank" rel="noopener noreferrer">{profile.resume.label} ↗</a>
+          <a class="button button-outline" href="/#contact">Get in touch →</a>
         </div>
       </div>
       <figure class="portrait">
@@ -24,40 +30,72 @@ import '../styles/editorial.css';
         <figcaption class="mono">{profile.name} <span aria-hidden="true">/</span> {profile.location}</figcaption>
       </figure>
     </header>
+
     <section class="chapter">
-      <h2>Three cities</h2>
+      <div>
+        <p class="section-kicker"><span class="kicker-num">01 /</span> Geography</p>
+        <h2>Three cities</h2>
+      </div>
       <div class="prose">
+        <JourneyMap />
         <p>I grew up in Skardu, Gilgit-Baltistan, and finished my intermediate studies in Karachi. When I was preparing for MDCAT, the questions I could afford were scattered across PDFs and group chats. I had to assemble my own practice sessions.</p>
         <p>I moved to Islamabad to study Artificial Intelligence at COMSATS. When Mehdi Ali Qoli and I built <a href="/projects/openprep">OpenPrep</a>, I remembered the work that came before the first question. I wanted a student to pick a topic, start a timer and come back to an interrupted test.</p>
         <p>My classmates gave me a second problem. We could find examples of exam questions but wanted more practice on specific topics. That led me to <a href="/projects/comsatsprephub">COMSATSPrepHub</a> and the question of how to check a model’s reply before a student sees it.</p>
       </div>
     </section>
+
     <section class="chapter">
-      <div><p class="eyebrow">Education and practice</p><h2>Experience</h2></div>
+      <div>
+        <p class="section-kicker"><span class="kicker-num">02 /</span> Trajectory</p>
+        <h2>Experience &amp; education</h2>
+      </div>
       <ol class="bio-list">
-        {timeline.map(item => <li>
-          <p class="mono">{item.date}</p>
-          <div><h3>{item.title}</h3><p>{item.place}</p><p class="muted">{item.note}</p></div>
-        </li>)}
+        {timeline.map(item => (
+          <li>
+            <p class="mono">{item.date}<br /><span class="muted">{item.kind}</span></p>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.place}</p>
+              <p class="muted">{item.note}</p>
+            </div>
+          </li>
+        ))}
       </ol>
     </section>
+
     <section class="chapter" id="toolbox">
-      <h2>Tools I use</h2>
+      <div>
+        <p class="section-kicker"><span class="kicker-num">03 /</span> Stack</p>
+        <h2>Tools I use</h2>
+      </div>
       <div class="prose">
-        {skills.map(skill => <div class="skill-line"><h3>{skill.label}</h3><p>{skill.text}</p></div>)}
-        <a href="/work" class="text-link">Explore the work archive →</a>
+        {skills.map(skill => (
+          <div class="skill-line">
+            <h3>{skill.label}</h3>
+            <p>{skill.text}</p>
+          </div>
+        ))}
+        <a href="/#capabilities" class="text-link">Explore interactive capability map →</a>
       </div>
     </section>
+
     <section class="chapter">
-      <h2>Graphic design</h2>
+      <div>
+        <p class="section-kicker"><span class="kicker-num">04 /</span> Craft</p>
+        <h2>Graphic design</h2>
+      </div>
       <div class="prose">
         <p>I’m Graphics Co-Head at COMSATS Innovation Society. I like the part of graphic design where I have to decide what someone should read first. That same question comes up when I lay out a quiz or decide how much space a product photograph needs.</p>
         <p>On <a href="/projects/regongches">ReGongches</a>, that meant moving between wide images of woven pieces and a much tighter grid where a shopper can compare materials and places of origin.</p>
         <Showreel />
       </div>
     </section>
+
     <section class="chapter">
-      <h2>Outside the browser</h2>
+      <div>
+        <p class="section-kicker"><span class="kicker-num">05 /</span> Life</p>
+        <h2>Outside the browser</h2>
+      </div>
       <div class="prose">
         <p>I play table tennis, trek around Skardu when I’m home, read Franz Kafka and keep up with One Piece.</p>
         <p>I’m looking for a frontend, full-stack or applied AI internship in Islamabad or remotely. I’d like to work with people who review decisions in code and care about how a site behaves on a slow connection.</p>

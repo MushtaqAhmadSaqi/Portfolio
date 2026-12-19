@@ -1,0 +1,79 @@
+---
+import { techEcosystem } from '../data/profile';
+---
+<section class="shell ruled-section" id="capabilities" aria-labelledby="capabilities-title">
+  <header class="section-heading">
+    <div>
+      <p class="section-kicker"><span class="kicker-num">Capabilities /</span> Verified by code</p>
+      <h2 id="capabilities-title">What I <em>work with.</em></h2>
+      <p class="section-lead">No arbitrary skill bars or percentages — select any technology to see the real projects where it was used.</p>
+    </div>
+  </header>
+
+  <div class="tech-ecosystem" data-tech-ecosystem>
+    <div class="tech-categories">
+      {techEcosystem.map(cat => (
+        <div class="tech-cat">
+          <p class="mono tech-cat-title"><span class="index">{cat.index}</span>{cat.title}</p>
+          <div class="tech-pills" role="group" aria-label={cat.title}>
+            {cat.items.map(item => (
+              <button
+                type="button"
+                class="tech-node mono"
+                data-tech-name={item.name}
+                data-tech-note={item.note}
+                data-tech-projects={JSON.stringify(item.projects)}
+                aria-pressed={item.name === 'React' ? 'true' : 'false'}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <aside class="tech-inspector" aria-live="polite">
+      <p class="mono tech-ins-label">SELECTED TECHNOLOGY</p>
+      <h3 data-ins-name>React</h3>
+      <p class="tech-ins-note" data-ins-note>Component state, timed quizzes, split editors, and Horquva internship work.</p>
+      <p class="mono tech-ins-sub">USED IN</p>
+      <ul class="tech-ins-links" data-ins-links>
+        <li><a href="/projects/promptdiet">PromptDiet <span>↗</span></a></li>
+        <li><a href="/projects/openprep">OpenPrep <span>↗</span></a></li>
+        <li><a href="/projects/comsatsprephub">COMSATSPrepHub <span>↗</span></a></li>
+        <li><a href="/projects/vagafund">VAGAFund <span>↗</span></a></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tech-ecosystem]').forEach(root => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tech-name]'));
+    const nameEl = root.querySelector<HTMLElement>('[data-ins-name]');
+    const noteEl = root.querySelector<HTMLElement>('[data-ins-note]');
+    const listEl = root.querySelector<HTMLElement>('[data-ins-links]');
+    if (!nameEl || !noteEl || !listEl) return;
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        nameEl.textContent = btn.dataset.techName ?? '';
+        noteEl.textContent = btn.dataset.techNote ?? '';
+        let projects: { slug: string; title: string }[] = [];
+        try { projects = JSON.parse(btn.dataset.techProjects ?? '[]'); } catch {}
+        listEl.replaceChildren(
+          ...projects.map(proj => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `/projects/${proj.slug}`;
+            a.innerHTML = `${proj.title} <span>↗</span>`;
+            li.appendChild(a);
+            return li;
+          }),
+        );
+      });
+    });
+  });
+</script>

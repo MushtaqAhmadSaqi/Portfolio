@@ -1,28 +1,68 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { profile } from '../data/profile';
+import BrandMark from './BrandMark.astro';
 import GlassSurface from './primitives/GlassSurface.astro';
 import NeuControl from './primitives/NeuControl.astro';
 import ClayCard from './primitives/ClayCard.astro';
 
 interface Props { projects: CollectionEntry<'projects'>[] }
 const { projects } = Astro.props;
-const options = [
-  { label: 'Home', hint: 'Page', href: '/' },
-  { label: 'Selected work', hint: 'Section', href: '/#work' },
-  { label: 'Work archive', hint: 'Page', href: '/work' },
-  { label: 'About', hint: 'Page', href: '/about' },
-  { label: 'Contact', hint: 'Section', href: '/#contact' },
-  { label: 'Showreel', hint: 'Section', href: '/#showreel' },
-  { label: 'Experiments', hint: 'Section', href: '/#lab-log' },
-  { label: 'Experience and education', hint: 'Section', href: '/#experience' },
-  { label: 'Colophon', hint: 'Page', href: '/colophon' },
-  ...projects.map(({ id, data }) => ({ label: data.title, hint: 'Case study', href: `/projects/${id}` })),
-  { label: 'Copy email address', hint: 'Clipboard', action: 'copy' },
-  { label: 'Switch color theme', hint: 'Paper / Ink', action: 'theme' },
-  { label: profile.resume.label, hint: 'Résumé', href: profile.resume.href },
-  { label: 'Open terminal', hint: '>_', action: 'terminal' },
+
+interface CmdOption {
+  group: string;
+  label: string;
+  hint: string;
+  href?: string;
+  action?: string;
+  keywords?: string;
+}
+
+const groups: { name: string; items: CmdOption[] }[] = [
+  {
+    name: 'Navigation',
+    items: [
+      { group: 'Navigation', label: 'Home', hint: 'Page', href: '/' },
+      { group: 'Navigation', label: 'Go to Selected Work', hint: 'Section', href: '/#work', keywords: 'projects showcase' },
+      { group: 'Navigation', label: 'Work Archive', hint: 'Page', href: '/work', keywords: 'all projects index' },
+      { group: 'Navigation', label: 'Open About', hint: 'Page', href: '/about', keywords: 'story skardu islamabad' },
+      { group: 'Navigation', label: 'Experience & Education', hint: 'Section', href: '/#experience', keywords: 'timeline internships comsats' },
+      { group: 'Navigation', label: 'Engineering Principles', hint: 'Section', href: '/#approach', keywords: 'how i work' },
+      { group: 'Navigation', label: 'Contact', hint: 'Section', href: '/#contact', keywords: 'email message hire' },
+      { group: 'Navigation', label: 'Colophon', hint: 'Page', href: '/colophon', keywords: 'tokens contrast fonts' },
+    ],
+  },
+  {
+    name: 'Projects & Case Studies',
+    items: projects.map(({ id, data }) => ({
+      group: 'Projects',
+      label: `${data.no} · ${data.title}`,
+      hint: data.domain.split('·')[0]?.trim() || 'Case study',
+      href: `/projects/${id}`,
+      keywords: data.stack.join(' '),
+    })),
+  },
+  {
+    name: 'Lab & Motion',
+    items: [
+      { group: 'Lab', label: 'Open The Lab Playground', hint: 'Section', href: '/#lab-log', keywords: 'ai experiments attention tokens ml terrain' },
+      { group: 'Lab', label: 'Play Showreel (00:16)', hint: 'Video', action: 'reel', keywords: 'motion film video' },
+    ],
+  },
+  {
+    name: 'Utilities & Appearance',
+    items: [
+      { group: 'Utilities', label: 'View Résumé', hint: 'External', href: profile.resume.href, keywords: 'cv pdf' },
+      { group: 'Utilities', label: 'Copy Email Address', hint: 'Clipboard', action: 'copy', keywords: profile.email },
+      { group: 'Utilities', label: 'Open GitHub', hint: '↗', href: profile.github, keywords: 'source code repos' },
+      { group: 'Utilities', label: 'Open LinkedIn', hint: '↗', href: profile.linkedin, keywords: 'profile social' },
+      { group: 'Appearance', label: 'Switch Theme (Ink / Paper)', hint: 'Theme', action: 'theme', keywords: 'dark light mode' },
+      { group: 'Utilities', label: 'Open Terminal', hint: '>_', action: 'terminal', keywords: 'cli shell easter egg' },
+    ],
+  },
 ];
+
+let flatIndex = 0;
 ---
 <div class="modal-scrim command-scrim" data-command-scrim aria-hidden="true"></div>
 <GlassSurface
@@ -35,37 +75,78 @@ const options = [
   data-email={profile.email}
   data-name={profile.name}
   data-role={profile.role}
+  data-github={profile.github}
+  data-linkedin={profile.linkedin}
+  data-resume={profile.resume.href}
 >
   <div class="command-pane">
     <header class="command-header">
-      <h2 id="command-title">Command palette</h2>
+      <div class="command-brand">
+        <BrandMark size={22} />
+        <h2 id="command-title">Command palette</h2>
+      </div>
       <button class="icon-button" type="button" data-command-close aria-label="Close command palette">×</button>
     </header>
     <div data-command-search>
       <label for="command-query" class="sr-only">Search commands</label>
-      <input autofocus id="command-query" role="combobox" type="text" placeholder="Search commands…" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="command-options" aria-expanded="false" aria-activedescendant="command-0" />
-      <ul id="command-options" class="command-list" role="listbox" aria-label="Commands">
-        {options.map((option, index) =>
-          <li id={`command-${index}`} role="option" aria-selected={index === 0 ? 'true' : 'false'} data-command-option data-href={'href' in option ? option.href : undefined} data-action={'action' in option ? option.action : undefined}>
-            <span>{option.label}</span><span class="mono">{option.hint}</span>
-          </li>
-        )}
-      </ul>
+      <input
+        autofocus
+        id="command-query"
+        role="combobox"
+        type="text"
+        placeholder="Jump to a page, project, lab experiment, or action…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        aria-controls="command-options"
+        aria-expanded="false"
+        aria-activedescendant="command-0"
+      />
+      <div id="command-options" class="command-list" role="listbox" aria-label="Commands">
+        {groups.map(group => (
+          <div class="command-group" data-command-group>
+            <p class="command-group-label mono">{group.name}</p>
+            <ul>
+              {group.items.map(option => {
+                const idx = flatIndex++;
+                return (
+                  <li
+                    id={`command-${idx}`}
+                    role="option"
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    data-command-option
+                    data-href={option.href}
+                    data-action={option.action}
+                    data-keywords={option.keywords}
+                  >
+                    <span class="command-item-label">{option.label}</span>
+                    <span class="mono command-item-hint">{option.hint}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
       <ClayCard variant="empty" class="command-empty" role="status" hidden>
-        <p>No matching commands.</p>
+        <p>No matching commands. Try “promptdiet”, “lab”, “theme”, or “terminal”.</p>
       </ClayCard>
       <p class="command-help mono">
         <span><NeuControl variant="keycap">↑</NeuControl><NeuControl variant="keycap">↓</NeuControl> Navigate</span>
-        <span><NeuControl variant="keycap">↵</NeuControl> Select</span>
+        <span><NeuControl variant="keycap">↵</NeuControl> Run</span>
         <span><NeuControl variant="keycap">Esc</NeuControl> Close</span>
       </p>
     </div>
     <div class="terminal" data-terminal hidden>
-      <button type="button" class="text-link" data-terminal-back>Back to commands</button>
-      <pre data-terminal-output role="log" aria-label="Terminal output">Type help to see commands.</pre>
-      <form data-terminal-form>
-        <label for="terminal-input" class="mono">notebook $</label>
-        <input id="terminal-input" spellcheck="false" autocomplete="off" />
+      <div class="terminal-topbar">
+        <span class="mono terminal-title">mushtaq@portfolio — client-side shell</span>
+        <button type="button" class="text-link" data-terminal-back>← Back to commands</button>
+      </div>
+      <pre data-terminal-output role="log" aria-label="Terminal output">Welcome to the interactive notebook shell.
+Type 'help' for available commands (simulated locally — no real shell execution).</pre>
+      <form data-terminal-form class="terminal-form">
+        <label for="terminal-input" class="mono terminal-prompt">mushtaq@portfolio:~$</label>
+        <input id="terminal-input" spellcheck="false" autocomplete="off" placeholder="help" />
       </form>
     </div>
   </div>

@@ -1,0 +1,117 @@
+---
+import ProjectPicture from '../ProjectPicture.astro';
+
+const pipelineSteps = [
+  { id: 'input', label: 'Student input', layer: 'React' },
+  { id: 'auth', label: 'Auth check', layer: 'Supabase' },
+  { id: 'quota', label: 'Quota check', layer: 'Server' },
+  { id: 'gemini', label: 'Gemini request', layer: 'Model' },
+  { id: 'json', label: 'Structured response', layer: 'JSON' },
+  { id: 'parse', label: 'Response parsing', layer: 'Parser' },
+  { id: 'validate', label: 'Question validation', layer: 'Guard' },
+  { id: 'ui', label: 'Quiz interface', layer: 'React' },
+];
+---
+<div class="showcase-demo cp-demo" data-cp-demo>
+  <div class="cp-screen-tabs" role="group" aria-label="COMSATSPrepHub screenshots">
+    <button type="button" class="pd-tab mono" data-cp-shot="quiz" aria-pressed="true">AI Quiz Setup</button>
+    <button type="button" class="pd-tab mono" data-cp-shot="nat" aria-pressed="false">NAT Calculator</button>
+  </div>
+  <div class="cp-screen-frame">
+    <div data-cp-img="quiz">
+      <ProjectPicture
+        name="comsatsprephub"
+        alt="COMSATSPrepHub quiz setup screen with course, topic, difficulty, and preset controls."
+        sizes="(max-width: 767px) 92vw, 560px"
+      />
+    </div>
+    <div data-cp-img="nat" hidden>
+      <ProjectPicture
+        name="comsats-nat"
+        alt="COMSATSPrepHub NAT aggregate calculator weighting SSC 10%, HSSC 40%, and NAT 50%."
+        sizes="(max-width: 767px) 92vw, 560px"
+      />
+    </div>
+  </div>
+
+  <div class="cp-pipeline">
+    <div class="cp-pipe-head">
+      <span class="mono">VALIDATION PIPELINE · LOCAL DEMO</span>
+      <div class="cp-toggle" role="group" aria-label="Simulated model response validity">
+        <button type="button" class="cp-toggle-btn mono" data-cp-mode="valid" aria-pressed="true">Valid response</button>
+        <button type="button" class="cp-toggle-btn mono" data-cp-mode="invalid" aria-pressed="false">Invalid response</button>
+      </div>
+    </div>
+
+    <ol class="cp-flow" data-cp-flow>
+      {pipelineSteps.map((step, i) => (
+        <li class="cp-node" data-step={step.id} style={`--i:${i}`}>
+          <span class="mono cp-node-idx">{String(i + 1).padStart(2, '0')}</span>
+          <strong>{step.label}</strong>
+          <span class="mono cp-node-layer">{step.layer}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="cp-payload">
+      <pre class="mono" data-cp-json></pre>
+      <div class="cp-verdict mono" data-cp-verdict></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const payloads = {
+    valid: {
+      json: `{
+  "question": "Which rotation fixes an LL imbalance in an AVL tree?",
+  "options": ["Right", "Left", "Left-Right", "Right-Left"],
+  "answerIndex": 0
+}`,
+      verdict: '✓ Passed: 4 distinct choices · valid index (0 in 0..3) · rendered in quiz UI.',
+      tone: 'valid',
+    },
+    invalid: {
+      json: `{
+  "question": "Which rotation fixes an LL imbalance in an AVL tree?",
+  "options": ["Right", "Right", "Left-Right", "Right-Left"],
+  "answerIndex": 4
+}`,
+      verdict: '✕ Rejected at step 07: duplicate option ("Right") & answerIndex 4 out of range (0–3). Triggers retry/fallback.',
+      tone: 'invalid',
+    },
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-cp-demo]').forEach(root => {
+    const shotBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cp-shot]'));
+    const imgQuiz = root.querySelector<HTMLElement>('[data-cp-img="quiz"]');
+    const imgNat = root.querySelector<HTMLElement>('[data-cp-img="nat"]');
+    shotBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isQuiz = btn.dataset.cpShot === 'quiz';
+        shotBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        if (imgQuiz) imgQuiz.hidden = !isQuiz;
+        if (imgNat) imgNat.hidden = isQuiz;
+      });
+    });
+
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cp-mode]'));
+    const jsonEl = root.querySelector<HTMLElement>('[data-cp-json]');
+    const verdictEl = root.querySelector<HTMLElement>('[data-cp-verdict]');
+    const flow = root.querySelector<HTMLElement>('[data-cp-flow]');
+    const setMode = (mode: 'valid' | 'invalid') => {
+      const data = payloads[mode];
+      modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cpMode === mode)));
+      if (jsonEl) jsonEl.textContent = data.json;
+      if (verdictEl) {
+        verdictEl.textContent = data.verdict;
+        verdictEl.dataset.tone = data.tone;
+      }
+      if (flow) flow.dataset.state = data.tone;
+    };
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.cpMode === 'invalid' ? 'invalid' : 'valid'));
+    });
+    setMode('valid');
+  });
+</script>

@@ -1,41 +1,55 @@
 // Build-time source for browser chrome, CSS, share cards and the Colophon.
 export const ink = {
-  'bg-canvas': '#101619',
-  'surface-1': '#182125',
-  'surface-raised': '#202b30',
-  'text-primary': '#f5f3eb',
-  'text-secondary': '#b5c3c5',
-  rule: '#354348',
-  'control-line': '#84969a',
-  accent: '#f6ae77',
-  'accent-hover': '#ffc799',
-  'on-accent': '#20160e',
-  focus: '#99dcdd',
-  'status-success': '#8cd4a4',
-  'status-error': '#ffa598',
+  'bg-canvas': '#0A0B0D',
+  'surface-1': '#101216',
+  'surface-raised': '#171A1E',
+  'text-primary': '#F2F3EF',
+  'text-secondary': '#A2A7B0',
+  'text-muted': '#858C97',
+  rule: '#242830',
+  'control-line': '#6F7682',
+  accent: '#C5F86F',
+  'accent-hover': '#D6FF90',
+  'on-accent': '#0A0B0D',
+  focus: '#89BFFF',
+  'status-success': '#8CE39D',
+  'status-error': '#FF9E94',
 };
 export type Palette = typeof ink;
 export const paper: Palette = {
-  'bg-canvas': '#f7f5ef',
-  'surface-1': '#edefea',
-  'surface-raised': '#fffffc',
-  'text-primary': '#152125',
-  'text-secondary': '#465c61',
-  rule: '#d2d9d5',
-  'control-line': '#677b7f',
-  accent: '#933e16',
-  'accent-hover': '#75300e',
-  'on-accent': '#fffffc',
-  focus: '#00666b',
-  'status-success': '#256342',
-  'status-error': '#a42930',
+  'bg-canvas': '#F5F4EF',
+  'surface-1': '#ECECE6',
+  'surface-raised': '#FFFFFF',
+  'text-primary': '#151715',
+  'text-secondary': '#4D534D',
+  'text-muted': '#59605A',
+  rule: '#D5D5CD',
+  'control-line': '#6A706A',
+  accent: '#386A0B',
+  'accent-hover': '#2B5308',
+  'on-accent': '#FFFFFF',
+  focus: '#2855A6',
+  'status-success': '#1F6636',
+  'status-error': '#A62626',
 };
 
-export const glassOpacity = 0.94;
+export const glassOpacity = 0.88;
 
 function declarations(colors: Palette, scheme: 'dark' | 'light') {
   const values = Object.entries(colors).map(([key, value]) => `--${key}:${value}`);
-  return [`color-scheme:${scheme}`, `--ridge:url(/ridge-${scheme === "dark" ? "ink" : "paper"}.svg)`, ...values].join(';');
+  const border = scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.12)';
+  const subtle = scheme === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.035)';
+  const accentSoft = scheme === 'dark' ? 'rgba(197,248,111,0.10)' : 'rgba(56,106,11,0.09)';
+  const coolSoft = scheme === 'dark' ? 'rgba(137,191,255,0.10)' : 'rgba(40,85,166,0.09)';
+  return [
+    `color-scheme:${scheme}`,
+    `--ridge:url(/ridge-${scheme === 'dark' ? 'ink' : 'paper'}.svg)`,
+    `--border-subtle:${border}`,
+    `--surface-tint:${subtle}`,
+    `--accent-soft:${accentSoft}`,
+    `--cool-soft:${coolSoft}`,
+    ...values,
+  ].join(';');
 }
 
 const light = declarations(paper, 'light');

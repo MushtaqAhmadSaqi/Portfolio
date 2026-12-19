@@ -3,33 +3,33 @@ import { createModal } from './modal';
 
 const root = document.documentElement;
 const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
-const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
 const currentTheme = () => root.dataset.theme ?? (systemTheme.matches ? 'paper' : 'ink');
 let pendingTheme: string | undefined;
 let themeRevision = 0;
 
 function updateThemeControl() {
-  const ink = currentTheme() === 'ink';
-  if (themeButton) {
-    themeButton.setAttribute('aria-label', ink ? 'Switch to Paper theme' : 'Switch to Ink theme');
-    themeButton.title = ink ? 'Switch to Paper theme' : 'Switch to Ink theme';
-    themeButton.setAttribute('data-state', ink ? 'on' : 'off');
+  const isInk = currentTheme() === 'ink';
+  for (const btn of themeButtons) {
+    btn.setAttribute('aria-label', isInk ? 'Switch to Paper theme' : 'Switch to Ink theme');
+    btn.title = isInk ? 'Switch to Paper theme' : 'Switch to Ink theme';
+    btn.setAttribute('data-state', isInk ? 'on' : 'off');
   }
-  if (root.dataset.theme) {
-    const color = ink
-      ? document.querySelector<HTMLMetaElement>('meta[data-ink]')?.dataset.ink
-      : document.querySelector<HTMLMetaElement>('meta[data-paper]')?.dataset.paper;
-    if (color) document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
+  const color = isInk
+    ? document.querySelector<HTMLMetaElement>('meta[data-ink]')?.dataset.ink
+    : document.querySelector<HTMLMetaElement>('meta[data-paper]')?.dataset.paper;
+  if (root.dataset.theme && color) {
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
       meta.content = color;
     });
   }
 }
 
-function toggleTheme() {
+function toggleTheme(source?: HTMLButtonElement) {
   const theme = (pendingTheme ?? currentTheme()) === 'ink' ? 'paper' : 'ink';
   const revision = ++themeRevision;
   pendingTheme = theme;
-  inkSpread(themeButton, () => {
+  inkSpread(source ?? themeButtons[0] ?? null, () => {
     if (revision !== themeRevision) return;
     pendingTheme = undefined;
     root.dataset.theme = theme;
@@ -41,7 +41,7 @@ function toggleTheme() {
 
 let toastTimer: number | undefined;
 let copyTimer: number | undefined;
-function notify(message: string) {
+export function notify(message: string) {
   const toast = document.querySelector<HTMLElement>('#toast');
   if (!toast) return;
   window.clearTimeout(toastTimer);
@@ -59,29 +59,49 @@ async function copyEmail(email: string, control?: HTMLButtonElement) {
     if (control) {
       window.clearTimeout(copyTimer);
       control.setAttribute('data-copied', '');
-      copyTimer = window.setTimeout(() => control.removeAttribute('data-copied'), 1700);
+      copyTimer = window.setTimeout(() => control.removeAttribute('data-copied'), 1900);
     }
-    notify('Email address copied.');
+    notify('Email address copied to clipboard.');
   } catch {
     notify(`Copy this address: ${email}`);
   }
+}
+
+function fuzzyMatch(haystack: string, needle: string): boolean {
+  if (!needle) return true;
+  if (haystack.includes(needle)) return true;
+  let hi = 0;
+  for (let ni = 0; ni < needle.length; ni++) {
+    hi = haystack.indexOf(needle[ni]!, hi);
+    if (hi === -1) return false;
+    hi++;
+  }
+  return true;
 }
 
 export function initCommands() {
   const dialog = document.querySelector<HTMLDialogElement>('#command-palette');
   const scrim = document.querySelector<HTMLElement>('[data-command-scrim]');
   const trigger = document.querySelector<HTMLButtonElement>('[data-command-open]');
-  const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]');
-  if (themeButton) {
-    themeButton.addEventListener('click', toggleTheme);
+  const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-email]'));
+
+  if (themeButtons.length) {
+    for (const btn of themeButtons) {
+      btn.addEventListener('click', () => toggleTheme(btn));
+    }
     systemTheme.addEventListener('change', updateThemeControl);
     updateThemeControl();
   }
+
   if (!dialog || !scrim) return;
   const email = dialog.dataset.email ?? '';
-  if (copyButton) {
-    copyButton.hidden = false;
-    copyButton.addEventListener('click', () => void copyEmail(email, copyButton));
+  const github = dialog.dataset.github ?? '';
+  const linkedin = dialog.dataset.linkedin ?? '';
+  const resumeHref = dialog.dataset.resume ?? '/resume.webp';
+
+  for (const btn of copyButtons) {
+    btn.hidden = false;
+    btn.addEventListener('click', () => void copyEmail(email, btn));
   }
 
   const input = dialog.querySelector<HTMLInputElement>('#command-query');
@@ -92,13 +112,18 @@ export function initCommands() {
   const terminalInput = dialog.querySelector<HTMLInputElement>('#terminal-input');
   const output = dialog.querySelector<HTMLElement>('[data-terminal-output]');
   const options = Array.from(dialog.querySelectorAll<HTMLElement>('[data-command-option]'));
+  const groups = Array.from(dialog.querySelectorAll<HTMLElement>('[data-command-group]'));
   if (!trigger || !input || !search || !empty || !terminal || !terminalInput || !output) return;
+
   const projectOptions = options.filter(option => option.dataset.href?.startsWith('/projects/'));
   const list = dialog.querySelector<HTMLElement>('.command-list');
   const searchable = options.map(option => ({
     option,
-    text: [option.textContent, option.dataset.href, option.dataset.action].join(' ').toLowerCase(),
+    text: [option.textContent, option.dataset.href, option.dataset.action, option.dataset.keywords]
+      .join(' ')
+      .toLowerCase(),
   }));
+
   let visible = options;
   let active = 0;
   let marked = options[0];
@@ -107,11 +132,11 @@ export function initCommands() {
 
   const shortcut = trigger.querySelector('[data-shortcut]');
   if (shortcut && /Mac|iPhone|iPad/.test(navigator.userAgent)) {
-    shortcut.textContent = '⌘ K';
-    trigger.setAttribute('aria-label', '⌘ K Open command palette');
+    shortcut.textContent = '⌘K';
+    trigger.setAttribute('aria-label', '⌘K Open command palette');
   }
 
-  // Maintain links from the previous single-page portfolio.
+  // Maintain links from previous single-page portfolio.
   const handleLegacyHash = () => {
     if (location.pathname !== '/') return;
     const legacy = location.hash.slice(1);
@@ -121,8 +146,9 @@ export function initCommands() {
       skills: '/about#toolbox',
       process: '/#approach',
     };
-    const destination = Object.hasOwn(oldSections, legacy) ? oldSections[legacy] :
-      projectOptions.find(option => option.dataset.href === legacy)?.dataset.href;
+    const destination = Object.hasOwn(oldSections, legacy)
+      ? oldSections[legacy]
+      : projectOptions.find(option => option.dataset.href === `/projects/${legacy}`)?.dataset.href;
     if (destination) location.replace(destination);
   };
   handleLegacyHash();
@@ -150,9 +176,13 @@ export function initCommands() {
     lastQuery = query;
     const next: HTMLElement[] = [];
     for (const item of searchable) {
-      const match = query === '' || item.text.includes(query);
+      const match = fuzzyMatch(item.text, query);
       if (item.option.hidden === match) item.option.hidden = !match;
       if (match) next.push(item.option);
+    }
+    for (const group of groups) {
+      const anyVisible = group.querySelector('[data-command-option]:not([hidden])') !== null;
+      group.hidden = !anyVisible;
     }
     visible = next;
     empty.hidden = visible.length > 0;
@@ -165,6 +195,7 @@ export function initCommands() {
     resetTimer = undefined;
     if (input.value || !terminal.hidden) {
       input.value = '';
+      lastQuery = '__reset__';
       terminal.hidden = true;
       search.hidden = false;
       filter();
@@ -195,12 +226,17 @@ export function initCommands() {
     terminal.hidden = true;
     search.hidden = false;
     input.value = '';
+    lastQuery = '__reset__';
     filter();
     input.setAttribute('aria-expanded', String(visible.length > 0));
     input.focus();
   };
 
   const navigate = (href: string) => {
+    if (href.startsWith('http://') || href.startsWith('https://')) {
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
     const url = new URL(href, location.href);
     if (url.pathname === location.pathname && url.hash) {
       location.hash = url.hash;
@@ -223,6 +259,15 @@ export function initCommands() {
       search.hidden = true;
       terminal.hidden = false;
       terminalInput.focus();
+      return;
+    }
+    if (option.dataset.action === 'reel') {
+      modal.close();
+      if (document.querySelector('[data-reel-launch]')) {
+        document.dispatchEvent(new CustomEvent('notebook:open-reel', { detail: { trigger } }));
+      } else {
+        navigate('/#showreel');
+      }
       return;
     }
     modal.close();
@@ -275,10 +320,33 @@ export function initCommands() {
       output.textContent = '';
       return;
     }
+    if (verb === 'exit') {
+      showSearch();
+      modal.close();
+      return;
+    }
     let reply: string;
     switch (verb) {
-      case 'whoami': reply = `${dialog.dataset.name} · ${dialog.dataset.role}`; break;
-      case 'ls': reply = projectOptions.map(option => option.dataset.href?.split('/').pop()).join('\n'); break;
+      case 'help':
+        reply = [
+          'Core:     help · whoami · about · projects · skills · education · experience',
+          'Actions:  lab · contact · resume · github · linkedin · theme · clear · exit',
+          'Projects: ls · cat <slug>',
+          'Extras:   skardu · terrain · coffee · quote',
+        ].join('\n');
+        break;
+      case 'whoami':
+        reply = `${dialog.dataset.name} — ${dialog.dataset.role}\nIslamabad, Pakistan (originally from Skardu, Gilgit-Baltistan)`;
+        break;
+      case 'about':
+        reply = 'BS Artificial Intelligence at COMSATS University Islamabad (CGPA 3.60 / 4.00).\nCo-founder of OpenPrep (12,100+ MCQs) and creator of PromptDiet.';
+        break;
+      case 'projects':
+      case 'ls':
+        reply = projectOptions
+          .map(o => `${(o.dataset.href?.split('/').pop() ?? '').padEnd(26)} ${o.querySelector('.command-item-hint')?.textContent ?? ''}`)
+          .join('\n') + '\nTip: run `cat <slug>` to open a case study.';
+        break;
       case 'cat': {
         const project = projectOptions.find(option => option.dataset.href?.split('/').pop() === arg);
         if (project) {
@@ -286,15 +354,56 @@ export function initCommands() {
           navigate(project.dataset.href ?? '/#work');
           return;
         }
-        reply = 'Enter a project slug shown by ls.';
+        reply = 'Usage: cat <slug>. Run `projects` to list available slugs.';
         break;
       }
-      case 'contact': reply = email; break;
-      case 'theme': reply = `Theme: ${toggleTheme()}`; break;
-      case 'help': reply = 'whoami · ls · cat <slug> · contact · theme · clear · help'; break;
-      default: reply = 'Unknown command. Try help.';
+      case 'skills':
+        reply = 'Frontend: React, JavaScript, TypeScript, HTML, CSS, Tailwind CSS, Vite\nAI:       Python, Gemini API, structured validation, prompt restructuring\nBackend:  FastAPI, Supabase, PostgreSQL, Node.js, Express, MongoDB, Java/Swing\nDesign:   WordPress, WooCommerce, Git, Vercel, graphic design';
+        break;
+      case 'education':
+        reply = 'BS Artificial Intelligence — COMSATS University Islamabad (CGPA 3.60 / 4.00)\nGCI World AI Course — University of Tokyo · Matsuo & Iwasawa Lab (Oct 2026)';
+        break;
+      case 'experience':
+        reply = '· Oct 2026        — GCI World AI Course (University of Tokyo)\n· Aug–Sep 2026    — Frontend Engineering Intern, Horquva LLC\n· Aug–Sep 2026    — Backend Internship Track, FlyRank\n· Mar 2026–now    — Co-founder & Frontend Dev, OpenPrep\n· Leadership      — Graphics Co-Head, COMSATS Innovation Society';
+        break;
+      case 'lab':
+        modal.close();
+        navigate('/#lab-log');
+        return;
+      case 'contact':
+        reply = `Email:    ${email}\nGitHub:   ${github}\nLinkedIn: ${linkedin}`;
+        break;
+      case 'resume':
+        modal.close();
+        navigate(resumeHref);
+        return;
+      case 'github':
+        modal.close();
+        navigate(github);
+        return;
+      case 'linkedin':
+        modal.close();
+        navigate(linkedin);
+        return;
+      case 'theme':
+        reply = `Switched theme → ${toggleTheme()}`;
+        break;
+      case 'skardu':
+        reply = '35.29°N, 75.63°E — Where the mountains end and the portfolio begins.\nHigh-altitude valleys, cold streams, and the inspiration behind the hero terrain.';
+        break;
+      case 'terrain':
+        reply = 'Hero terrain modes: [01] Terrain · [02] Wireframe · [03] Intelligence.\nTry the Generative Terrain studio in The Lab to tune seed, elevation & contour density.';
+        break;
+      case 'coffee':
+        reply = 'Brewing... Actually, probably chai in Islamabad while debugging React state.';
+        break;
+      case 'quote':
+        reply = '"I built the practice platform I wish I had while preparing for MDCAT." — Mushtaq Ahmad';
+        break;
+      default:
+        reply = `Command not found: ${verb}. Type 'help' for available commands.`;
     }
-    output.textContent = `${output.textContent?.slice(-3500) ?? ''}\n$ ${raw}\n${reply}`.trim();
+    output.textContent = `${output.textContent?.slice(-3600) ?? ''}\n\nmushtaq@portfolio:~$ ${raw}\n${reply}`.trim();
     output.scrollTop = output.scrollHeight;
   });
 }

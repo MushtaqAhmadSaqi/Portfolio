@@ -1,0 +1,142 @@
+---
+import ProjectPicture from '../ProjectPicture.astro';
+---
+<div class="showcase-demo op-demo" data-op-demo>
+  <div class="op-devices">
+    <div class="op-device-desktop">
+      <div class="op-chrome mono"><span></span><span></span><span></span><small>openprep.com.pk</small></div>
+      <ProjectPicture
+        name="openprep"
+        alt="OpenPrep practice interface showing IBA Karachi and MDCAT exam tracks."
+        sizes="(max-width: 767px) 92vw, 560px"
+      />
+    </div>
+    <div class="op-device-mobile">
+      <div class="op-mobile-notch" aria-hidden="true"></div>
+      <ProjectPicture
+        name="openprep-subjects"
+        alt="OpenPrep MDCAT subject chooser showing Biology, Chemistry, Physics, and English."
+        sizes="(max-width: 767px) 45vw, 210px"
+      />
+    </div>
+  </div>
+
+  <div class="op-interactive-grid">
+    <div class="op-quiz" data-op-quiz>
+      <div class="op-panel-head mono">
+        <span>TRY A PRACTICE QUESTION</span>
+        <span data-op-q-counter>Sample 1 / 2</span>
+      </div>
+      <p class="op-question" data-op-question></p>
+      <div class="op-options" data-op-options></div>
+      <div class="op-feedback" data-op-feedback hidden role="status"></div>
+      <div class="op-quiz-foot">
+        <span class="mono op-sample-tag">Illustrative sample MCQ</span>
+        <button type="button" class="text-link op-next" data-op-next hidden>Next question →</button>
+      </div>
+    </div>
+
+    <div class="op-recovery" data-op-recovery>
+      <div class="op-panel-head mono">
+        <span>SESSION RECOVERY</span>
+        <span class="op-status" data-op-status>Saved locally</span>
+      </div>
+      <p class="op-rec-title">Continue where you left off.</p>
+      <div class="op-rec-strip mono" aria-hidden="true">
+        <span class="q-box answered">1</span>
+        <span class="q-box answered">2</span>
+        <span class="q-box flagged">3</span>
+        <span class="q-box current">4</span>
+        <span class="q-box">5</span>
+      </div>
+      <p class="op-rec-desc" data-op-rec-desc>3 answers stored on this device. Simulate a connection drop or reload to see state recovery.</p>
+      <button type="button" class="op-rec-btn mono" data-op-rec-btn>Simulate reload</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      stem: 'Which organelle is primarily responsible for synthesizing ATP through oxidative phosphorylation?',
+      options: ['Golgi apparatus', 'Mitochondrion', 'Lysosome', 'Smooth ER'],
+      answer: 1,
+      explanation: 'Mitochondria house the electron transport chain and ATP synthase along their inner membrane.',
+    },
+    {
+      stem: 'If the net force acting on a moving object is zero, its velocity must be:',
+      options: ['Increasing linearly', 'Constant', 'Zero', 'Reversed'],
+      answer: 1,
+      explanation: 'By Newton’s first law, zero net force means zero acceleration — so velocity stays constant.',
+    },
+  ];
+
+  document.querySelectorAll<HTMLElement>('[data-op-demo]').forEach(root => {
+    const qText = root.querySelector<HTMLElement>('[data-op-question]');
+    const qCount = root.querySelector<HTMLElement>('[data-op-q-counter]');
+    const opts = root.querySelector<HTMLElement>('[data-op-options]');
+    const fb = root.querySelector<HTMLElement>('[data-op-feedback]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-op-next]');
+    if (!qText || !qCount || !opts || !fb || !nextBtn) return;
+
+    let idx = 0;
+    const render = () => {
+      const q = questions[idx]!;
+      qCount.textContent = `Sample ${idx + 1} / ${questions.length}`;
+      qText.textContent = q.stem;
+      fb.hidden = true;
+      fb.textContent = '';
+      delete fb.dataset.tone;
+      nextBtn.hidden = true;
+      opts.replaceChildren(
+        ...q.options.map((label, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'op-opt';
+          btn.innerHTML = `<span class="mono op-opt-key">${String.fromCharCode(65 + i)}</span><span>${label}</span>`;
+          btn.addEventListener('click', () => {
+            const buttons = Array.from(opts.querySelectorAll<HTMLButtonElement>('button'));
+            buttons.forEach((b, bi) => {
+              b.disabled = true;
+              if (bi === q.answer) b.dataset.state = 'correct';
+              else if (bi === i && i !== q.answer) b.dataset.state = 'wrong';
+            });
+            const ok = i === q.answer;
+            fb.hidden = false;
+            fb.dataset.tone = ok ? 'correct' : 'wrong';
+            fb.textContent = `${ok ? 'Correct — ' : 'Not quite — '}${q.explanation}`;
+            nextBtn.hidden = false;
+            nextBtn.textContent = idx + 1 < questions.length ? 'Next question →' : 'Restart sample ↺';
+          });
+          return btn;
+        }),
+      );
+    };
+    nextBtn.addEventListener('click', () => {
+      idx = (idx + 1) % questions.length;
+      render();
+    });
+    render();
+
+    // Session recovery mini-simulation
+    const recBtn = root.querySelector<HTMLButtonElement>('[data-op-rec-btn]');
+    const recStatus = root.querySelector<HTMLElement>('[data-op-status]');
+    const recDesc = root.querySelector<HTMLElement>('[data-op-rec-desc]');
+    const recBox = root.querySelector<HTMLElement>('[data-op-recovery]');
+    if (recBtn && recStatus && recDesc && recBox) {
+      recBtn.addEventListener('click', () => {
+        recBtn.disabled = true;
+        recBox.dataset.state = 'dropped';
+        recStatus.textContent = 'Connection lost';
+        recDesc.textContent = 'Page reloaded mid-session. Reading saved attempt from device storage…';
+        setTimeout(() => {
+          recBox.dataset.state = 'recovered';
+          recStatus.textContent = 'Session recovered';
+          recDesc.textContent = 'Answers 1, 2 and flagged Q3 restored on this device. Timer ready at Q4.';
+          recBtn.textContent = 'Test reload again';
+          recBtn.disabled = false;
+        }, 900);
+      });
+    }
+  });
+</script>

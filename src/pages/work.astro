@@ -5,53 +5,147 @@ import { orderedProjects } from '../lib/projects';
 import '../styles/editorial.css';
 
 const projects = await orderedProjects();
-const featured = projects.filter(p => p.data.home);
-const other = projects.filter(p => !p.data.home);
+const categories = ['All', 'Applied AI', 'Education', 'Commerce', 'Systems'];
+function matchCategory(domain: string): string[] {
+  const d = domain.toLowerCase();
+  const cats = ['All'];
+  if (d.includes('ai')) cats.push('Applied AI');
+  if (d.includes('education')) cats.push('Education');
+  if (d.includes('commerce')) cats.push('Commerce');
+  if (d.includes('systems') || d.includes('ledger')) cats.push('Systems');
+  return cats;
+}
 ---
-<Notebook title="Work archive" path="/work" card="work" description="Mushtaq Ahmad’s engineering projects, from language model tooling and exam preparation to regional commerce, ledger software and coursework.">
-  <article class="shell page-body archive">
+<Notebook
+  title="Work archive"
+  path="/work"
+  card="work"
+  description="Mushtaq Ahmad’s engineering projects, from language model tooling and exam preparation to regional commerce, ledger software and coursework."
+>
+  <article class="shell page-body archive" data-archive-root>
     <header class="edition-head">
-      <p class="eyebrow">Project index / {String(projects.length).padStart(2, '0')} entries</p>
-      <h1>Work <em>archive</em></h1>
-      <p>My work in applied AI, educational software and regional commerce, alongside smaller tools and coursework.</p>
-      <a class="text-link" href="#other-work">Jump to other projects ↓</a>
+      <p class="section-kicker"><span class="kicker-num">Index /</span> {String(projects.length).padStart(2, '0')} projects</p>
+      <h1>Work <em>archive.</em></h1>
+      <p>Developer tools, educational platforms, regional commerce, and systems coursework — filter by domain or switch between editorial list and visual grid.</p>
     </header>
-    <section aria-labelledby="featured-title">
-      <h2 id="featured-title">Selected work</h2>
-      <ol class="archive-list">
-        {featured.map(({id, data}) => (
-          <li>
-            <a href={`/projects/${id}`}>
-              <span class="index mono">{data.no}</span>
-              {data.preview && <span class="archive-image" data-shared-preview={id}>
-                <ProjectPicture {...data.preview} alt="" sizes="(max-width: 767px) 90vw, 240px" />
-              </span>}
-              <span class="archive-copy">
-                <span class="eyebrow">{data.domain}</span>
-                <strong>{data.title}</strong>
-                <span>{data.outcome}</span>
+
+    <div class="archive-controls">
+      <div class="archive-filters" role="group" aria-label="Filter projects by category">
+        {categories.map(cat => (
+          <button type="button" class="filter-pill mono" data-filter={cat} aria-pressed={cat === 'All' ? 'true' : 'false'}>
+            {cat}
+          </button>
+        ))}
+      </div>
+      <div class="archive-view-toggle" role="group" aria-label="Archive layout">
+        <button type="button" class="view-btn mono" data-view="list" aria-pressed="true">List</button>
+        <button type="button" class="view-btn mono" data-view="grid" aria-pressed="false">Grid</button>
+      </div>
+    </div>
+
+    <ol class="archive-index" data-archive-list data-layout="list">
+      {projects.map(({ id, data }) => {
+        const cats = matchCategory(data.domain);
+        const previewSrc = data.preview ? `/media/${data.preview.name}.webp` : '';
+        return (
+          <li data-cats={cats.join(',')} data-preview-src={previewSrc} data-preview-alt={data.preview?.alt ?? data.title}>
+            <a href={`/projects/${id}`} class="archive-row" data-cursor-hint="View case ↗">
+              <span class="mono index">{data.no}</span>
+              <span class="archive-thumb" data-shared-preview={id}>
+                {data.preview ? (
+                  <ProjectPicture {...data.preview} alt="" sizes="(max-width: 767px) 92vw, 320px" />
+                ) : (
+                  <span class="archive-placeholder mono">
+                    <span>{data.domain}</span>
+                    <strong>{data.proof}</strong>
+                  </span>
+                )}
+              </span>
+              <span class="archive-main">
+                <span class="archive-title-row">
+                  <strong>{data.title}</strong>
+                  {data.year && <span class="mono muted archive-year">{data.year}</span>}
+                </span>
+                <span class="archive-outcome">{data.outcome}</span>
+                <span class="archive-tags">
+                  {data.stack.slice(0, 4).map(t => <span class="tech-tag">{t}</span>)}
+                </span>
+              </span>
+              <span class="archive-meta mono">
+                <span>{data.domain}</span>
+                <span class="archive-status">{data.status}</span>
               </span>
               <span class="archive-arrow" aria-hidden="true">↗</span>
             </a>
           </li>
-        ))}
-      </ol>
-    </section>
-    <section id="other-work" aria-labelledby="other-title">
-      <h2 id="other-title">Other projects</h2>
-      <ol class="archive-list short-list">
-        {other.map(({id, data}) => (
-          <li>
-            <a href={`/projects/${id}`}>
-              <span class="index mono">{data.no}</span>
-              <strong>{data.title}</strong>
-              <span>{data.outcome}</span>
-              <span class="archive-arrow" aria-hidden="true">↗</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
-    <a class="text-link" href="/#lab-log">Read the experiment log →</a>
+        );
+      })}
+    </ol>
+
+    <div class="archive-float-preview" data-float-preview aria-hidden="true">
+      <img src="" alt="" data-float-img />
+    </div>
   </article>
 </Notebook>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-archive-root]');
+  if (root) {
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const viewBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-view]'));
+    const list = root.querySelector<HTMLElement>('[data-archive-list]');
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('[data-archive-list] > li'));
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.filter ?? 'All';
+        filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        items.forEach(li => {
+          const cats = (li.dataset.cats ?? '').split(',');
+          li.hidden = cat !== 'All' && !cats.includes(cat);
+        });
+      });
+    });
+
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view ?? 'list';
+        viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        if (list) list.dataset.layout = view;
+      });
+    });
+
+    // Subtle floating hover preview on desktop fine pointers in list view
+    const floatBox = root.querySelector<HTMLElement>('[data-float-preview]');
+    const floatImg = root.querySelector<HTMLImageElement>('[data-float-img]');
+    const canFloat = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+    if (floatBox && floatImg && canFloat) {
+      let fx = 0, fy = 0, tx = 0, ty = 0, raf = 0;
+      const move = () => {
+        raf = 0;
+        fx += (tx - fx) * 0.16;
+        fy += (ty - fy) * 0.16;
+        floatBox.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
+        if (Math.abs(tx - fx) > 0.5 || Math.abs(ty - fy) > 0.5) raf = requestAnimationFrame(move);
+      };
+      items.forEach(li => {
+        const src = li.dataset.previewSrc;
+        if (!src) return;
+        li.addEventListener('pointerenter', () => {
+          if (list?.dataset.layout === 'grid') return;
+          floatImg.src = src;
+          floatBox.dataset.visible = '';
+        });
+        li.addEventListener('pointerleave', () => {
+          delete floatBox.dataset.visible;
+        });
+        li.addEventListener('pointermove', event => {
+          if (list?.dataset.layout === 'grid') { delete floatBox.dataset.visible; return; }
+          tx = Math.min(window.innerWidth - 360, event.clientX + 28);
+          ty = Math.max(90, Math.min(window.innerHeight - 230, event.clientY - 105));
+          if (!raf) raf = requestAnimationFrame(move);
+        });
+      });
+    }
+  }
+</script>

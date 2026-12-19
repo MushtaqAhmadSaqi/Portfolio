@@ -1,0 +1,62 @@
+<div class="cursor-reticle" data-cursor aria-hidden="true">
+  <span class="cursor-dot"></span>
+  <span class="cursor-label mono" data-cursor-label></span>
+</div>
+<script>
+  const cursor = document.querySelector<HTMLElement>('[data-cursor]');
+  const label = cursor?.querySelector<HTMLElement>('[data-cursor-label]');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (cursor && label && fine.matches && !reduce.matches) {
+    let tx = -100, ty = -100, cx = -100, cy = -100;
+    let raf = 0;
+    let active = false;
+
+    const tick = () => {
+      raf = 0;
+      cx += (tx - cx) * 0.24;
+      cy += (ty - cy) * 0.24;
+      cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || reduce.matches || !fine.matches) return;
+      tx = event.clientX;
+      ty = event.clientY;
+      if (!active) {
+        active = true;
+        cx = tx;
+        cy = ty;
+        cursor.dataset.active = '';
+      }
+      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-cursor-hint]');
+      const hint = target?.dataset.cursorHint ?? '';
+      if (hint) {
+        cursor.dataset.hint = '';
+        if (label.textContent !== hint) label.textContent = hint;
+      } else {
+        delete cursor.dataset.hint;
+        if (label.textContent) label.textContent = '';
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const onLeave = () => {
+      active = false;
+      delete cursor.dataset.active;
+      delete cursor.dataset.hint;
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
+    window.addEventListener('pagehide', () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+    });
+  }
+</script>

@@ -1,0 +1,47 @@
+---
+import { profile, timeline } from '../data/profile';
+---
+<section class="shell ruled-section" id="experience" aria-labelledby="experience-title">
+  <header class="section-heading exp-head">
+    <div>
+      <p class="section-kicker"><span class="kicker-num">Trajectory /</span> Verified timeline</p>
+      <h2 id="experience-title">Experience &amp; <em>education.</em></h2>
+    </div>
+    <a class="button button-outline" href={profile.resume.href} target="_blank" rel="noopener noreferrer">
+      <span>{profile.resume.label}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <ol class="exp-timeline">
+    {timeline.map(item => (
+      <li class="exp-item">
+        <div class="exp-date-col">
+          <span class="mono exp-date">{item.date}</span>
+          <span class="mono exp-kind">{item.kind}</span>
+        </div>
+        <div class="exp-main-col">
+          <details class="exp-details">
+            <summary>
+              <div class="exp-title-block">
+                <h3>{item.title}</h3>
+                <p class="exp-place">{item.place}</p>
+              </div>
+              <span class="exp-expand mono" aria-hidden="true">+</span>
+            </summary>
+            <div class="exp-body">
+              <p class="exp-note">{item.note}</p>
+              <p class="exp-extra">{item.detail}</p>
+              <div class="exp-tags">
+                {item.tags.map(tag => <span class="tech-tag">{tag}</span>)}
+                {'href' in item && item.href && (
+                  <a class="text-link exp-link" href={item.href}>View case study →</a>
+                )}
+              </div>
+            </div>
+          </details>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

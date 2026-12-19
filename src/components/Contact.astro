@@ -7,42 +7,72 @@ const id = import.meta.env.PUBLIC_FORMSPREE_ID?.trim();
 const endpoint = id && /^[a-z0-9]+$/i.test(id) ? `https://formspree.io/f/${id}` : undefined;
 const emailLink = `mailto:${profile.email}`;
 ---
-<section class="shell ruled-section contact-section" id="contact" aria-labelledby="contact-title">
-  <div class="contact-intro">
-    <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> {profile.location} · UTC+5</p>
-    <h2 id="contact-title">Let’s work <em>together.</em></h2>
-    <p>I’m open to frontend, full-stack and applied AI internships in Islamabad or remotely. Tell me about your team and what you’re building.</p>
-    <div class="email-line">
-      <a href={emailLink} class="email-link ink-link">{profile.email}</a>
-      <button type="button" class="icon-button" data-copy-email hidden aria-label="Copy email address">
-        <MorphIcon />
-      </button>
-    </div>
-    <div class="inline-links">
-      <Magnetic as="a" class="ink-link" href={profile.github}>GitHub <span aria-hidden="true">↗</span></Magnetic>
-      <Magnetic as="a" class="ink-link" href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></Magnetic>
-      <a href={profile.resume.href}>{profile.resume.label} <span aria-hidden="true">↗</span></a>
-    </div>
+<section class="ruled-section contact-band" id="contact" aria-labelledby="contact-title">
+  <div class="contact-contour-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
+      <path d="M-40 330 Q 260 190 540 270 T 1060 220 T 1480 280" stroke="var(--accent-cool)" stroke-opacity="0.14" stroke-width="1.2"/>
+      <path d="M-40 360 Q 280 225 560 300 T 1080 250 T 1480 310" stroke="var(--accent-cool)" stroke-opacity="0.11" stroke-width="1.1"/>
+      <path d="M-40 390 Q 300 265 580 330 T 1100 285 T 1480 340" stroke="var(--accent)" stroke-opacity="0.16" stroke-width="1.2"/>
+    </svg>
   </div>
-  <form class="contact-form" action={endpoint ?? emailLink} method="post" enctype={endpoint ? 'application/x-www-form-urlencoded' : 'text/plain'} data-contact-form data-email={profile.email} data-endpoint={endpoint}>
-    <div class="contact-fields">
-      <label>Your name <input name="name" autocomplete="name" maxlength="120" required /></label>
-      <label>Your email <input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+
+  <div class="shell contact-section">
+    <div class="contact-intro">
+      <p class="section-kicker"><span class="kicker-num">05 /</span> Get in touch</p>
+      <h2 id="contact-title">Let’s build<br />something <em>useful.</em></h2>
+      <p class="contact-lead">I’m open to frontend, full-stack, and applied AI internships in Islamabad or remotely. Tell me about your team and what you’re building.</p>
+
+      <div class="email-line">
+        <a href={emailLink} class="email-link ink-link">{profile.email}</a>
+        <button type="button" class="icon-button copy-pill" data-copy-email hidden aria-label="Copy email address" title="Copy email address">
+          <MorphIcon />
+          <span class="mono copy-label">Copy</span>
+        </button>
+      </div>
+
+      <ul class="contact-meta mono">
+        <li><span class="pulse-dot" aria-hidden="true"></span> {profile.availability}</li>
+        <li>{profile.location} · {profile.timezone}</li>
+        <li>Remote-friendly</li>
+      </ul>
+
+      <div class="inline-links contact-social">
+        <Magnetic as="a" class="ink-link" href={profile.github}>GitHub <span aria-hidden="true">↗</span></Magnetic>
+        <Magnetic as="a" class="ink-link" href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></Magnetic>
+        <a class="ink-link" href={profile.resume.href} target="_blank" rel="noopener noreferrer">{profile.resume.label} <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
-    <label>Message <textarea name="message" rows="4" maxlength="5000" required></textarea></label>
-    <div class="form-actions">
-      <button class="button button-solid" type="submit" data-magnetic>
-        <span class="magnetic-face">
-          <span class="button-spinner" aria-hidden="true"></span>
-          <span data-submit-label>{endpoint ? 'Send message' : 'Open email draft'}</span>
-          <span aria-hidden="true">↗</span>
-        </span>
-      </button>
-      {endpoint && <a class="text-link" href={emailLink}>Use email instead</a>}
-    </div>
-    <p data-form-status class="form-status" role="status" hidden></p>
-  </form>
+
+    <form
+      class="contact-form"
+      action={endpoint ?? emailLink}
+      method="post"
+      enctype={endpoint ? 'application/x-www-form-urlencoded' : 'text/plain'}
+      data-contact-form
+      data-email={profile.email}
+      data-endpoint={endpoint}
+    >
+      <div class="contact-fields">
+        <label>Your name <input name="name" autocomplete="name" maxlength="120" placeholder="Jane Doe" required /></label>
+        <label>Your email <input type="email" name="email" autocomplete="email" maxlength="254" placeholder="jane@company.com" required /></label>
+      </div>
+      <label>Your message <textarea name="message" rows="5" maxlength="5000" placeholder="Tell me about the role, team, or problem you're working on…" required></textarea></label>
+      <div class="form-actions">
+        <button class="button button-solid" type="submit" data-magnetic>
+          <span class="magnetic-face">
+            <span class="button-spinner" aria-hidden="true"></span>
+            <span data-submit-label>{endpoint ? 'Send message' : 'Open email draft'}</span>
+            <span aria-hidden="true">↗</span>
+          </span>
+        </button>
+        {!endpoint && <span class="mono form-honest-note">Opens your email client with this draft</span>}
+        {endpoint && <a class="text-link" href={emailLink}>Use email instead</a>}
+      </div>
+      <p data-form-status class="form-status" role="status" hidden></p>
+    </form>
+  </div>
 </section>
+
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = form?.querySelector<HTMLParagraphElement>('[data-form-status]');
@@ -63,7 +93,7 @@ const emailLink = `mailto:${profile.email}`;
         form.dataset.state = 'success';
         status.dataset.tone = 'info';
         status.hidden = false;
-        status.textContent = 'Your email app can open this draft.';
+        status.textContent = 'Opening your email app with this pre-filled draft.';
         window.location.href = `mailto:${form.dataset.email}?${draft}`;
         return;
       }
@@ -86,14 +116,14 @@ const emailLink = `mailto:${profile.email}`;
         form.reset();
         form.dataset.state = 'success';
         status.dataset.tone = 'success';
-        status.textContent = 'Message sent.';
+        status.textContent = 'Message delivered. Thank you for reaching out!';
       } catch {
         form.dataset.state = 'error';
         status.dataset.tone = 'error';
         const fallback = document.createElement('a');
         fallback.href = `mailto:${form.dataset.email}?${draft}`;
         fallback.textContent = 'Open this message in your email app';
-        status.replaceChildren('I couldn’t send the message. ', fallback, '.');
+        status.replaceChildren('Could not send the message. ', fallback, '.');
       } finally {
         submit.disabled = false;
         submit.removeAttribute('aria-busy');

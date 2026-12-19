@@ -1,0 +1,55 @@
+---
+import ProjectPicture from '../ProjectPicture.astro';
+---
+<div class="showcase-demo rg-demo" data-rg-demo>
+  <div class="rg-textile-rule" aria-hidden="true"></div>
+  <div class="rg-head">
+    <div class="rg-tabs" role="group" aria-label="ReGongches storefront flow">
+      <button type="button" class="rg-tab mono" data-rg-view="story" aria-pressed="true">01 Editorial Story</button>
+      <button type="button" class="rg-tab mono" data-rg-view="shop" aria-pressed="false">02 Filter &amp; Shop</button>
+    </div>
+    <span class="rg-origin mono">GILGIT-BALTISTAN</span>
+  </div>
+
+  <div class="rg-frame">
+    <div data-rg-panel="story">
+      <ProjectPicture
+        name="regongches"
+        alt="ReGongches storefront hero showing woven mountain textiles framed against northern peaks."
+        sizes="(max-width: 767px) 92vw, 680px"
+      />
+      <p class="rg-caption mono">Maker-story entry · Full-bleed editorial photography leads naturally into the collection.</p>
+    </div>
+    <div data-rg-panel="shop" hidden>
+      <ProjectPicture
+        name="regongches-shop"
+        alt="ReGongches WooCommerce catalogue with region, craft, and material filters."
+        sizes="(max-width: 767px) 92vw, 680px"
+      />
+      <p class="rg-caption mono">Catalogue view · Visitors filter by valley, craft, and material inside WooCommerce.</p>
+    </div>
+  </div>
+
+  <div class="rg-swatches" aria-label="Material and palette references">
+    <span class="rg-swatch" style="--sw:#c9b498">Warm sand</span>
+    <span class="rg-swatch" style="--sw:#63222b">Burgundy</span>
+    <span class="rg-swatch" style="--sw:#8d7f6d">Natural wool</span>
+    <span class="rg-swatch" style="--sw:#5b6248">Muted olive</span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rg-demo]').forEach(root => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rg-view]'));
+    const story = root.querySelector<HTMLElement>('[data-rg-panel="story"]');
+    const shop = root.querySelector<HTMLElement>('[data-rg-panel="shop"]');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isStory = btn.dataset.rgView === 'story';
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        if (story) story.hidden = !isStory;
+        if (shop) shop.hidden = isStory;
+      });
+    });
+  });
+</script>

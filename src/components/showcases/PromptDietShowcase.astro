@@ -1,0 +1,123 @@
+---
+---
+<div class="showcase-demo pd-demo" data-pd-demo>
+  <div class="pd-toolbar">
+    <div class="pd-tabs" role="group" aria-label="PromptDiet engine result">
+      <button type="button" class="pd-tab mono" data-pd-engine="python" aria-pressed="true">Python · 13 lines</button>
+      <button type="button" class="pd-tab mono" data-pd-engine="browser" aria-pressed="false">Browser · 16 lines</button>
+    </div>
+    <button type="button" class="pd-run mono" data-pd-run>
+      <span aria-hidden="true">▶</span> Run optimization
+    </button>
+  </div>
+
+  <div class="pd-metrics mono">
+    <div><strong>401</strong><span>input lines</span></div>
+    <div class="pd-arrow" aria-hidden="true">→</div>
+    <div><strong data-pd-out>13</strong><span>output lines</span></div>
+    <div class="pd-badge">Traceback retained</div>
+  </div>
+
+  <div class="pd-split-wrap" data-pd-split-wrap>
+    <div class="pd-pane pd-before" aria-label="Original build log excerpt">
+      <div class="pd-pane-head mono">
+        <span>RAW INPUT · WEBPACK + JEST</span>
+        <span class="pd-dim">401 lines</span>
+      </div>
+      <div class="pd-code mono">
+        <div class="pd-line"><span class="ln">001</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line pd-noise"><span class="ln">002</span><span>INFO [webpack:build] [0x0002] [pid 4002] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line pd-noise"><span class="ln">…</span><span class="pd-dim">388 repetitive progress messages with rotating hex &amp; pid…</span></div>
+        <div class="pd-line pd-noise"><span class="ln">390</span><span>INFO [webpack:build] [0x0186] [pid 4000] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line"><span class="ln">391</span><span>INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
+        <div class="pd-line"><span class="ln">392</span><span>INFO [webpack:build] Attempting to import internal module @app/auth-service...</span></div>
+        <div class="pd-line pd-err"><span class="ln">393</span><span>ERROR Traceback (most recent call last):</span></div>
+        <div class="pd-line pd-err"><span class="ln">394</span><span>ERROR   File '/workspace/build/scripts/bundle.py', line 142, in compile_bundle</span></div>
+        <div class="pd-line pd-err"><span class="ln">395</span><span>ERROR     raise ModuleNotFoundError("Cannot find module '@app/auth-service'")</span></div>
+        <div class="pd-line pd-err"><span class="ln">396</span><span>Exception: ModuleNotFoundError: Cannot find module '@app/auth-service'</span></div>
+        <div class="pd-line"><span class="ln">397</span><span>npm ERR! code ELIFECYCLE · Exit status 1</span></div>
+      </div>
+    </div>
+
+    <div class="pd-pane pd-after" data-pd-after aria-label="Optimized build log">
+      <div class="pd-pane-head mono">
+        <span data-pd-mode-label>OPTIMIZED · PYTHON ENGINE</span>
+        <span class="pd-accent" data-pd-delta>13 lines kept</span>
+      </div>
+      <div class="pd-code mono" data-pd-code-python>
+        <div class="pd-line"><span class="ln">01</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line pd-collapsed"><span class="ln">02</span><span>+ [previous line signature repeated 389 times]</span></div>
+        <div class="pd-line"><span class="ln">03</span><span>INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
+        <div class="pd-line"><span class="ln">04</span><span>INFO [webpack:build] Attempting to import internal module @app/auth-service...</span></div>
+        <div class="pd-line pd-err"><span class="ln">05</span><span>! ERROR Traceback (most recent call last):</span></div>
+        <div class="pd-line pd-err"><span class="ln">06</span><span>! ERROR   File '/workspace/build/scripts/bundle.py', line 142, in compile_bundle</span></div>
+        <div class="pd-line pd-err"><span class="ln">07</span><span>! ERROR     raise ModuleNotFoundError("Cannot find module '@app/auth-service'")</span></div>
+        <div class="pd-line pd-err"><span class="ln">08</span><span>! Exception: ModuleNotFoundError: Cannot find module '@app/auth-service'</span></div>
+        <div class="pd-line"><span class="ln">09</span><span>npm ERR! code ELIFECYCLE · Exit status 1</span></div>
+      </div>
+      <div class="pd-code mono" data-pd-code-browser hidden>
+        <div class="pd-line"><span class="ln">01</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line pd-collapsed"><span class="ln">02</span><span>+ [previous line repeated 389 times]</span></div>
+        <div class="pd-line"><span class="ln">03</span><span>INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
+        <div class="pd-line"><span class="ln">04</span><span>INFO [webpack:build] Attempting to import internal module @app/auth-service...</span></div>
+        <div class="pd-line pd-ctx"><span class="ln">05</span><span>  INFO [webpack:build] [0x0186] [pid 4000] Compiling /src/components/data-grid/row.tsx</span></div>
+        <div class="pd-line pd-ctx"><span class="ln">06</span><span>  INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
+        <div class="pd-line pd-err"><span class="ln">08</span><span>! ERROR Traceback (most recent call last):</span></div>
+        <div class="pd-line pd-err"><span class="ln">09</span><span>! ERROR   File '/workspace/build/scripts/bundle.py', line 142, in compile_bundle</span></div>
+        <div class="pd-line pd-err"><span class="ln">10</span><span>! ERROR     raise ModuleNotFoundError("Cannot find module '@app/auth-service'")</span></div>
+        <div class="pd-line pd-err"><span class="ln">11</span><span>! Exception: ModuleNotFoundError: Cannot find module '@app/auth-service'</span></div>
+      </div>
+    </div>
+
+    <div class="pd-scan-bar" data-pd-scan aria-hidden="true"></div>
+  </div>
+
+  <div class="pd-slider-row">
+    <label for="pd-compare" class="mono pd-slider-label">Compare view</label>
+    <input id="pd-compare" type="range" min="15" max="85" value="50" data-pd-slider aria-label="Drag to adjust before and after comparison" />
+    <span class="mono pd-note">Excerpt from real fixture · Line count ≠ token count</span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pd-demo]').forEach(root => {
+    const engineBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pd-engine]'));
+    const outEl = root.querySelector<HTMLElement>('[data-pd-out]');
+    const deltaEl = root.querySelector<HTMLElement>('[data-pd-delta]');
+    const modeLabel = root.querySelector<HTMLElement>('[data-pd-mode-label]');
+    const pyCode = root.querySelector<HTMLElement>('[data-pd-code-python]');
+    const brCode = root.querySelector<HTMLElement>('[data-pd-code-browser]');
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-pd-run]');
+    const scan = root.querySelector<HTMLElement>('[data-pd-scan]');
+    const slider = root.querySelector<HTMLInputElement>('[data-pd-slider]');
+    const splitWrap = root.querySelector<HTMLElement>('[data-pd-split-wrap]');
+
+    const setEngine = (engine: 'python' | 'browser') => {
+      const isPy = engine === 'python';
+      engineBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pdEngine === engine)));
+      if (outEl) outEl.textContent = isPy ? '13' : '16';
+      if (deltaEl) deltaEl.textContent = isPy ? '13 lines kept' : '16 lines kept';
+      if (modeLabel) modeLabel.textContent = isPy ? 'OPTIMIZED · PYTHON ENGINE' : 'OPTIMIZED · BROWSER JS';
+      if (pyCode) pyCode.hidden = !isPy;
+      if (brCode) brCode.hidden = isPy;
+    };
+
+    engineBtns.forEach(btn => {
+      btn.addEventListener('click', () => setEngine(btn.dataset.pdEngine === 'browser' ? 'browser' : 'python'));
+    });
+
+    slider?.addEventListener('input', () => {
+      if (splitWrap) splitWrap.style.setProperty('--pd-split', `${slider.value}%`);
+    });
+
+    runBtn?.addEventListener('click', () => {
+      if (!runBtn || !scan) return;
+      runBtn.disabled = true;
+      root.dataset.running = '';
+      setTimeout(() => {
+        delete root.dataset.running;
+        runBtn.disabled = false;
+      }, 950);
+    });
+  });
+</script>
