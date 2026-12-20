@@ -74,6 +74,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   };
 
   control.hidden = false;
+  if (modeGroup) modeGroup.hidden = false;
   readPalette();
 
   // Build deterministic neural network overlay from mountain ridge coordinates
@@ -131,6 +132,18 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     dirtySize = false;
   };
 
+  // The elevation mesh only depends on the sample count, not the pointer.
+  const steps = 180;
+  let slices = 0;
+  let mesh = new Float32Array();
+  const sampleMesh = () => {
+    const rows = isMobile ? 38 : 62;
+    if (slices === rows) return;
+    slices = rows;
+    mesh = Float32Array.from({ length: rows * (steps + 1) }, (_, i) =>
+      section((i % (steps + 1)) * RIDGE_WIDTH / steps, Math.floor(i / (steps + 1)) / rows));
+  };
+
   // Mode interpolation weights
   let mode: TerrainMode = 'terrain';
   let wWire = 0;
@@ -140,6 +153,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
 
   const setMode = (next: TerrainMode, announce = false) => {
     mode = next;
+    signalUntil = next === 'intelligence' ? performance.now() + 3200 : 0;
     targetWire = next === 'wireframe' ? 1 : 0;
     targetIntel = next === 'intelligence' ? 1 : 0;
     for (const btn of modeButtons) {
@@ -179,6 +193,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   let lastTime = 0;
   let elapsed = 0;
   let frame = 0;
+  let signalUntil = 0;
 
   const toModelCoords = (clientX: number, clientY: number) => {
     const rect = stage.getBoundingClientRect();
@@ -220,9 +235,9 @@ export function initHeroRidge(stage: HTMLElement): () => void {
 
   const project = (x: number, t: number, lift = 0) => {
     const baseY = section(x, t);
-    // Perspective breathing + gentle pointer tilt
+    // Gentle pointer tilt
     const depth = (t - 0.35);
-    const px = x + tiltX * depth * 0.9 + Math.sin(elapsed * 0.35 + t * 2) * 1.6;
+    const px = x + tiltX * depth * 0.9;
     const py = baseY + tiltY * depth * 0.7 - lift;
     return { x: px, y: py };
   };
@@ -256,45 +271,45 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Hide static SVG slightly once canvas is active so transitions are crystal clean
-    if (fallback) fallback.style.opacity = '0';
+    if (fallback && fallback.style.opacity !== '0') fallback.style.opacity = '0';
 
     const scaleX = cssWidth / RIDGE_WIDTH;
     const scaleY = cssHeight / RIDGE_HEIGHT;
     ctx.setTransform(dpr * scaleX, 0, 0, dpr * scaleY, 0, 0);
 
-    // Subtle atmospheric radial glow behind main crest
-    const glow = ctx.createRadialGradient(358 + tiltX * -0.4, 150, 20, 358, 175, 290);
-    glow.addColorStop(0, wIntel > 0.5 ? colors.focus : colors.accent);
-    glow.addColorStop(0.55, colors.focus);
-    glow.addColorStop(1, 'transparent');
-    ctx.save();
-    ctx.globalAlpha = colors.isLight ? 0.09 : 0.11;
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, RIDGE_WIDTH, RIDGE_HEIGHT);
-    ctx.restore();
-
-    // Subtle architectural grid background
+    // Survey guides use the same coordinates as the static plate.
     ctx.save();
     ctx.strokeStyle = colors.focus;
-    ctx.lineWidth = 0.7;
-    ctx.globalAlpha = (colors.isLight ? 0.075 : 0.085) + wWire * 0.07;
-    const gridStep = 48;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = (colors.isLight ? 0.12 : 0.15) + wWire * 0.08;
     ctx.beginPath();
-    for (let gx = gridStep; gx < RIDGE_WIDTH; gx += gridStep) {
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, RIDGE_HEIGHT);
+    for (let x = 0; x <= RIDGE_WIDTH; x += 60) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, RIDGE_HEIGHT);
     }
-    for (let gy = gridStep; gy < RIDGE_HEIGHT; gy += gridStep) {
-      ctx.moveTo(0, gy);
-      ctx.lineTo(RIDGE_WIDTH, gy);
+    for (let y = 20; y < RIDGE_HEIGHT; y += 60) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(RIDGE_WIDTH, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 1.4;
+    for (const x of [60, 180, 540, 660]) {
+      const y = x === 60 || x === 660 ? 140 : 80;
+      ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y);
+      ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
     }
     ctx.stroke();
     ctx.restore();
 
-    const slices = isMobile ? 34 : 52;
-    const steps = isMobile ? 56 : 92;
-    const scanT = (elapsed * 0.075) % 1.15 - 0.05;
+    sampleMesh();
+    const contour = ctx.createLinearGradient(0, 0, 720, 0);
+    contour.addColorStop(0, colors.focus);
+    contour.addColorStop(.41, colors.text);
+    contour.addColorStop(.64, colors.focus);
+    contour.addColorStop(1, colors.accent);
     const waveRadius = (1 - ripple) * 440;
 
     // 01 TERRAIN & 02 WIREFRAME contours
@@ -302,9 +317,6 @@ export function initHeroRidge(stage: HTMLElement): () => void {
 
     for (let j = 0; j < slices; j++) {
       const t = j / slices;
-      const distScan = Math.abs(t - scanT);
-      const scanBoost = Math.exp(-(distScan * distScan) / 0.0022) * (0.65 - wIntel * 0.35);
-
       const distProbe = Math.abs(t - probeT);
       const probeBoost = energy * Math.exp(-(distProbe * distProbe) / 0.015);
 
@@ -319,42 +331,31 @@ export function initHeroRidge(stage: HTMLElement): () => void {
       for (let i = 0; i <= steps; i++) {
         const x = (i / steps) * RIDGE_WIDTH;
         const dx = x - probeX;
-        const breath = Math.sin(elapsed * 0.65 + x * 0.01 + t * 4.5) * 1.4 * (1 - t);
-        const pointerLift = probeBoost * 9 * Math.exp(-(dx * dx) / 3800);
-        const rDx = x - rippleX;
-        const rLift = waveBoost * 6 * Math.sin(Math.hypot(rDx, (t - rippleT) * 220) * 0.055 - (1 - ripple) * 9);
-        const p = project(x, t, breath + pointerLift + rLift);
-        if (i === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
+        const pointerLift = probeBoost > .001 ? probeBoost * 9 * Math.exp(-(dx * dx) / 3800) : 0;
+        const rLift = waveBoost > .001 ? waveBoost * 6 * Math.sin(
+          Math.hypot(x - rippleX, (t - rippleT) * 220) * .055 - (1 - ripple) * 9) : 0;
+        const px = x + tiltX * (t - .35) * .9;
+        const py = mesh[j * (steps + 1) + i]! + tiltY * (t - .35) * .7 - pointerLift - rLift;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       }
 
-      // Occlusion fill in Terrain mode for crisp layered depth
-      if (wTerrain > 0.08) {
-        ctx.save();
+      // Filling an open path closes it implicitly. Keep the two lower
+      // corners outside the visible area and never stroke the closing edge.
+      const isIndex = j % 12 === 0;
+      const highlight = Math.max(probeBoost, waveBoost);
+      ctx.strokeStyle = j === 0 || highlight > .42 ? colors.accent : isIndex ? colors.text : contour;
+      ctx.lineWidth = (j === 0 ? 2.1 : isIndex || highlight > .3 ? 1.45 : 1.1) * (isMobile ? 1.68 : 1.13);
+      const opacity = j === 0 ? 1 : isIndex ? .92 - t * .4 : .85 - t * .48;
+      ctx.globalAlpha = clamp(opacity * terrainAlphaBase + highlight * .55, .04, 1);
+      ctx.stroke();
+      if (wTerrain > .08) {
         ctx.lineTo(RIDGE_WIDTH + 20, RIDGE_HEIGHT + 10);
         ctx.lineTo(-20, RIDGE_HEIGHT + 10);
-        ctx.closePath();
-        ctx.globalAlpha = wTerrain * 0.9;
+        ctx.globalAlpha = wTerrain * .9;
         ctx.fillStyle = colors.canvas;
         ctx.fill();
-        ctx.restore();
       }
-
-      const isIndex = j === 0 || j === 10 || j === 22;
-      const highlight = Math.max(scanBoost, probeBoost, waveBoost);
-      ctx.strokeStyle =
-        j === 0 || highlight > 0.42
-          ? colors.accent
-          : isIndex
-            ? colors.text
-            : wWire > 0.45
-              ? colors.focus
-              : colors.focus;
-
-      const baseOpacity = j === 0 ? 0.92 : isIndex ? 0.48 - t * 0.22 : 0.56 - t * 0.36;
-      ctx.lineWidth = j === 0 ? 1.85 : highlight > 0.3 ? 1.45 : isIndex ? 1.15 : 0.85;
-      ctx.globalAlpha = clamp((baseOpacity * terrainAlphaBase) + highlight * 0.55, 0.04, 0.96);
-      ctx.stroke();
     }
 
     // 02 WIREFRAME longitudinal ribs
@@ -436,7 +437,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     }
 
     // Main peak marker dot (connects Terrain & Intelligence identity)
-    const crest = project(358, 0.02, Math.sin(elapsed * 0.65 + 3.58) * 1.2);
+    const crest = project(358, 0);
     ctx.save();
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = colors.canvas;
@@ -474,7 +475,11 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     }
 
     setReadout(energy > 0.14 || keyboardActive, keyboardActive ? goalX : probeX, keyboardActive ? goalT : probeT);
-    frame = requestAnimationFrame(draw);
+    const moving = Math.abs(targetWire - wWire) + Math.abs(targetIntel - wIntel)
+      + Math.abs(energy - goalEnergy) + Math.abs(goalT - probeT)
+      + (Math.abs(goalTiltX - tiltX) + Math.abs(goalTiltY - tiltY) + Math.abs(goalX - probeX)) / 50;
+    if (moving > .002 || ripple > 0 || now < signalUntil) schedule();
+    else lastTime = 0;
   };
 
   const schedule = () => {
@@ -504,6 +509,10 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     rippleX = hit.x;
     rippleT = hit.t;
     ripple = 1;
+    if (event.pointerType === 'touch') {
+      energy = 1;
+      setReadout(true);
+    }
     schedule();
   };
 
@@ -511,6 +520,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
     goalTiltX = 0;
     goalTiltY = 0;
     if (!keyboardActive) goalEnergy = 0;
+    schedule();
   };
 
   const selectWaypoint = (index: number, announce = true) => {
@@ -532,7 +542,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowRight') { event.preventDefault(); selectWaypoint(waypointIndex + 1); }
     else if (event.key === 'ArrowLeft') { event.preventDefault(); selectWaypoint(waypointIndex - 1); }
-    else if (event.key === 'Escape') { keyboardActive = false; goalEnergy = 0; }
+    else if (event.key === 'Escape') { keyboardActive = false; goalEnergy = 0; schedule(); }
   };
 
   const onClick = (event: MouseEvent) => {
@@ -546,6 +556,7 @@ export function initHeroRidge(stage: HTMLElement): () => void {
 
   const onVisibility = () => {
     control.hidden = reduce.matches || forced.matches;
+    if (modeGroup) modeGroup.hidden = control.hidden;
     if (document.hidden || control.hidden || hasOpenModal()) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -580,8 +591,8 @@ export function initHeroRidge(stage: HTMLElement): () => void {
   control.addEventListener('pointerleave', onPointerLeave, { passive: true });
   control.addEventListener('keydown', onKeyDown);
   control.addEventListener('click', onClick);
-  control.addEventListener('focus', () => selectWaypoint(waypointIndex, false));
-  control.addEventListener('blur', () => { keyboardActive = false; goalEnergy = 0; });
+  control.addEventListener('focus', () => { if (control.matches(':focus-visible')) selectWaypoint(waypointIndex, false); });
+  control.addEventListener('blur', () => { keyboardActive = false; goalEnergy = 0; schedule(); });
   document.addEventListener('visibilitychange', onVisibility);
   document.addEventListener('notebook:modal', onVisibility);
   reduce.addEventListener('change', onVisibility);

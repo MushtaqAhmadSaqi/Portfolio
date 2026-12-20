@@ -26,7 +26,7 @@ function matchCategory(domain: string): string[] {
     <header class="edition-head">
       <p class="section-kicker"><span class="kicker-num">Index /</span> {String(projects.length).padStart(2, '0')} projects</p>
       <h1>Work <em>archive.</em></h1>
-      <p>Developer tools, educational platforms, regional commerce, and systems coursework — filter by domain or switch between editorial list and visual grid.</p>
+      <p>Developer tools, learning platforms, regional commerce and systems coursework.</p>
     </header>
 
     <div class="archive-controls">
@@ -49,7 +49,7 @@ function matchCategory(domain: string): string[] {
         const previewSrc = data.preview ? `/media/${data.preview.name}.webp` : '';
         return (
           <li data-cats={cats.join(',')} data-preview-src={previewSrc} data-preview-alt={data.preview?.alt ?? data.title}>
-            <a href={`/projects/${id}`} class="archive-row" data-cursor-hint="View case ↗">
+            <a href={`/projects/${id}`} class="archive-row">
               <span class="mono index">{data.no}</span>
               <span class="archive-thumb" data-shared-preview={id}>
                 {data.preview ? (
@@ -83,7 +83,7 @@ function matchCategory(domain: string): string[] {
     </ol>
 
     <div class="archive-float-preview" data-float-preview aria-hidden="true">
-      <img src="" alt="" data-float-img />
+      <img src="/media/promptdiet-540.webp" width="540" height="340" loading="lazy" alt="" data-float-img />
     </div>
   </article>
 </Notebook>
@@ -133,6 +133,9 @@ function matchCategory(domain: string): string[] {
         if (!src) return;
         li.addEventListener('pointerenter', () => {
           if (list?.dataset.layout === 'grid') return;
+          fx = tx = Math.min(innerWidth - 330, li.getBoundingClientRect().right - 310);
+          fy = ty = Math.max(80, Math.min(innerHeight - 220, li.getBoundingClientRect().top));
+          move();
           floatImg.src = src;
           floatBox.dataset.visible = '';
         });

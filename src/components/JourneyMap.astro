@@ -1,56 +1,29 @@
 ---
+import '../styles/journey.css';
 import { journeyStops } from '../data/profile';
 ---
 <div class="journey-map-card" data-journey-map>
-  <div class="journey-head mono">
-    <span>GEOGRAPHIC JOURNEY · PAKISTAN</span>
-    <span class="journey-route-label">SKARDU → KARACHI → ISLAMABAD</span>
-  </div>
-
   <div class="journey-body">
-    <svg class="pk-svg" viewBox="0 0 260 230" fill="none" role="img" aria-label="Minimalist map of Pakistan highlighting Skardu, Karachi, and Islamabad">
-      <!-- Subtle elevation contour arcs around the northern Karakoram range -->
-      <ellipse cx="182" cy="40" rx="44" ry="22" stroke="var(--accent-cool)" stroke-opacity="0.16" stroke-dasharray="2 4" />
-      <ellipse cx="182" cy="40" rx="28" ry="14" stroke="var(--accent-cool)" stroke-opacity="0.24" />
-      <ellipse cx="182" cy="40" rx="14" ry="7" stroke="var(--accent)" stroke-opacity="0.32" />
-
-      <!-- Stylized geographic silhouette of Pakistan (Balochistan, Sindh, Punjab, KPK, Gilgit-Baltistan) -->
-      <path
-        class="pk-outline"
-        d="M150 22 L176 14 L204 20 L220 34 L212 52 L192 58 L184 74 L172 90 L166 108 L156 124 L144 136 L140 156 L132 178 L124 198 L104 202 L82 194 L58 192 L32 192 L18 184 L20 166 L36 154 L46 138 L62 128 L78 118 L92 106 L108 92 L116 74 L124 56 L138 40 Z"
-        fill="var(--surface-1)"
-        stroke="var(--control-line)"
-        stroke-width="1.25"
-        stroke-linejoin="round"
-      />
-
-      <!-- Connecting route path: Skardu (184,38) -> Karachi (86,188) -> Islamabad (152,66) -->
-      <path
-        class="pk-route"
-        d="M184 38 Q138 118 86 188"
-        stroke="var(--accent-cool)"
-        stroke-opacity="0.55"
-        stroke-width="1.4"
-        stroke-dasharray="4 4"
-      />
-      <path
-        class="pk-route-active"
-        d="M86 188 Q128 134 152 66"
-        stroke="var(--accent)"
-        stroke-width="1.8"
-      />
-
-      <!-- City nodes -->
+    <svg class="pk-svg" viewBox="0 0 260 210" fill="none" role="group" aria-label="Journey through Pakistan, from Skardu to Karachi to Islamabad">
+      <defs>
+        <pattern id="route-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0H0V32" stroke="var(--rule)" />
+        </pattern>
+      </defs>
+      <rect width="260" height="210" fill="url(#route-grid)" />
+      <path d="M179 27 Q45 50 48 183" stroke="var(--accent-cool)" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <path d="M48 183 Q141 146 140 51" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M40 147l9 7 5-10M132 89l8-8 6 10" stroke="var(--text-primary)" stroke-width="1.5"/>
       {journeyStops.map((stop, idx) => {
-        const cx = stop.id === 'skardu' ? 184 : stop.id === 'karachi' ? 86 : 152;
-        const cy = stop.id === 'skardu' ? 38 : stop.id === 'karachi' ? 188 : 66;
-        const tx = stop.id === 'skardu' ? 193 : stop.id === 'karachi' ? 95 : 161;
-        const ty = stop.id === 'skardu' ? 41 : stop.id === 'karachi' ? 191 : 70;
+        const cx = stop.x;
+        const cy = stop.y;
+        const tx = cx + 12;
+        const ty = cy + 4;
         return (
-          <g class:list={['pk-pin', idx === 0 && 'is-active']} data-pin={stop.id} tabindex="0" role="button" aria-label={`${stop.city}, ${stop.region}: ${stop.heading}`}>
-            <circle cx={cx} cy={cy} r="10" class="pin-halo" />
+          <g class:list={['pk-pin', idx === 0 && 'is-active']} data-pin={stop.id} aria-pressed={idx === 0} tabindex="0" role="button" aria-label={`${stop.city}, ${stop.region}: ${stop.heading}`}>
+            <circle cx={cx} cy={cy} r="14" class="pin-halo" />
             <circle cx={cx} cy={cy} r="4.5" class="pin-core" />
-            <text x={tx} y={ty} class="pk-label mono">{stop.city.toUpperCase()}</text>
+            <text x={tx} y={ty} class="pk-label">{stop.city.toUpperCase()}</text>
           </g>
         );
       })}
@@ -63,7 +36,7 @@ import { journeyStops } from '../data/profile';
             type="button"
             role="tab"
             class="journey-tab mono"
-            data-journey-tab={stop.id}
+            id={`city-${stop.id}`} aria-controls={`chapter-${stop.id}`} data-journey-tab={stop.id}
             aria-selected={idx === 0 ? 'true' : 'false'}
           >
             <span class="index">{stop.index}</span>{stop.city}
@@ -72,9 +45,9 @@ import { journeyStops } from '../data/profile';
       </div>
 
       {journeyStops.map((stop, idx) => (
-        <div class="journey-panel" data-journey-panel={stop.id} hidden={idx !== 0}>
+        <div class="journey-panel" role="tabpanel" tabindex="0" id={`chapter-${stop.id}`} aria-labelledby={`city-${stop.id}`} data-journey-panel={stop.id} hidden={idx !== 0}>
           <p class="mono journey-coords">{stop.label} · {stop.region} · {stop.coords}</p>
-          <h4>{stop.heading}</h4>
+          <h3>{stop.heading}</h3>
           <p>{stop.body}</p>
         </div>
       ))}
@@ -83,20 +56,18 @@ import { journeyStops } from '../data/profile';
 </div>
 
 <script>
+  import { bindTabs } from '../scripts/tabs';
   document.querySelectorAll<HTMLElement>('[data-journey-map]').forEach(root => {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-journey-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-journey-panel]'));
     const pins = Array.from(root.querySelectorAll<SVGGElement>('[data-pin]'));
-
-    const select = (id: string) => {
-      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.journeyTab === id)));
-      panels.forEach(p => { p.hidden = p.dataset.journeyPanel !== id; });
-      pins.forEach(pin => pin.classList.toggle('is-active', pin.dataset.pin === id));
-    };
-
-    tabs.forEach(t => t.addEventListener('click', () => {
-      if (t.dataset.journeyTab) select(t.dataset.journeyTab);
-    }));
+    bindTabs(root, id => {
+      pins.forEach(pin => {
+        const selected = id === 'city-' + pin.dataset.pin;
+        pin.classList.toggle('is-active', selected);
+        pin.setAttribute('aria-pressed', String(selected));
+      });
+    });
+    const select = (id: string) => tabs.find(t => t.dataset.journeyTab === id)?.click();
     pins.forEach(pin => {
       const id = pin.dataset.pin;
       if (!id) return;

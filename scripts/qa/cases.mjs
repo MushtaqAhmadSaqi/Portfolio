@@ -44,7 +44,7 @@ try {
       assert.equal(new URL(og).pathname, '/og/' + slug + '.png');
       assert.ok((await page.request.get(url + '/og/' + slug + '.png')).ok());
       if (path === '/work') {
-        assert.deepEqual(await page.locator('.archive-list a').evaluateAll(links => links.map(a => a.pathname)), paths);
+        assert.deepEqual(await page.locator('.archive-index a').evaluateAll(links => links.map(a => a.pathname)), paths);
       }
       if (slug === 'promptdiet') {
         assert.deepEqual(await page.locator('.benchmark tbody tr').allTextContents(), [

@@ -14,7 +14,7 @@ const tones: [string, keyof Palette][] = [
   ['Success', 'status-success'], ['Error', 'status-error'],
 ];
 const checks: [string, keyof Palette, number][] = [
-  ['Text', 'text-primary', 4.5], ['Secondary', 'text-secondary', 4.5],
+  ['Text', 'text-primary', 4.5], ['Secondary', 'text-secondary', 4.5], ['Muted', 'text-muted', 4.5],
   ['Accent', 'accent', 4.5], ['Focus', 'focus', 3], ['Control edge', 'control-line', 3],
   ['Success', 'status-success', 4.5], ['Error', 'status-error', 4.5],
 ];
@@ -24,7 +24,7 @@ const pairs: [string, keyof Palette, keyof Palette, number][] = [
 ];
 function minimum(theme: Palette, key: keyof Palette, glass: boolean) {
   const backgrounds = glass
-    ? ['#000000', '#ffffff'].map(bg => composite(theme['surface-raised'], glassOpacity, bg))
+    ? ['#000000', '#ffffff'].map(bg => composite(theme['surface-1'], glassOpacity, bg))
     : [theme['bg-canvas'], theme['surface-1'], theme['surface-raised']];
   return Math.min(...backgrounds.map(bg => contrast(theme[key], bg))).toFixed(2);
 }
@@ -40,10 +40,10 @@ function minimum(theme: Palette, key: keyof Palette, glass: boolean) {
       <div><h2>Type and rhythm</h2><div class="specimen" aria-hidden="true">Aa <em>Aa</em><small>0123456789</small></div></div>
       <div class="prose">
       <dl class="token-list">
-        <div><dt>Headlines</dt><dd>Instrument Serif sets the editorial titles. The italic surname on the homepage gives the name a second rhythm.</dd></div>
-        <div><dt>Reading and navigation</dt><dd>Inter sets the project names and body text. Prose runs at 17–18 px with 1.6 line spacing and a maximum measure of 66ch.</dd></div>
+        <div><dt>Headlines</dt><dd>Inter sets the main headings, with Instrument Serif for emphasis. The italic surname on the homepage gives the name a second rhythm.</dd></div>
+        <div><dt>Reading and navigation</dt><dd>Inter sets the project names and body text. Prose runs at 16–18 px with 1.6 line spacing and a maximum measure of 64ch.</dd></div>
         <div><dt>Technical notes</dt><dd>JetBrains Mono sets dates, figures, code and keyboard hints. All three families are self-hosted.</dd></div>
-        <div><dt>Grid</dt><dd>The page uses a 4 px spacing unit and a 1200 px maximum width. Text and figures share a common margin.</dd></div>
+        <div><dt>Grid</dt><dd>The page uses a 4 px spacing unit and a 93 rem maximum width. Text and figures share a common margin.</dd></div>
       </dl>
 
       </div>
@@ -64,7 +64,7 @@ function minimum(theme: Palette, key: keyof Palette, glass: boolean) {
       </table>
 
       <h2>Materials</h2>
-      <p>Reading surfaces stay solid. The header can use an 8 px blur as you scroll, with a {glassOpacity * 100}% tint. Commands open on an opaque surface. Reduced transparency keeps overlays solid.</p>
+      <p>Reading surfaces stay solid. The header can use a 14 px blur as you scroll, with a {glassOpacity * 100}% tint. Commands open on an opaque surface. Reduced transparency keeps overlays solid.</p>
       <p>These ratios compare foreground colors against the least favorable of the listed backgrounds. Each column shows contrast relative to 1.</p>
       {[false, true].map(glass => (
         <table class="token-table">

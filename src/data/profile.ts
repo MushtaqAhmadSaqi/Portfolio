@@ -11,7 +11,7 @@ export const profile = {
   description:
     'Frontend engineer and AI undergraduate at COMSATS Islamabad. Co-founder of OpenPrep and creator of PromptDiet. Building practical AI tools and thoughtful web experiences.',
   shortBio:
-    'I build thoughtful web experiences and practical AI tools. Currently studying Artificial Intelligence at COMSATS Islamabad and co-building OpenPrep.',
+    'I grew up in Skardu and study AI at COMSATS Islamabad. I co-founded OpenPrep for students and built PromptDiet for developers.',
   email: 'mushtaqahmedsaqi1234@gmail.com',
   location: 'Islamabad, Pakistan',
   locationShort: 'ISLAMABAD, PK',
@@ -32,11 +32,11 @@ export const journeyStops = [
     city: 'Skardu',
     region: 'Gilgit-Baltistan',
     coords: '35.29°N · 75.63°E',
-    x: 68,
-    y: 23,
+    x: 179,
+    y: 27,
     label: 'Origin',
     heading: 'Where I grew up.',
-    body: 'Mountains, trekking, and the elevated terrain of Gilgit-Baltistan that inspires the contour visual language across this portfolio and informed my work on ReGongches.',
+    body: 'When I’m home, I trek in the mountains around Skardu. Those ridges inspired the contours on this site, and the region’s crafts shaped my work on ReGongches.',
   },
   {
     id: 'karachi',
@@ -44,11 +44,11 @@ export const journeyStops = [
     city: 'Karachi',
     region: 'Sindh',
     coords: '24.86°N · 67.00°E',
-    x: 34,
-    y: 79,
+    x: 48,
+    y: 183,
     label: 'Intermediate',
     heading: 'Intermediate studies.',
-    body: 'Where I completed my intermediate education before preparing for medical entry tests and piecing together practice material from scattered PDFs.',
+    body: 'I finished my intermediate education here. Preparing for medical entry tests meant collecting practice questions one PDF at a time.',
   },
   {
     id: 'islamabad',
@@ -56,11 +56,11 @@ export const journeyStops = [
     city: 'Islamabad',
     region: 'Capital Territory',
     coords: '33.68°N · 73.04°E',
-    x: 56,
-    y: 34,
+    x: 140,
+    y: 51,
     label: 'Current',
     heading: 'AI & engineering.',
-    body: 'Where I study Artificial Intelligence at COMSATS University Islamabad, co-build OpenPrep with Mehdi Ali Qoli, and design practical developer tools.',
+    body: 'I study Artificial Intelligence at COMSATS University Islamabad, work on OpenPrep with Mehdi Ali Qoli and build tools for developers.',
   },
 ] as const;
 

@@ -59,7 +59,7 @@
   --type-section: clamp(2.15rem, 1.55rem + 2.4vw, 4.15rem);
   --type-project: clamp(2.25rem, 1.5rem + 2.8vw, 4.25rem);
   --type-page: clamp(2.75rem, 2rem + 3.2vw, 5.25rem);
-  --type-hero: clamp(3.35rem, 7.6vw, 8.25rem);
+  --type-hero: clamp(4.5rem, 10.1vw, 10.75rem);
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -92,7 +92,7 @@
   --space-64: 4rem;
   --space-80: 5rem;
   --space-96: 6rem;
-  --page-width: 82rem;
+  --page-width: 93rem;
   --text-width: 64ch;
   --header-height: 4.25rem;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -113,7 +113,6 @@
 
   --z-lens: 20;
   --z-sticky: 40;
-  --z-cursor: 70;
   --z-scrim: 80;
   --z-modal: 85;
   --z-toast: 90;

@@ -4,10 +4,10 @@ export const ink = {
   'surface-1': '#101216',
   'surface-raised': '#171A1E',
   'text-primary': '#F2F3EF',
-  'text-secondary': '#A2A7B0',
-  'text-muted': '#858C97',
+  'text-secondary': '#B1B7C0',
+  'text-muted': '#969EAA',
   rule: '#242830',
-  'control-line': '#6F7682',
+  'control-line': '#7E8694',
   accent: '#C5F86F',
   'accent-hover': '#D6FF90',
   'on-accent': '#0A0B0D',
@@ -22,7 +22,7 @@ export const paper: Palette = {
   'surface-raised': '#FFFFFF',
   'text-primary': '#151715',
   'text-secondary': '#4D534D',
-  'text-muted': '#59605A',
+  'text-muted': '#545B55',
   rule: '#D5D5CD',
   'control-line': '#6A706A',
   accent: '#386A0B',
@@ -33,7 +33,7 @@ export const paper: Palette = {
   'status-error': '#A62626',
 };
 
-export const glassOpacity = 0.88;
+export const glassOpacity = 0.94;
 
 function declarations(colors: Palette, scheme: 'dark' | 'light') {
   const values = Object.entries(colors).map(([key, value]) => `--${key}:${value}`);

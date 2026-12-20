@@ -1,0 +1,45 @@
+.journey-map-card { container-type: inline-size; padding-block: 1.2rem; border-block: 1px solid var(--rule); }
+.journey-map-card .pk-svg { max-width: 17rem; margin: auto; }
+.journey-body > * { min-width: 0; }
+.pk-pin:focus-visible .pin-halo { stroke: var(--focus); stroke-width: 2; }
+.journey-body {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+}
+.pk-svg { width: 100%; height: auto; display: block; }
+.pk-pin { cursor: pointer; }
+.pk-pin .pin-halo { fill: var(--accent-cool); fill-opacity: 0.14; transition: fill 200ms var(--ease-out), fill-opacity 200ms var(--ease-out); }
+.pk-pin .pin-core { fill: var(--bg-canvas); stroke: var(--accent-cool); stroke-width: 2; transition: stroke 200ms var(--ease-out), fill 200ms var(--ease-out); }
+.pk-pin .pk-label { font: 12px var(--font-mono); fill: var(--text-secondary); letter-spacing: 0.08em; }
+.pk-pin.is-active .pin-halo { fill: var(--accent); fill-opacity: 0.25; }
+.pk-pin.is-active .pin-core { fill: var(--accent); stroke: var(--accent); }
+.pk-pin.is-active .pk-label { fill: var(--text-primary); font-weight: 600; }
+
+.journey-chapters { display: grid; gap: 1rem; }
+.journey-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.journey-tab {
+  min-height: var(--target);
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-flat);
+  border: 1px solid var(--rule);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+.journey-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.journey-coords { font-size: .75rem; color: var(--accent-cool); text-transform: uppercase; letter-spacing: 0.06em; }
+.journey-panel h3 { font-family: var(--font-grotesk); font-size: 1.3rem; margin-block: 0.35rem; color: var(--text-primary); }
+.journey-panel p:last-child { color: var(--text-secondary); font-size: 0.94rem; line-height: 1.6; }
+
+@container (max-width: 39rem) {
+  .journey-body { grid-template-columns: minmax(0, 1fr); }
+  .journey-tabs { justify-content: space-between; gap: .2rem; }
+  .journey-tabs .index { display: none; }
+  .journey-tabs .journey-tab { flex: 1; padding-inline: .2rem; }
+}

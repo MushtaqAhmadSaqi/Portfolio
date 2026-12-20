@@ -7,24 +7,24 @@
       <button type="button" class="pd-tab mono" data-pd-engine="browser" aria-pressed="false">Browser · 16 lines</button>
     </div>
     <button type="button" class="pd-run mono" data-pd-run>
-      <span aria-hidden="true">▶</span> Run optimization
+      <span aria-hidden="true">▶</span> Replay optimization
     </button>
   </div>
 
   <div class="pd-metrics mono">
     <div><strong>401</strong><span>input lines</span></div>
     <div class="pd-arrow" aria-hidden="true">→</div>
-    <div><strong data-pd-out>13</strong><span>output lines</span></div>
+    <div><strong data-pd-out aria-live="polite">13</strong><span>output lines</span></div>
     <div class="pd-badge">Traceback retained</div>
   </div>
 
   <div class="pd-split-wrap" data-pd-split-wrap>
     <div class="pd-pane pd-before" aria-label="Original build log excerpt">
       <div class="pd-pane-head mono">
-        <span>RAW INPUT · WEBPACK + JEST</span>
+        <span>RAW INPUT</span>
         <span class="pd-dim">401 lines</span>
       </div>
-      <div class="pd-code mono">
+      <div class="pd-code mono" tabindex="0" role="region" aria-label="Original build log">
         <div class="pd-line"><span class="ln">001</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
         <div class="pd-line pd-noise"><span class="ln">002</span><span>INFO [webpack:build] [0x0002] [pid 4002] Compiling /src/components/data-grid/row.tsx</span></div>
         <div class="pd-line pd-noise"><span class="ln">…</span><span class="pd-dim">388 repetitive progress messages with rotating hex &amp; pid…</span></div>
@@ -41,10 +41,10 @@
 
     <div class="pd-pane pd-after" data-pd-after aria-label="Optimized build log">
       <div class="pd-pane-head mono">
-        <span data-pd-mode-label>OPTIMIZED · PYTHON ENGINE</span>
+        <span data-pd-mode-label>PYTHON</span>
         <span class="pd-accent" data-pd-delta>13 lines kept</span>
       </div>
-      <div class="pd-code mono" data-pd-code-python>
+      <div class="pd-code mono" tabindex="0" role="region" aria-label="Python output" data-pd-code-python>
         <div class="pd-line"><span class="ln">01</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
         <div class="pd-line pd-collapsed"><span class="ln">02</span><span>+ [previous line signature repeated 389 times]</span></div>
         <div class="pd-line"><span class="ln">03</span><span>INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
@@ -55,7 +55,7 @@
         <div class="pd-line pd-err"><span class="ln">08</span><span>! Exception: ModuleNotFoundError: Cannot find module '@app/auth-service'</span></div>
         <div class="pd-line"><span class="ln">09</span><span>npm ERR! code ELIFECYCLE · Exit status 1</span></div>
       </div>
-      <div class="pd-code mono" data-pd-code-browser hidden>
+      <div class="pd-code mono" tabindex="0" role="region" aria-label="Browser output" data-pd-code-browser hidden>
         <div class="pd-line"><span class="ln">01</span><span>INFO [webpack:build] [0x0001] [pid 4001] Compiling /src/components/data-grid/row.tsx</span></div>
         <div class="pd-line pd-collapsed"><span class="ln">02</span><span>+ [previous line repeated 389 times]</span></div>
         <div class="pd-line"><span class="ln">03</span><span>INFO [webpack:build] Resolving package dependencies from tsconfig.json...</span></div>
@@ -75,7 +75,7 @@
   <div class="pd-slider-row">
     <label for="pd-compare" class="mono pd-slider-label">Compare view</label>
     <input id="pd-compare" type="range" min="15" max="85" value="50" data-pd-slider aria-label="Drag to adjust before and after comparison" />
-    <span class="mono pd-note">Excerpt from real fixture · Line count ≠ token count</span>
+    <span class="mono pd-note">Sample build log · Counts are lines, not tokens.</span>
   </div>
 </div>
 
@@ -97,7 +97,7 @@
       engineBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pdEngine === engine)));
       if (outEl) outEl.textContent = isPy ? '13' : '16';
       if (deltaEl) deltaEl.textContent = isPy ? '13 lines kept' : '16 lines kept';
-      if (modeLabel) modeLabel.textContent = isPy ? 'OPTIMIZED · PYTHON ENGINE' : 'OPTIMIZED · BROWSER JS';
+      if (modeLabel) modeLabel.textContent = isPy ? 'PYTHON' : 'BROWSER JS';
       if (pyCode) pyCode.hidden = !isPy;
       if (brCode) brCode.hidden = isPy;
     };
@@ -112,12 +112,19 @@
 
     runBtn?.addEventListener('click', () => {
       if (!runBtn || !scan) return;
+      const panes = root.querySelectorAll<HTMLElement>('.pd-code:not([hidden])');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      panes.forEach(pane => { pane.scrollTop = 0; });
       runBtn.disabled = true;
       root.dataset.running = '';
       setTimeout(() => {
+        panes.forEach(pane => {
+          const trace = pane.querySelector<HTMLElement>('.pd-err');
+          if (trace) pane.scrollTo({ top: trace.getBoundingClientRect().top - pane.getBoundingClientRect().top - 28, behavior: reduced ? 'instant' : 'smooth' });
+        });
         delete root.dataset.running;
         runBtn.disabled = false;
-      }, 950);
+      }, reduced ? 0 : 600);
     });
   });
 </script>

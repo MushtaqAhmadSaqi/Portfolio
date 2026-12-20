@@ -3,16 +3,16 @@ import ProjectPicture from '../ProjectPicture.astro';
 ---
 <div class="showcase-demo op-demo" data-op-demo>
   <div class="op-devices">
-    <div class="op-device-desktop">
+    <a href="/projects/openprep" class="op-device-desktop project-screen" data-shared-preview="openprep">
       <div class="op-chrome mono"><span></span><span></span><span></span><small>openprep.com.pk</small></div>
       <ProjectPicture
         name="openprep"
         alt="OpenPrep practice interface showing IBA Karachi and MDCAT exam tracks."
         sizes="(max-width: 767px) 92vw, 560px"
       />
-    </div>
+    </a>
     <div class="op-device-mobile">
-      <div class="op-mobile-notch" aria-hidden="true"></div>
+      <span class="mono">Subject selection</span>
       <ProjectPicture
         name="openprep-subjects"
         alt="OpenPrep MDCAT subject chooser showing Biology, Chemistry, Physics, and English."
@@ -24,7 +24,7 @@ import ProjectPicture from '../ProjectPicture.astro';
   <div class="op-interactive-grid">
     <div class="op-quiz" data-op-quiz>
       <div class="op-panel-head mono">
-        <span>TRY A PRACTICE QUESTION</span>
+        <span>PRACTICE QUESTION</span>
         <span data-op-q-counter>Sample 1 / 2</span>
       </div>
       <p class="op-question" data-op-question></p>
@@ -38,8 +38,8 @@ import ProjectPicture from '../ProjectPicture.astro';
 
     <div class="op-recovery" data-op-recovery>
       <div class="op-panel-head mono">
-        <span>SESSION RECOVERY</span>
-        <span class="op-status" data-op-status>Saved locally</span>
+        <span>RECOVERY DEMO</span>
+        <span class="op-status" data-op-status role="status">Saved locally</span>
       </div>
       <p class="op-rec-title">Continue where you left off.</p>
       <div class="op-rec-strip mono" aria-hidden="true">
@@ -49,7 +49,7 @@ import ProjectPicture from '../ProjectPicture.astro';
         <span class="q-box current">4</span>
         <span class="q-box">5</span>
       </div>
-      <p class="op-rec-desc" data-op-rec-desc>3 answers stored on this device. Simulate a connection drop or reload to see state recovery.</p>
+      <p class="op-rec-desc" data-op-rec-desc>In this example, three answers are saved locally. Reload the sample to see what happens.</p>
       <button type="button" class="op-rec-btn mono" data-op-rec-btn>Simulate reload</button>
     </div>
   </div>
@@ -104,7 +104,7 @@ import ProjectPicture from '../ProjectPicture.astro';
             const ok = i === q.answer;
             fb.hidden = false;
             fb.dataset.tone = ok ? 'correct' : 'wrong';
-            fb.textContent = `${ok ? 'Correct — ' : 'Not quite — '}${q.explanation}`;
+            fb.textContent = `${ok ? 'Correct.' : 'Correct answer: ' + q.options[q.answer] + '.'} ${q.explanation}`;
             nextBtn.hidden = false;
             nextBtn.textContent = idx + 1 < questions.length ? 'Next question →' : 'Restart sample ↺';
           });
@@ -115,6 +115,7 @@ import ProjectPicture from '../ProjectPicture.astro';
     nextBtn.addEventListener('click', () => {
       idx = (idx + 1) % questions.length;
       render();
+      opts.querySelector('button')?.focus();
     });
     render();
 

@@ -48,16 +48,17 @@ try {
           await capture(page, prefix + '-home');
           assert.ok(await page.locator('.header-inner').evaluate(e => e.clientHeight <= 68));
           const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-          assert.equal(canvas, colorScheme === 'dark' ? 'rgb(16, 22, 25)' : 'rgb(247, 245, 239)');
-          assert.equal(await page.locator('.attention-toggle').evaluate(e => getComputedStyle(e).position), 'absolute');
-          assert.equal(await page.locator('.preview-chip').first().evaluate(e => getComputedStyle(e).position), 'absolute');
+          assert.equal(canvas, colorScheme === 'dark' ? 'rgb(10, 11, 13)' : 'rgb(245, 244, 239)');
+          assert.ok(await page.locator('.ridge-stage').isVisible());
+          assert.equal(await page.locator('.showcase-band').count(), 4);
           await page.keyboard.press('Tab');
           assert.ok(await page.locator('.skip-link:focus-visible').count());
           await page.keyboard.press('Enter');
           assert.ok(await page.locator('main:focus').count());
-          await page.locator('[data-pick-token]').focus();
-          await page.keyboard.press('ArrowDown');
-          assert.equal(await page.locator('#token-weight').innerText(), '0.27');
+          await page.locator('#lab-log').scrollIntoViewIfNeeded();
+          await page.locator('.att-tok').first().press('Enter');
+          assert.match(await page.locator('[data-att-explain]').innerText(), /build.*0.24/);
+          await page.locator('[data-att-view="matrix"]').focus();
           await page.keyboard.press('Control+k');
           assert.ok(await page.locator('#command-query:focus').count());
           assert.equal(await page.locator('#command-palette').evaluate(e => getComputedStyle(e).backdropFilter), 'none');
@@ -72,9 +73,9 @@ try {
           await page.locator('#command-query').fill('prep');
           assert.equal(await page.locator('[data-command-option]:visible').count(), 2);
           await page.keyboard.press('ArrowDown');
-          assert.match(await page.locator('[aria-selected=true]').innerText(), /COMSATSPrepHub/);
+          assert.match(await page.locator('[data-command-option][aria-selected=true]').innerText(), /COMSATSPrepHub/);
           await page.keyboard.press('Escape');
-          await page.waitForSelector('[data-pick-token]:focus');
+          await page.waitForSelector('[data-att-view="matrix"]:focus');
           await page.locator('#work').evaluate(e => e.scrollIntoView());
           await page.waitForTimeout(500);
           await capture(page, prefix + '-work');
@@ -84,7 +85,7 @@ try {
             return value && value !== 'none' ? [[e.nodeName, value]] : [];
           }));
           assert.ok(filters.length <= 1, JSON.stringify(filters));
-          const preview = page.locator('[data-project="openprep"] .project-preview');
+          const preview = page.locator('[data-project="openprep"] .op-device-desktop');
           await preview.scrollIntoViewIfNeeded();
           assert.equal(await preview.evaluate(el => {
             const box = el.getBoundingClientRect();
@@ -120,7 +121,7 @@ try {
         }
       }
       await page.goto(url);
-      await page.locator('[data-theme-toggle]').click();
+      await page.locator('.site-header [data-theme-toggle]').click();
       const next = colorScheme === 'dark' ? 'paper' : 'ink';
       await page.waitForFunction(theme => localStorage.getItem('notebook-theme') === theme, next);
       await page.reload();
@@ -134,7 +135,7 @@ try {
         await page.keyboard.press('Enter');
       }
       const reply = await page.locator('[data-terminal-output]').innerText();
-      assert.ok(reply.includes('Theme: ' + (next === 'ink' ? 'paper' : 'ink')) && reply.includes('hotel-management-system'));
+      assert.ok(reply.includes('Switched theme → ' + (next === 'ink' ? 'paper' : 'ink')) && reply.includes('hotel-management-system'));
       console.log('Checked', prefix);
       await page.context().close();
     }
@@ -148,7 +149,7 @@ try {
     await test.goto(url);
     if (legacy) assert.equal(await test.locator('html').getAttribute('data-theme'), 'ink');
     else {
-      await test.locator('[data-theme-toggle]').click();
+      await test.locator('.site-header [data-theme-toggle]').click();
       assert.equal(await test.locator('html').getAttribute('data-theme'), 'ink');
     }
     await test.context().close();

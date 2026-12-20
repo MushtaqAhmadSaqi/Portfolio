@@ -5,20 +5,20 @@ import ProjectPicture from '../ProjectPicture.astro';
   <div class="rg-textile-rule" aria-hidden="true"></div>
   <div class="rg-head">
     <div class="rg-tabs" role="group" aria-label="ReGongches storefront flow">
-      <button type="button" class="rg-tab mono" data-rg-view="story" aria-pressed="true">01 Editorial Story</button>
-      <button type="button" class="rg-tab mono" data-rg-view="shop" aria-pressed="false">02 Filter &amp; Shop</button>
+      <button type="button" class="rg-tab mono" data-rg-view="story" aria-pressed="true">Story</button>
+      <button type="button" class="rg-tab mono" data-rg-view="shop" aria-pressed="false">Shop</button>
     </div>
     <span class="rg-origin mono">GILGIT-BALTISTAN</span>
   </div>
 
-  <div class="rg-frame">
+  <div class="rg-frame" data-shared-preview="regongches">
     <div data-rg-panel="story">
       <ProjectPicture
         name="regongches"
         alt="ReGongches storefront hero showing woven mountain textiles framed against northern peaks."
         sizes="(max-width: 767px) 92vw, 680px"
       />
-      <p class="rg-caption mono">Maker-story entry · Full-bleed editorial photography leads naturally into the collection.</p>
+      <p class="rg-caption mono">The story opens with the landscape and the finished weave.</p>
     </div>
     <div data-rg-panel="shop" hidden>
       <ProjectPicture
@@ -26,7 +26,7 @@ import ProjectPicture from '../ProjectPicture.astro';
         alt="ReGongches WooCommerce catalogue with region, craft, and material filters."
         sizes="(max-width: 767px) 92vw, 680px"
       />
-      <p class="rg-caption mono">Catalogue view · Visitors filter by valley, craft, and material inside WooCommerce.</p>
+      <p class="rg-caption mono">Shoppers can narrow the collection by valley, craft and material.</p>
     </div>
   </div>
 

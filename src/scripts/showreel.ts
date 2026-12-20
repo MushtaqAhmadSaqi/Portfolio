@@ -30,6 +30,8 @@ export function initShowreelTheater(initialTrigger: HTMLElement) {
   const fallback = dialog?.querySelector<HTMLElement>('[data-reel-fallback]');
 
   if (!dialog || !scrim || !video || !player) return location.assign('/showreel.mp4');
+  // A poster on a hidden video downloads even with preload="none".
+  video.poster = '/showreel-poster.jpg';
 
   if (fullscreenBtn && !document.fullscreenEnabled) {
     fullscreenBtn.hidden = true;

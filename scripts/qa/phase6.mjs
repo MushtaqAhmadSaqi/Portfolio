@@ -70,12 +70,12 @@ try {
 
     // Exercise interactive scripts under enforced CSP
     await page.goto(url, { waitUntil: 'networkidle' });
-    await page.locator('[data-theme-toggle]').click();
+    await page.locator('.site-header [data-theme-toggle]').click();
     await page.waitForTimeout(200);
     await page.keyboard.press('Control+k');
     await page.waitForSelector('#command-palette[open]');
     await page.keyboard.press('Escape');
-    await page.locator('[data-attention-toggle]').click();
+    await page.locator('[data-att-view="matrix"]').click();
     await page.locator('[data-reel-launch]').scrollIntoViewIfNeeded();
     await page.locator('[data-reel-launch]').click();
     await page.waitForSelector('#showreel-dialog[open]');
@@ -196,18 +196,16 @@ try {
 
   // 3. External URL check
   {
-    const notebookRes = await fetch(url + '/notebook.json');
-    const notebook = await notebookRes.json();
-    const urls = new Set([
-      notebook.profile?.github,
-      notebook.profile?.linkedin,
-      'https://promptdiet.vercel.app/',
-      'https://openprep.pk/',
-      'https://regongches.com/',
-    ]);
-    for (const p of notebook.projects) {
-      if (p.demo) urls.add(p.demo);
+    // Read the published links directly, including each case study’s source links.
+    const page = await browser.newPage();
+    const urls = new Set();
+    const { projects } = await (await fetch(url + '/notebook.json')).json();
+    const cases = projects.map(project => new URL(project.url).pathname);
+    for (const route of ['/', '/work', '/about', '/colophon', ...cases]) {
+      await page.goto(url + route);
+      for (const href of await page.locator('a[href^="https://"]').evaluateAll(links => links.map(a => a.href))) urls.add(href);
     }
+    await page.close();
     for (const target of [...urls].filter(Boolean)) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 9000);
@@ -270,7 +268,7 @@ try {
       }));
 
       // Theme persistence
-      await page.locator('[data-theme-toggle]').click();
+      await page.locator('.site-header [data-theme-toggle]').click();
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
       await page.reload();
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'paper');

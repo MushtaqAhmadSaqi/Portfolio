@@ -1,13 +1,12 @@
 ---
-import { profile } from '../data/profile';
+import { profile, journeyStops } from '../data/profile';
 ---
 <section class="shell introduction" id="top" aria-labelledby="hero-title">
   <div class="hero-grid">
     <div class="intro-copy">
       <div class="hero-meta-row mono">
         <p class="availability"><span class="pulse-dot" aria-hidden="true"></span>{profile.availability}</p>
-        <span class="meta-sep" aria-hidden="true">/</span>
-        <p class="location-tag">{profile.locationShort} <span aria-hidden="true">/</span> <span data-local-time>{profile.timezone}</span></p>
+        <p class="location-tag">Islamabad · <span data-local-time>{profile.timezone}</span></p>
       </div>
 
       <h1 id="hero-title" data-hero-title>
@@ -15,44 +14,39 @@ import { profile } from '../data/profile';
         <span class="hero-mask"><span class="hero-surname">Ahmad<span class="hero-period">.</span></span></span>
       </h1>
 
-      <p class="discipline">Frontend Engineer <span class="amp">&amp;</span> Applied AI Developer</p>
+      <p class="discipline">Frontend Engineer <span class="role-ai"><span class="amp">&amp;</span> Applied AI Developer</span></p>
 
       <p class="introduction-text">{profile.shortBio}</p>
 
       <div class="hero-actions">
-        <a class="button button-solid hero-cta" href="#work" data-cursor-hint="Scroll ↓">
-          <span>Explore my work</span>
+        <a class="button button-solid hero-cta" href="#work">
+          <span>View work</span>
           <span class="cta-arrow" aria-hidden="true">↘</span>
         </a>
         <a class="button button-outline resume-link" href={profile.resume.href} target="_blank" rel="noopener noreferrer">
-          <span>{profile.resume.label}</span>
+          <span>{profile.resume.shortLabel}</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <a class="play-reel" href="#showreel" data-cursor-hint="Play">
+        <a class="play-reel" href="#showreel">
           <span class="play-ring" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
               <path d="M8 5.5v13l10.5-6.5Z" />
             </svg>
           </span>
-          <span>Play showreel <span class="mono muted" data-reel-duration>— 00:16</span></span>
+          <span>Showreel <span class="mono muted" data-reel-duration>00:16</span></span>
         </a>
       </div>
 
-      <ul class="hero-facts mono" aria-label="Personal metadata">
-        <li><span class="fact-dot" aria-hidden="true"></span>Originally from Skardu</li>
-        <li><span class="fact-dot" aria-hidden="true"></span>Currently in Islamabad</li>
-        <li><span class="fact-dot" aria-hidden="true"></span>Available for remote opportunities</li>
-      </ul>
     </div>
 
     <div class="landscape">
       <div class="terrain-frame">
         <div class="terrain-hud-top mono" aria-hidden="true">
-          <span>FIG. 01 / PROCEDURAL TERRAIN</span>
-          <span class="hud-right">SKARDU-INSPIRED STUDY</span>
+          <span>Skardu, Pakistan</span>
+          <span class="hud-right">{journeyStops[0].coords}</span>
         </div>
 
-        <div class="ridge-stage" data-ridge-stage data-cursor-hint="Explore">
+        <div class="ridge-stage" data-ridge-stage>
           <div class="ridge" aria-hidden="true"></div>
           <canvas class="ridge-canvas" aria-hidden="true"></canvas>
           <button
@@ -69,7 +63,7 @@ import { profile } from '../data/profile';
         </div>
 
         <div class="terrain-hud-bottom">
-          <div class="terrain-modes" role="group" aria-label="Terrain visualization mode" data-terrain-modes>
+          <div class="terrain-modes" hidden role="group" aria-label="Terrain visualization mode" data-terrain-modes>
             <button type="button" class="mode-btn mono" data-mode="terrain" aria-pressed="true">
               <span class="mode-num">01</span> Terrain
             </button>
@@ -80,7 +74,7 @@ import { profile } from '../data/profile';
               <span class="mode-num">03</span> Intelligence
             </button>
           </div>
-          <span class="terrain-caption mono">ELEVATION MODEL</span>
+          <span class="terrain-caption mono">Ridge study</span>
         </div>
       </div>
     </div>

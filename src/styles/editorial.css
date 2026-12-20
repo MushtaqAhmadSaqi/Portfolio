@@ -79,9 +79,9 @@
   padding-top: var(--space-32);
 }
 [data-case="promptdiet"] .case-lead { --wash: var(--control-line); }
-[data-case="regongches"] .case-lead { --wash: var(--accent); }
+[data-case="regongches"] .case-lead { --wash: #c9b498; }
 .case-intro h1 { font-size: clamp(3.25rem, 6.25vw, 5.75rem); }
-[data-case="comsatsprephub"] h1 { font-size: clamp(2.5rem, 5.1vw, 4.8rem); }
+[data-case="comsatsprephub"] h1 { font-size: clamp(2rem, 3.93vw, 4.1rem); }
 .case-actions:not(:empty) { margin-top: var(--space-24); gap: var(--space-8) var(--space-16); }
 .case-facts {
   grid-column: 1 / -1;
@@ -218,6 +218,7 @@
   .case-rail .case-nav { padding-inline: var(--space-4); }
 }
 @media (max-width: 53rem) {
+  [data-case="comsatsprephub"] .case-intro h1 { font-size: min(9.5vw, 4rem); }
   .case-lead, .case-text, .case-study .case-body, .chapter, .bio-intro, .missing { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .case-rail .case-nav { position: static; max-height: none; overflow: visible; padding: 0; }
   .case-rail .case-nav ol { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); }
@@ -231,7 +232,7 @@
   .case-study.shell { padding-block: var(--space-12) var(--space-48); }
   .case-lead { padding-top: var(--space-16); }
   .case-intro h1, .edition-head > h1 { margin-block: var(--space-12); }
-  [data-case="comsatsprephub"] h1 { font-size: clamp(2rem, 11vw, 3.25rem); }
+  .case-intro h1 { font-size: min(12.8vw, 3.25rem); }
   .case-facts { grid-template-columns: 1.35fr 1fr; gap: var(--space-16); }
   .case-facts > div:last-child { grid-column: 1 / -1; }
   .case-prose table { font-size: var(--type-micro); }
@@ -390,51 +391,15 @@
   .archive-float-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 }
 
-/* JourneyMap inside /about prose */
-.biography .journey-map-card {
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-overlay);
-  background: var(--surface-1);
-  padding: 1.25rem;
-  margin-bottom: 1.75rem;
+.biography .journey-map-card { margin-bottom: 1.75rem; }
+.case-prose .architecture-nodes li:has(a[aria-current]) a { border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 40rem) {
+  .case-prose .architecture-nodes { grid-template-columns: minmax(0, 1fr); }
+  .case-prose .architecture-nodes a { grid-template-columns: 1fr auto; align-items: baseline; gap: .2rem .55rem; }
+  .case-prose .architecture-nodes a .mono { grid-column: 1 / -1; }
+  .case-prose .architecture-nodes a span:last-child { text-align: right; max-width: 13ch; }
+  .archive-controls :is(.filter-pill, .view-btn) { min-height: var(--target); }
 }
-.biography .journey-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-.biography .journey-route-label { color: var(--accent); }
-.biography .journey-body {
-  display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: center;
-}
-.biography .pk-pin { cursor: pointer; }
-.biography .pk-pin .pin-halo { fill: var(--accent-cool); fill-opacity: 0.14; }
-.biography .pk-pin .pin-core { fill: var(--bg-canvas); stroke: var(--accent-cool); stroke-width: 2; }
-.biography .pk-pin .pk-label { font-size: 7.5px; fill: var(--text-secondary); }
-.biography .pk-pin.is-active .pin-halo { fill: var(--accent); fill-opacity: 0.25; }
-.biography .pk-pin.is-active .pin-core { fill: var(--accent); stroke: var(--accent); }
-.biography .pk-pin.is-active .pk-label { fill: var(--text-primary); font-weight: 600; }
-.biography .journey-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem; }
-.biography .journey-tab {
-  min-height: 2.1rem;
-  padding: 0.2rem 0.65rem;
-  border-radius: var(--radius-flat);
-  border: 1px solid var(--rule);
-  background: var(--bg-canvas);
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-}
-.biography .journey-tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.biography .journey-panel h4 { font-family: var(--font-grotesk); font-size: 1.2rem; margin-block: 0.3rem; }
-.biography .journey-coords { font-size: 0.66rem; color: var(--accent-cool); }
-
 .archive-row > *,
 .archive-main,
 .biography .journey-body > *,
@@ -452,5 +417,5 @@
   .archive-index[data-layout="list"] .archive-row > .index,
   .archive-index[data-layout="list"] .archive-meta { display: none; }
   .archive-index[data-layout="list"] .archive-thumb { grid-column: 1 / -1; }
-  .biography .journey-body { grid-template-columns: 1fr; }
+
 }

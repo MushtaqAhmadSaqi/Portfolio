@@ -5,29 +5,29 @@ import { lab } from '../data/profile';
   <header class="section-heading lab-header">
     <div>
       <p class="section-kicker"><span class="kicker-num">04 /</span> The Lab</p>
-      <h2 id="lab-title">Small experiments.<br /><em>Better questions.</em></h2>
-      <p class="section-lead">Interactive computational sketches exploring attention, tokenization, generalization, and generative terrain — running locally in your browser.</p>
+      <h2 id="lab-title">Inside the <em>lab.</em></h2>
+      <p class="section-lead">Pick a word to trace its attention weights, split a prompt into pieces, fit a curve or generate a mountain range. Each experiment runs in your browser.</p>
     </div>
   </header>
 
   <div class="lab-shell" data-lab-root>
     <div class="lab-tabs" role="tablist" aria-label="Interactive lab experiments">
-      <button type="button" role="tab" class="lab-tab mono" data-lab-tab="attention" aria-selected="true">
+      <button type="button" role="tab" class="lab-tab mono" id="lab-attention" aria-controls="panel-attention" data-lab-tab="attention" aria-selected="true">
         <span class="index">A</span> Attention Map
       </button>
-      <button type="button" role="tab" class="lab-tab mono" data-lab-tab="tokens" aria-selected="false">
+      <button type="button" role="tab" class="lab-tab mono" id="lab-tokens" aria-controls="panel-tokens" data-lab-tab="tokens" aria-selected="false">
         <span class="index">B</span> Token Visualizer
       </button>
-      <button type="button" role="tab" class="lab-tab mono" data-lab-tab="ml" aria-selected="false">
+      <button type="button" role="tab" class="lab-tab mono" id="lab-ml" aria-controls="panel-ml" data-lab-tab="ml" aria-selected="false">
         <span class="index">C</span> ML Fitting
       </button>
-      <button type="button" role="tab" class="lab-tab mono" data-lab-tab="terrain" aria-selected="false">
+      <button type="button" role="tab" class="lab-tab mono" id="lab-terrain" aria-controls="panel-terrain" data-lab-tab="terrain" aria-selected="false">
         <span class="index">D</span> Terrain Studio
       </button>
     </div>
 
     <!-- EXPERIMENT A: ATTENTION VISUALIZER -->
-    <div class="lab-panel" role="tabpanel" data-lab-panel="attention">
+    <div class="lab-panel" role="tabpanel" id="panel-attention" aria-labelledby="lab-attention" data-lab-panel="attention">
       <div class="lab-panel-bar">
         <div class="lab-sub-modes" role="group" aria-label="Attention display mode">
           <button type="button" class="pd-tab mono" data-att-view="connections" aria-pressed="true">Connections</button>
@@ -39,23 +39,23 @@ import { lab } from '../data/profile';
         </div>
       </div>
 
-      <p class="att-sentence" data-att-tokens aria-label="Select a token to inspect attention">
+      <p class="att-sentence" data-att-tokens role="group" aria-label="Select a token to inspect attention">
         <!-- Populated by script -->
       </p>
 
       <div class="att-stage" data-att-connections>
-        <svg class="att-svg" viewBox="0 0 680 180" role="img" aria-label="Attention weight arcs connecting tokens" data-att-svg></svg>
+        <svg class="att-svg" viewBox="0 0 700 150" preserveAspectRatio="none" role="img" aria-label="Attention weight arcs connecting tokens" data-att-svg></svg>
       </div>
 
       <div class="att-matrix-wrap" data-att-matrix hidden>
         <div class="att-matrix" data-att-matrix-grid></div>
       </div>
 
-      <p class="att-explain mono" data-att-explain></p>
+      <p class="att-explain mono" data-att-explain role="status"></p>
     </div>
 
     <!-- EXPERIMENT B: TOKEN VISUALIZER -->
-    <div class="lab-panel" role="tabpanel" data-lab-panel="tokens" hidden>
+    <div class="lab-panel" role="tabpanel" id="panel-tokens" aria-labelledby="lab-tokens" data-lab-panel="tokens" hidden>
       <div class="lab-panel-bar">
         <span class="mono lab-panel-title">ESTIMATED TOKEN SEGMENTATION</span>
         <span class="mono lab-disclaimer">Client-side approximation (not tiktoken)</span>
@@ -75,7 +75,7 @@ import { lab } from '../data/profile';
     </div>
 
     <!-- EXPERIMENT C: ML FITTING PLAYGROUND -->
-    <div class="lab-panel" role="tabpanel" data-lab-panel="ml" hidden>
+    <div class="lab-panel" role="tabpanel" id="panel-ml" aria-labelledby="lab-ml" data-lab-panel="ml" hidden>
       <div class="lab-panel-bar">
         <div class="ml-controls">
           <label for="ml-degree" class="mono">Complexity (degree <strong data-ml-deg-val>3</strong>)</label>
@@ -94,12 +94,12 @@ import { lab } from '../data/profile';
       <div class="ml-metrics mono">
         <div><span class="dot-train" aria-hidden="true"></span> Train MSE: <strong data-ml-train>0.00</strong></div>
         <div><span class="dot-val" aria-hidden="true"></span> Validation MSE: <strong data-ml-val>0.00</strong></div>
-        <span class="ml-hint">Lower degree underfits; high degree memorizes noise.</span>
+        <span class="ml-hint">Compare the two errors as you change the degree.</span>
       </div>
     </div>
 
     <!-- EXPERIMENT D: GENERATIVE TERRAIN STUDIO -->
-    <div class="lab-panel" role="tabpanel" data-lab-panel="terrain" hidden>
+    <div class="lab-panel" role="tabpanel" id="panel-terrain" aria-labelledby="lab-terrain" data-lab-panel="terrain" hidden>
       <div class="lab-panel-bar">
         <span class="mono lab-panel-title">GENERATIVE CONTOUR STUDIO</span>
         <div class="lab-bar-right">
@@ -156,17 +156,13 @@ import { lab } from '../data/profile';
 </section>
 
 <script>
+  import { bindTabs } from '../scripts/tabs';
   import { RIDGE_HEIGHT, RIDGE_WIDTH } from '../lib/ridge-math';
 
   const root = document.querySelector<HTMLElement>('[data-lab-root]');
   if (root) {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-panel]'));
     const initialized = new Set<string>();
-
-    const showTab = (name: string) => {
-      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.labTab === name)));
-      panels.forEach(p => { p.hidden = p.dataset.labPanel !== name; });
+    const initialize = (name: string) => {
       if (!initialized.has(name)) {
         initialized.add(name);
         if (name === 'attention') initAttention();
@@ -176,9 +172,7 @@ import { lab } from '../data/profile';
       }
     };
 
-    tabs.forEach(t => t.addEventListener('click', () => {
-      if (t.dataset.labTab) showTab(t.dataset.labTab);
-    }));
+    bindTabs(root, id => initialize(id.slice(4)));
 
     // ===== EXPERIMENT A: ATTENTION VISUALIZER =====
     function initAttention() {
@@ -203,53 +197,43 @@ import { lab } from '../data/profile';
       if (!tokenBar || !svg || !matrixWrap || !matrixGrid || !connWrap || !explain) return;
 
       let active = 6; // 'learn'
-      const xs = tokens.map((_, i) => 56 + i * 94);
+      const xs = tokens.map((_, i) => 50 + i * 100);
+
+      // Keep the same DOM controls as the selected row changes, including keyboard focus.
+      const controls = tokens.map((_, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'att-tok';
+        button.addEventListener('click', () => { active = i; render(); });
+        tokenBar.append(button);
+        return button;
+      });
 
       const render = () => {
-        tokenBar.replaceChildren(
-          ...tokens.map((tok, i) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'att-tok mono';
-            b.textContent = tok;
-            b.setAttribute('aria-pressed', String(i === active));
-            b.addEventListener('click', () => { active = i; render(); });
-            return b;
-          }),
-        );
-
         const row = weights[active]!;
-        let arcs = `<line x1="24" y1="138" x2="656" y2="138" stroke="var(--rule)" stroke-width="1" />`;
+        controls.forEach((button, i) => {
+          button.setAttribute('aria-pressed', String(i === active));
+          button.innerHTML = `${tokens[i]}<span class="mono">${row[i]!.toFixed(2)}</span>`;
+        });
+        let arcs = `<line x1="50" y1="138" x2="650" y2="138" stroke="var(--rule)" stroke-width="1" />`;
         tokens.forEach((_, j) => {
           if (j === active) return;
           const w = row[j]!;
           const x1 = xs[active]!;
           const x2 = xs[j]!;
           const mid = (x1 + x2) / 2;
-          const arch = 138 - Math.max(24, Math.abs(x2 - x1) * 0.24 + w * 95);
-          arcs += `<path d="M${x1} 138 Q${mid} ${arch.toFixed(1)} ${x2} 138" fill="none" stroke="${w > 0.22 ? 'var(--accent)' : 'var(--accent-cool)'}" stroke-width="${(1 + w * 7).toFixed(2)}" stroke-opacity="${(0.18 + w * 1.4).toFixed(2)}" />`;
+          const arch = 138 - Math.max(24, Math.abs(x2 - x1) * 0.34 + w * 180);
+          arcs += `<path d="M${x1} 138 Q${mid} ${arch.toFixed(1)} ${x2} 138" fill="none" stroke="${w > 0.22 ? 'var(--accent)' : 'var(--accent-cool)'}" stroke-width="${(1 + w * 7).toFixed(2)}" stroke-opacity="${(0.36 + w * 1.5).toFixed(2)}" />`;
         });
-        tokens.forEach((tok, i) => {
+        tokens.forEach((_, i) => {
           const isSel = i === active;
           const w = row[i]!;
           arcs += `<circle cx="${xs[i]}" cy="138" r="${isSel ? 6 : 3.5}" fill="${isSel ? 'var(--accent)' : 'var(--accent-cool)'}" fill-opacity="${isSel ? 1 : (0.35 + w * 1.4).toFixed(2)}" />`;
-          arcs += `<text x="${xs[i]}" y="160" text-anchor="middle" fill="${isSel ? 'var(--accent)' : 'var(--text-primary)'}" font-family="JetBrains Mono, monospace" font-size="13">${tok}</text>`;
-          arcs += `<text x="${xs[i]}" y="175" text-anchor="middle" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">${w.toFixed(2)}</text>`;
         });
         svg.innerHTML = arcs;
 
-        // Matrix view
-        let html = `<div class="att-m-cell att-m-head"></div>` + tokens.map(t => `<div class="att-m-cell att-m-head mono">${t}</div>`).join('');
-        tokens.forEach((rt, r) => {
-          html += `<div class="att-m-cell att-m-head mono">${rt}</div>`;
-          tokens.forEach((_, c) => {
-            const w = weights[r]![c]!;
-            html += `<button type="button" class="att-m-cell mono${r === active ? ' is-row' : ''}" style="--w:${Math.min(1, w * 2.1)}" data-mr="${r}" aria-label="${rt} to ${tokens[c]}: ${w.toFixed(2)}">${w.toFixed(2)}</button>`;
-          });
-        });
-        matrixGrid.innerHTML = html;
-        matrixGrid.querySelectorAll<HTMLButtonElement>('button[data-mr]').forEach(btn => {
-          btn.addEventListener('click', () => { active = Number(btn.dataset.mr); render(); });
+        matrixGrid.querySelectorAll<HTMLButtonElement>('[data-mr]').forEach(cell => {
+          cell.classList.toggle('is-row', Number(cell.dataset.mr) === active);
         });
 
         const sorted = tokens
@@ -261,12 +245,29 @@ import { lab } from '../data/profile';
         explain.textContent = `Token “${tokens[active]}” attends most strongly to “${top.t}” (${top.w.toFixed(2)}) and “${second.t}” (${second.w.toFixed(2)}) in this illustrative matrix.`;
       };
 
+      const createMatrix = () => {
+        if (matrixGrid.childElementCount) return;
+        const header = (text: string) => `<div class="att-m-cell att-m-head mono">${text}</div>`;
+        matrixGrid.innerHTML = header('') + tokens.map(header).join('') + tokens.map((token, r) =>
+          header(token) + weights[r]!.map((w, c) =>
+            `<button type="button" class="att-m-cell mono" style="--w:${w}" data-mr="${r}" aria-label="${token} to ${tokens[c]}: ${w.toFixed(2)}">${w.toFixed(2)}</button>`
+          ).join('')
+        ).join('');
+        matrixGrid.addEventListener('click', event => {
+          if (!(event.target instanceof HTMLButtonElement)) return;
+          active = Number(event.target.dataset.mr);
+          render();
+        });
+        render();
+      };
+
       viewBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const isMat = btn.dataset.attView === 'matrix';
           viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
           connWrap.hidden = isMat;
           matrixWrap.hidden = !isMat;
+          if (isMat) createMatrix();
         });
       });
       resetBtn?.addEventListener('click', () => { active = 6; render(); });
@@ -408,7 +409,7 @@ import { lab } from '../data/profile';
           content += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="5" fill="var(--accent)" stroke="var(--bg-canvas)" stroke-width="1.5"/>`;
         }
         for (const p of val) {
-          content += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="5" fill="var(--accent-cool)" stroke="var(--bg-canvas)" stroke-width="1.5"/>`;
+          content += `<rect x="${(sx(p.x)-5).toFixed(1)}" y="${(sy(p.y)-5).toFixed(1)}" width="10" height="10" fill="var(--accent-cool)" stroke="var(--bg-canvas)" stroke-width="1.5"/>`;
         }
         svg.innerHTML = content;
       };
@@ -471,7 +472,7 @@ import { lab } from '../data/profile';
             const r2 = 95 * elev * Math.exp(-Math.pow(Math.abs((x - (516 + shift * 0.4 + 60 * t)) / 62), 1.3));
             const r3 = 75 * elev * Math.exp(-Math.pow(Math.abs((x - (164 - shift * 0.4 - 50 * t)) / 62), 1.3));
             const folds = (12 * Math.sin((x * freq) / 28 + 5 * t + seed) + 5 * Math.cos((x * freq) / 12 - t * 7)) * elev;
-            const y = 278 + t * 130 - (r1 + r2 + r3 + folds) * Math.pow(1 - t, 1.32);
+            const y = 278 + t * 130 - (r1 + r2 + r3 + folds) * Math.pow(1 - t, 1.32) / Math.max(1, elev * .93);
             const px = (x + tilt * (t - 0.35) * 44) * scaleX;
             const py = y * scaleY;
             if (i === 0) ctx.moveTo(px, py);
@@ -480,7 +481,7 @@ import { lab } from '../data/profile';
           ctx.save();
           ctx.lineTo(canvas.width + 10, canvas.height + 10);
           ctx.lineTo(-10, canvas.height + 10);
-          ctx.closePath();
+          ctx.globalAlpha = 1;
           ctx.fillStyle = bg;
           ctx.fill();
           ctx.restore();
@@ -493,6 +494,8 @@ import { lab } from '../data/profile';
         ctx.globalAlpha = 1;
       };
 
+      new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      matchMedia('(prefers-color-scheme: light)').addEventListener('change', draw);
       [elevIn, freqIn, densIn, tiltIn].forEach(el => el.addEventListener('input', draw));
       randBtn?.addEventListener('click', () => { seed = Math.floor(1000 + Math.random() * 8999); draw(); });
       resetBtn?.addEventListener('click', () => {
@@ -507,16 +510,8 @@ import { lab } from '../data/profile';
       draw();
     }
 
-    // Boot default active tab cleanly when scrolled near
-    const obs = 'IntersectionObserver' in window
-      ? new IntersectionObserver(([entry]) => {
-          if (entry?.isIntersecting) {
-            obs?.disconnect();
-            showTab('attention');
-          }
-        }, { rootMargin: '200px 0px' })
-      : null;
-    if (obs) obs.observe(root);
-    else showTab('attention');
+    // Wire the visible controls immediately, even after a hash jump.
+    // The matrix and other panels are still built only on demand.
+    initialize('attention');
   }
 </script>

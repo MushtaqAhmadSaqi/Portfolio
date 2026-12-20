@@ -17,7 +17,7 @@ const pipelineSteps = [
     <button type="button" class="pd-tab mono" data-cp-shot="quiz" aria-pressed="true">AI Quiz Setup</button>
     <button type="button" class="pd-tab mono" data-cp-shot="nat" aria-pressed="false">NAT Calculator</button>
   </div>
-  <div class="cp-screen-frame">
+  <a class="cp-screen-frame project-screen" data-shared-preview="comsatsprephub" href="/projects/comsatsprephub">
     <div data-cp-img="quiz">
       <ProjectPicture
         name="comsatsprephub"
@@ -32,14 +32,14 @@ const pipelineSteps = [
         sizes="(max-width: 767px) 92vw, 560px"
       />
     </div>
-  </div>
+  </a>
 
   <div class="cp-pipeline">
     <div class="cp-pipe-head">
-      <span class="mono">VALIDATION PIPELINE · LOCAL DEMO</span>
+      <span class="mono">QUIZ VALIDATION DEMO</span>
       <div class="cp-toggle" role="group" aria-label="Simulated model response validity">
-        <button type="button" class="cp-toggle-btn mono" data-cp-mode="valid" aria-pressed="true">Valid response</button>
-        <button type="button" class="cp-toggle-btn mono" data-cp-mode="invalid" aria-pressed="false">Invalid response</button>
+        <button type="button" class="cp-toggle-btn mono" data-cp-mode="valid" aria-pressed="true">Valid</button>
+        <button type="button" class="cp-toggle-btn mono" data-cp-mode="invalid" aria-pressed="false">Invalid</button>
       </div>
     </div>
 
@@ -55,7 +55,7 @@ const pipelineSteps = [
 
     <div class="cp-payload">
       <pre class="mono" data-cp-json></pre>
-      <div class="cp-verdict mono" data-cp-verdict></div>
+      <div class="cp-verdict mono" data-cp-verdict role="status"></div>
     </div>
   </div>
 </div>

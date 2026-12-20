@@ -4,7 +4,6 @@ import Analytics from '@vercel/analytics/astro';
 import { profile } from '../data/profile';
 import BrandMark from '../components/BrandMark.astro';
 import CommandPalette from '../components/CommandPalette.astro';
-import CustomCursor from '../components/CustomCursor.astro';
 import GlassSurface from '../components/primitives/GlassSurface.astro';
 import NeuControl from '../components/primitives/NeuControl.astro';
 import { themeStyles, ink, paper } from '../lib/themes';
@@ -150,7 +149,6 @@ const navLinks = [
     {import.meta.env.PUBLIC_ENABLE_ANALYTICS === 'true' && <Analytics />}
   </head>
   <body>
-    <div class="film-grain" aria-hidden="true"></div>
     <span class="scroll-sentinel" aria-hidden="true"></span>
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -216,7 +214,7 @@ const navLinks = [
       </div>
     </GlassSurface>
 
-    <div class="mobile-drawer" id="mobile-drawer" hidden data-mobile-drawer role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <dialog class="mobile-drawer" id="mobile-drawer" data-mobile-drawer aria-label="Navigation menu">
       <div class="mobile-drawer-inner">
         <div class="mobile-drawer-head">
           <a class="wordmark" href="/" data-mobile-close>
@@ -249,7 +247,7 @@ const navLinks = [
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <main id="main" tabindex="-1"><slot /></main>
 
@@ -292,7 +290,6 @@ const navLinks = [
 
     <GlassSurface id="toast" variant="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" />
     <CommandPalette projects={projects} />
-    <CustomCursor />
   </body>
 </html>
 <script>
@@ -325,55 +322,27 @@ const navLinks = [
     });
   }
 
-  // Condense / hide header gently on downward scroll, reveal on upward scroll
-  const header = document.querySelector<HTMLElement>('[data-site-header]');
-  if (header) {
-    let lastY = window.scrollY;
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const delta = y - lastY;
-        if (y > 140 && delta > 8 && !header.matches(':focus-within') && !document.body.hasAttribute('data-menu-open')) {
-          header.dataset.hidden = '';
-        } else if (delta < -6 || y <= 140) {
-          delete header.dataset.hidden;
-        }
-        lastY = y;
-        ticking = false;
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pagehide', event => {
-      if (!event.persisted) window.removeEventListener('scroll', onScroll);
-    });
-  }
-
-  // Mobile drawer accessible open / close
-  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+  // Use a native modal for focus containment, Escape and background isolation.
+  const drawer = document.querySelector<HTMLDialogElement>('[data-mobile-drawer]');
   const openBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-open]');
   const closeBtn = drawer?.querySelector<HTMLButtonElement>('[data-mobile-menu-close]');
   if (drawer && openBtn && closeBtn) {
-    const closeDrawer = (restore = true) => {
-      drawer.hidden = true;
+    const closeDrawer = () => {
+      drawer.close();
       document.body.removeAttribute('data-menu-open');
       openBtn.setAttribute('aria-expanded', 'false');
-      if (restore) openBtn.focus();
     };
     openBtn.addEventListener('click', () => {
-      drawer.hidden = false;
+      drawer.showModal();
       document.body.setAttribute('data-menu-open', '');
       openBtn.setAttribute('aria-expanded', 'true');
       closeBtn.focus();
     });
-    closeBtn.addEventListener('click', () => closeDrawer(true));
-    drawer.querySelectorAll('[data-mobile-close]').forEach(el => {
-      el.addEventListener('click', () => closeDrawer(false));
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !drawer.hidden) closeDrawer(true);
+    drawer.addEventListener('cancel', closeDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    drawer.querySelectorAll('[data-mobile-close]').forEach(link => link.addEventListener('click', closeDrawer));
+    matchMedia('(max-width: 56rem)').addEventListener('change', event => {
+      if (!event.matches && drawer.open) closeDrawer();
     });
   }
 
@@ -384,6 +353,11 @@ const navLinks = [
     const sections: { el: Element; link: Element }[] = [];
     const pairs: [string, string][] = [
       ['#work', '.primary-nav [href="/#work"]'],
+      ['#showreel', '.primary-nav [href="/#work"]'],
+      ['#about-journey', '.primary-nav [href="/about"]'],
+      ['#experience', '.primary-nav [href="/about"]'],
+      ['#capabilities', '.primary-nav [href="/about"]'],
+      ['#approach', '.primary-nav [href="/about"]'],
       ['#lab-log', '.primary-nav [href="/#lab-log"]'],
       ['#contact', '.primary-nav [href="/#contact"]'],
     ];
@@ -399,12 +373,16 @@ const navLinks = [
         const threshold = innerHeight * 0.4;
         for (const s of sections) {
           const rect = s.el.getBoundingClientRect();
-          if (rect.top <= threshold && rect.bottom > 80) next = s.link;
+          if (rect.top <= threshold || innerHeight + scrollY >= document.documentElement.scrollHeight - 1) next = s.link;
         }
         if (next === current) return;
         current.removeAttribute('aria-current');
         current = next;
         current.setAttribute('aria-current', next === home ? 'page' : 'location');
+        document.querySelectorAll('.mobile-nav a').forEach(link => {
+          if (link.getAttribute('href') === next.getAttribute('href')) link.setAttribute('aria-current', next === home ? 'page' : 'location');
+          else link.removeAttribute('aria-current');
+        });
         if (next === home) brand?.setAttribute('aria-current', 'page');
         else brand?.removeAttribute('aria-current');
       };

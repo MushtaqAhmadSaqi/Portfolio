@@ -8,14 +8,18 @@ const { sin, cos, exp, abs } = Math;
  * Used identically by the build-time static SVG and the interactive hero canvas.
  */
 export function section(x: number, t: number): number {
+  // Offset the ridgelines in depth so the near slopes cross the central massif.
   const ridge = (center: number, width: number, height: number) =>
-    height * exp(-Math.pow(abs((x - center) / width), 1.22));
-  const peak = ridge(358 - 99 * t + 26 * sin(7 * t), 75 + t * 65, 213);
-  const east = ridge(516 + 74 * t, 61, 100 + 29 * sin(t * 8));
-  const west = ridge(164 - 66 * t, 63, 79);
-  const folds = 10 * sin(x / 27 + 5 * t) + 5 * cos(x / 11 - t * 8) + 3 * sin(x / 6 + t * 9);
-  return 267 + t * 137 - (peak + east + west + folds) * Math.pow(1 - t, 1.38)
-    + 17 * sin(x / 67 - 7 * t) * t;
+    height * exp(-Math.pow(abs((x - center) / width), 1.08));
+  const crest = ridge(358 - 125 * t + 17 * sin(8 * t), 92 + t * 38, 210);
+  const east = ridge(522 + 91 * t, 72, 121 + 39 * sin(t * 7));
+  const west = ridge(156 - 65 * t, 65, 94 + 30 * sin(t * 11));
+  const spurs = ridge(291 - 143 * t, 24, 45) + ridge(405 + 88 * t, 31, 49);
+  const folds = 12 * sin(x / 24 + 6 * t) + 6 * cos(x / 10 - t * 8)
+    + 4.5 * sin(x / 5 + t * 9) + 2.4 * cos(x / 2.4 - 5 * t);
+  const valley = 28 * sin(x / 79 - 6 * t) + 10 * cos(x / 38 + 7 * t);
+  return 278 + t * 120 - (crest + east + west + spurs + folds) * Math.pow(1 - t, 1.31)
+    + valley * t;
 }
 
 /** Approximate horizontal slope (dy/dx) along a ridge slice for subtle readout feedback. */

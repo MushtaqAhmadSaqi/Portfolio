@@ -30,7 +30,7 @@ export function initNotebookMotion() {
   }
 
   const hero = document.querySelector('[data-hero-title]');
-  if (!reduce.matches && window.scrollY < 40 && !document.hidden) hero?.setAttribute('data-hero-ready', '');
+  if (!reduce.matches && !location.hash && !document.hidden) hero?.setAttribute('data-hero-ready', '');
 
   if (!('IntersectionObserver' in window)) return;
   const timeline = CSS.supports('animation-timeline: view()');

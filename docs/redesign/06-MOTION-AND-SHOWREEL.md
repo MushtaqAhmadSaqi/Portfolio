@@ -68,22 +68,26 @@ The homepage visual stage (`src/components/HomeIntro.astro`) preserves the exact
 ## 5. Rebuilt showreel player & Remotion composition
 
 ### Theater Mode player (`src/components/Showreel.astro`, `src/scripts/showreel.ts`)
-- **Zero initial video transfer:** The inline stage renders the lazy-loaded `1440×810` poster (`/showreel-poster.jpg`, 87,591 bytes), duration badge (`00:16 · 1440×810`), chapter list, contrast scrim, and Play button (`[data-reel-launch]`). `<noscript>` renders native `<video controls preload="none">`.
+- **Zero initial video transfer:** The inline stage renders the lazy-loaded `1440×810` poster (`/showreel-poster.jpg`, frame 12), duration and resolution caption, chapter list, contrast scrim, and Play button (`[data-reel-launch]`). `<noscript>` renders native `<video controls preload="none">`.
 - **On-demand Theater Dialog:** Activating `[data-reel-launch]` or Hero `.play-reel` lazy-imports `src/scripts/showreel.ts` (1,451 B gzip) and opens `#showreel-dialog` via `createModal`.
 - **Controls & keyboard shortcuts:** Play/Pause (`Space`/`K`), Mute/Unmute (`M`, automatic muted retry if `NotAllowedError`), seekable `<input type="range">` + `ArrowLeft`/`ArrowRight` (±2 s), Fullscreen (`F`, auto-hidden when `!document.fullscreenEnabled`), and `Escape`/backdrop close with synchronous pause, fullscreen exit, and focus restoration.
 - **Media-error fallback:** `<video src="/showreel.mp4" preload="none">` fires `error` / `NETWORK_NO_SOURCE` cleanly on 404 or decode failure, revealing native `video.controls = true` and a direct MP4 link (`[data-reel-fallback]`).
 - **Transcript:** The `<details>` description covers the six silent scenes. The player supports mute for media with audio. The current render contains video only. Fullscreen targets the inner `.reel-player` so controls remain on screen. A failed player import opens the direct MP4. A media error restores native controls and moves focus to Close. A second dialog cannot claim focus while one is open.
 
 ### Updated 16-second Remotion storyboard (`showreel/`)
-- **Specs:** `1920×1080` logical composition rendered at `--scale 0.75` (`1440×810`), 30 fps, 480 frames (`16.0 s`), H.264 `yuv420p`, CRF 23. Output: `public/showreel.mp4` (**3,081,552 bytes**), `public/showreel-poster.jpg` (**87,591 bytes**, frame 42).
-- **Palette & fonts:** Obsidian Glass (`#101619` canvas, `#182125` surface, `#F6AE77` apricot, `#99DCDD` focus) with bundled `@fontsource` WOFF2 Instrument Serif (normal + italic), Inter, and JetBrains Mono (`showreel/src/fonts.ts`), reading screenshots directly from `public/media/` (`showreel/remotion.config.ts`).
-- **Scenes (overlapping 12-frame dissolves):**
-  1. `0–84`: Identity (`Mushtaq Ahmad`, Frontend Engineer & Applied AI Developer, COMSATS Islamabad, CGPA 3.60/4.00) + parametric Skardu ridge SVG.
-  2. `72–162`: PromptDiet (`401 → 13` Python fixture with `401 → 16` labeled browser result, `media/promptdiet.webp`).
-  3. `150–240`: OpenPrep (co-founded with Mehdi Ali Qoli, device recovery, `media/openprep.webp` → `media/openprep-subjects.webp`).
-  4. `228–318`: COMSATSPrepHub (4-stage quiz validation pipeline + NAT calculator, `media/comsatsprephub.webp` → `media/comsats-nat.webp`).
-  5. `306–396`: ReGongches (Gilgit-Baltistan WordPress/WooCommerce storefront, `media/regongches.webp` → `media/regongches-shop.webp`).
-  6. `384–480`: Closing frame (`MA · The Lab Notebook`, `Mushtaq Ahmad`, `mushtaqahmad.vercel.app`, GitHub, Islamabad).
+The silent H.264 film runs for 16 seconds at 30 fps (480 frames, 1440×810, Rec. 709, yuv420p, CRF 19). Frame 12 supplies the JPEG poster. The composition imports both site palettes and the same mathematical terrain model as the homepage. Each scene pushes the previous one upward over 14 frames.
+
+| First frame | Scene | Action |
+| --- | --- | --- |
+| 0 | Hero | The Skardu ridge changes from Terrain to Wireframe to Intelligence. |
+| 78 | PromptDiet | A 401-line log becomes 13 lines in Python or 16 in the browser. The traceback remains visible. |
+| 158 | OpenPrep | The exam tracks give way to a practice answer and a recovered session. |
+| 238 | COMSATSPrepHub | Quiz setup leads to the eight validation steps and an accepted question. |
+| 318 | ReGongches | The textile story opens into the filterable shop. |
+| 398 | Contact | The ridge draws itself beside the name, site and GitHub address. |
+
+The render uses checked-in WebP captures and product images in `public/media/`. To update the demo states, run `node showreel/capture.mjs` against an Astro production preview with the QA environment described in [the review](review/README.md). After rendering and rebuilding Astro, run `node scripts/qa/showreel.mjs` for end-to-end playback, replay, seek and dismissal. Set `QA_OUTPUT` to save theater and decoded frame screenshots.
+
 - **Render commands:**
   ```sh
   npm --prefix showreel install --no-package-lock

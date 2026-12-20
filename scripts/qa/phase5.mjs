@@ -160,7 +160,7 @@ try {
     assert.equal(listRes[0].title, 'COMSATSPrepHub');
 
     // Home -> OpenPrep -> Next Case -> Back -> Work Archive -> PromptDiet
-    await page.locator('[data-project="openprep"] .project-link').click();
+    await page.locator('[data-project="openprep"] .showcase-links .button').click();
     await page.waitForURL('**/projects/openprep');
     assert.ok(await page.locator('.case-progress-bar').count());
     await page.locator('.next-case').click();
@@ -171,11 +171,11 @@ try {
     await page.waitForURL('**/projects/comsatsprephub');
     await page.locator('.primary-nav [href="/work"]').click();
     await page.waitForURL('**/work');
-    await page.locator('.archive-list a[href="/projects/promptdiet"]').click();
+    await page.locator('.archive-index a[href="/projects/promptdiet"]').click();
     await page.waitForURL('**/projects/promptdiet');
     await page.locator('.primary-nav [href="/about"]').click();
     await page.waitForURL('**/about');
-    await page.locator('.wordmark').click();
+    await page.locator('.site-header .wordmark').click();
     await page.waitForURL(url + '/');
     await page.context().close();
   }
@@ -214,7 +214,7 @@ try {
       };
     });
     await page.goto(url);
-    await page.locator('[data-theme-toggle]').click();
+    await page.locator('.site-header [data-theme-toggle]').click();
     await page.locator('[data-ridge-control]').press('ArrowRight');
     await page.waitForTimeout(1500);
     const count = await page.evaluate(() => window.draws);
@@ -226,7 +226,7 @@ try {
     await page.locator('[data-ridge-control]').press('ArrowLeft');
     await page.waitForFunction(n => window.draws > n, count);
     await page.goto(url + '/work');
-    await page.locator('.archive-list [href="/projects/openprep"]').click();
+    await page.locator('.archive-index [href="/projects/openprep"]').click();
     await page.waitForURL('**/projects/openprep');
     await page.waitForFunction(() => window.fallbackAnimated);
     await page.context().close();

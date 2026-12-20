@@ -175,8 +175,9 @@ export function initCommands() {
     if (query === lastQuery) return;
     lastQuery = query;
     const next: HTMLElement[] = [];
+    const exact = searchable.some(item => item.text.includes(query));
     for (const item of searchable) {
-      const match = fuzzyMatch(item.text, query);
+      const match = exact ? item.text.includes(query) : fuzzyMatch(item.text, query);
       if (item.option.hidden === match) item.option.hidden = !match;
       if (match) next.push(item.option);
     }
@@ -283,6 +284,7 @@ export function initCommands() {
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
       event.preventDefault();
+      if (document.body.hasAttribute('data-menu-open')) return;
       if (modal.isOpen()) modal.close();
       else modal.open(trigger);
     }

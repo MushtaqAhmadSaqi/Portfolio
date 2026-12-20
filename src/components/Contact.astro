@@ -1,5 +1,6 @@
 ---
 import { profile } from '../data/profile';
+import { section } from '../lib/ridge-math';
 import MorphIcon from './MorphIcon.astro';
 import Magnetic from './primitives/Magnetic.astro';
 
@@ -9,18 +10,20 @@ const emailLink = `mailto:${profile.email}`;
 ---
 <section class="ruled-section contact-band" id="contact" aria-labelledby="contact-title">
   <div class="contact-contour-bg" aria-hidden="true">
-    <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" fill="none">
-      <path d="M-40 330 Q 260 190 540 270 T 1060 220 T 1480 280" stroke="var(--accent-cool)" stroke-opacity="0.14" stroke-width="1.2"/>
-      <path d="M-40 360 Q 280 225 560 300 T 1080 250 T 1480 310" stroke="var(--accent-cool)" stroke-opacity="0.11" stroke-width="1.1"/>
-      <path d="M-40 390 Q 300 265 580 330 T 1100 285 T 1480 340" stroke="var(--accent)" stroke-opacity="0.16" stroke-width="1.2"/>
+    <svg viewBox="0 270 720 170" preserveAspectRatio="none" fill="none">
+      {Array.from({ length: 14 }, (_, row) => (
+        <path d={Array.from({ length: 121 }, (_, i) =>
+          `${i ? 'L' : 'M'}${i * 6} ${Math.round(section(i * 6, .57 + row * .032))}`
+        ).join('')} stroke={row === 0 ? 'var(--accent)' : 'var(--accent-cool)'} vector-effect="non-scaling-stroke" />
+      ))}
     </svg>
   </div>
 
   <div class="shell contact-section">
     <div class="contact-intro">
       <p class="section-kicker"><span class="kicker-num">05 /</span> Get in touch</p>
-      <h2 id="contact-title">Let’s build<br />something <em>useful.</em></h2>
-      <p class="contact-lead">I’m open to frontend, full-stack, and applied AI internships in Islamabad or remotely. Tell me about your team and what you’re building.</p>
+      <h2 id="contact-title">Have a role<br />in <em>mind?</em></h2>
+      <p class="contact-lead">I’m looking for a frontend, full-stack or applied AI internship. Tell me about your team and the problem you’re working on.</p>
 
       <div class="email-line">
         <a href={emailLink} class="email-link ink-link">{profile.email}</a>
@@ -56,7 +59,7 @@ const emailLink = `mailto:${profile.email}`;
         <label>Your name <input name="name" autocomplete="name" maxlength="120" placeholder="Jane Doe" required /></label>
         <label>Your email <input type="email" name="email" autocomplete="email" maxlength="254" placeholder="jane@company.com" required /></label>
       </div>
-      <label>Your message <textarea name="message" rows="5" maxlength="5000" placeholder="Tell me about the role, team, or problem you're working on…" required></textarea></label>
+      <label>Your message <textarea name="message" rows="5" maxlength="5000" placeholder="What are you building?" required></textarea></label>
       <div class="form-actions">
         <button class="button button-solid" type="submit" data-magnetic>
           <span class="magnetic-face">
@@ -65,7 +68,7 @@ const emailLink = `mailto:${profile.email}`;
             <span aria-hidden="true">↗</span>
           </span>
         </button>
-        {!endpoint && <span class="mono form-honest-note">Opens your email client with this draft</span>}
+        {!endpoint && <span class="mono form-honest-note">You’ll send it from your email app.</span>}
         {endpoint && <a class="text-link" href={emailLink}>Use email instead</a>}
       </div>
       <p data-form-status class="form-status" role="status" hidden></p>

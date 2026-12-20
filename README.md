@@ -4,15 +4,15 @@
 
 [Live portfolio](https://mushtaqahmad.vercel.app/) · [Work archive](https://mushtaqahmad.vercel.app/work) · [Colophon](https://mushtaqahmad.vercel.app/colophon) · [GitHub](https://github.com/MushtaqAhmadSaqi) · [LinkedIn](https://www.linkedin.com/in/mushtaqahmad12/)
 
-| Ink (Obsidian Glass) | Paper (Frosted Alabaster) |
+| Ink | Paper |
 |---|---|
-| ![Mushtaq Ahmad Lab Notebook — Ink dark theme desktop preview](docs/redesign/phase-6/dark-1440-home.jpg) | ![Mushtaq Ahmad Lab Notebook — Paper light theme desktop preview](docs/redesign/phase-6/light-1440-home.jpg) |
+| ![Mushtaq Ahmad and the Skardu ridge in Ink](docs/redesign/review/dark-1440-hero.jpg) | ![Mushtaq Ahmad and the Skardu ridge in Paper](docs/redesign/review/light-1440-hero.jpg) |
 
 ---
 
 ## Design & Engineering Highlights
 
-- **Field Notes dual-theme system:** Single-source Ink (`#101619` canvas, `#F6AE77` accent) and Paper (`#F7F5EF` canvas, `#933E16` accent) palettes defined in [src/lib/themes.ts](src/lib/themes.ts), powering CSS custom properties before first paint, browser `<meta name="theme-color">`, build-time contrast tables on `/colophon`, and Satori OG cards.
+- [src/lib/themes.ts](src/lib/themes.ts) defines both **Ink** (`#0A0B0D` canvas, `#C5F86F` accent) and **Paper** (`#F5F4EF` canvas, `#386A0B` accent). The same colors drive the page, browser theme, contrast tables on `/colophon` and social previews.
 - **Static-first Astro 6 + MDX + TypeScript:** `output: "static"` with zero client-side UI framework hydration (`0` React/Vue islands on public pages). Essential content, navigation, forms, and disclosures remain usable with JavaScript disabled.
 - **Interactive Skardu contour hero:** Build-time SVG relief (`/ridge-ink.svg`, `/ridge-paper.svg`) enhanced on idle via [src/scripts/hero-ridge.ts](src/scripts/hero-ridge.ts) with pointer probing, click wave pulses, keyboard waypoint stepping (`ArrowLeft`/`ArrowRight`/`Enter`), `aria-live` readouts, and automatic suspension off-screen or under `prefers-reduced-motion` / `forced-colors`.
 - **Command Palette & mini-terminal (`Ctrl/Cmd + K`):** Unified [src/scripts/modal.ts](src/scripts/modal.ts) (`dialog.show()` + `.modal-scrim` + pre-laid-out `inert`) with synchronous query focus, keyboard navigation, and built-in terminal verbs (`whoami`, `ls`, `cat <slug>`, `contact`, `theme`, `clear`, `help`).
@@ -35,7 +35,15 @@ Three additional engineering studies live in `/work` and `src/content/projects/`
 
 ---
 
-## Verified Lab Performance & Budgets
+## Portfolio review
+
+[Section-by-section review, test results and deployment instructions](docs/redesign/review/README.md)
+
+The homepage was reviewed in both themes at 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024, 390×844, 375×812 and 320×568 in headless Chrome. Automated checks covered all seven case studies, 52 axe scans and 245 responsive checks. The [interactive demo suite](scripts/qa/demos.mjs) covers the terrain, project controls, journey, lab, archive and reduced-motion fallback.
+
+On the local production preview, an isolated Lighthouse run scored 99 for mobile performance and 100 for desktop performance. The first mobile measurement during concurrent checks was 66. Both isolated runs scored 100 for accessibility, best practices and SEO. These lab results can vary with machine load. Real-user INP requires field data.
+
+## Historical Phase 6 measurements
 
 *Measured locally in Phase 6 against production static builds served via `astro preview --host 127.0.0.1 --port 4330` (lab benchmarks, distinct from post-deploy real-user field CrUX telemetry).*
 

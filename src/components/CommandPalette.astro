@@ -104,9 +104,9 @@ let flatIndex = 0;
       />
       <div id="command-options" class="command-list" role="listbox" aria-label="Commands">
         {groups.map(group => (
-          <div class="command-group" data-command-group>
-            <p class="command-group-label mono">{group.name}</p>
-            <ul>
+          <div class="command-group" data-command-group role="group" aria-label={group.name}>
+            <p class="command-group-label mono" aria-hidden="true">{group.name}</p>
+            <ul role="presentation">
               {group.items.map(option => {
                 const idx = flatIndex++;
                 return (
